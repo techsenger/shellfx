@@ -35,6 +35,7 @@ import static javafx.geometry.Side.LEFT;
 import static javafx.geometry.Side.RIGHT;
 import javafx.scene.Cursor;
 import javafx.scene.control.Button;
+import javafx.scene.control.TabPane;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -134,6 +135,8 @@ public class TabPopupView<VM extends TabPopupViewModel<?>> extends AbstractAreaV
         this.node.getStyleClass().addAll("tab-popup", getViewModel().getSide().name().toLowerCase());
         VBox.setVgrow(tabPane, Priority.ALWAYS);
         tabPane.getStyleClass().add(Styles.DENSE);
+        // a minimized tab cannot be closed from the popup, whether the tab itself is closable or not
+        tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 
         TabPaneProSkin tabPaneSkin = (TabPaneProSkin) tabPane.getSkin();
         var lastArea = tabPaneSkin.getTabHeaderArea().getLastArea();

@@ -62,7 +62,6 @@
 
 .tab-pane-pro.side-bar > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
     -fx-pref-width: -1;
-    -fx-graphic-text-gap: 0;
     -fx-padding: 0.20em 0.3em 0.20em 0.3em;
 }
 
@@ -85,6 +84,17 @@
 
 .tab-pane-pro.side-bar:left > .tab-header-area > .headers-region > .tab.restore > .tab-container {
     -fx-padding: 0.20em 0 0 0;
+}
+
+/*
+    Unlike the icons of the tabs, the icon of the restore button stays upright.
+*/
+.tab-pane-pro.side-bar:left > .tab-header-area > .headers-region > .tab.restore .button > .font-icon-view {
+    -fx-rotate: 90;
+}
+
+.tab-pane-pro.side-bar:right > .tab-header-area > .headers-region > .tab.restore .button > .font-icon-view {
+    -fx-rotate: -90;
 }
 
 /*

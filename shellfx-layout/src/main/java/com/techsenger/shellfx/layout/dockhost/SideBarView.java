@@ -18,11 +18,11 @@ package com.techsenger.shellfx.layout.dockhost;
 
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Unmodifiable;
-import com.techsenger.patternfx.mvvm.ViewUtils;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.tab.TabView;
 import com.techsenger.shellfx.layout.style.LayoutIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
+import com.techsenger.shellfx.material.icon.IconViewBox;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.tabpanepro.core.TabPanePro;
 import com.techsenger.tabpanepro.core.skin.TabHeaderAreaPolicy;
@@ -52,24 +52,22 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
 
     private static final class BarTab extends Tab {
 
-        private final Tab minimizedTab;
+        private final TabView<?> minimizedTab;
 
-        private final boolean minimizedTabClosable;
+        private final IconViewBox iconViewBox = new IconViewBox();
 
         private boolean shownInPopup;
 
-        BarTab(Tab minimizedTab) {
+        BarTab(TabView<?> minimizedTab) {
             this.minimizedTab = minimizedTab;
-            this.minimizedTabClosable = this.minimizedTab.isClosable();
-            this.minimizedTab.getProperties().put(BAR_TAB_KEY, this);
+            minimizedTab.getNode().getProperties().put(BAR_TAB_KEY, this);
+            textProperty().bind(minimizedTab.getViewModel().titleProperty());
+            this.iconViewBox.iconProperty().bind(minimizedTab.getViewModel().iconProperty());
+            setGraphic(this.iconViewBox);
         }
 
-        public Tab getMinimizedTab() {
+        public TabView<?> getMinimizedTab() {
             return minimizedTab;
-        }
-
-        public boolean isMinimizedTabClosable() {
-            return minimizedTabClosable;
         }
 
         public boolean isShownInPopup() {
@@ -81,9 +79,9 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
         }
 
         public void deinit() {
-            TabView<?> tabFxView = (TabView<?>) ViewUtils.getView(this.minimizedTab);
-            tabFxView.getViewModel().setClosable(this.minimizedTabClosable);
-            this.minimizedTab.getProperties().remove(BAR_TAB_KEY);
+            textProperty().unbind();
+            this.iconViewBox.iconProperty().unbind();
+            getMinimizedTab().getNode().getProperties().remove(BAR_TAB_KEY);
         }
     }
 
@@ -128,7 +126,7 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
                         openTabInPopup(barTab);
                     } else {
                         // there are two open tabs
-                        closeOtherTabInPopup(barTab.getMinimizedTab());
+                        closeOtherTabInPopup(barTab.getMinimizedTab().getNode());
                     }
                 }
             });
@@ -263,6 +261,7 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
     protected void build() {
         super.build();
         tabPane.setSide(getViewModel().getSide());
+        tabPane.setRotateGraphic(true);
         tabPane.getStyleClass().addAll(TabPanePro.STYLE_CLASS_FLOATING, "side-bar", StyleClasses.SIZE_S);
         TabPaneProSkin tabPaneSkin = (TabPaneProSkin) tabPane.getSkin();
         tabPaneSkin.getTabHeaderArea().setTabHeaderFactory((c) -> {
@@ -314,10 +313,8 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
         return tab;
     }
 
-    protected BarTab createTab(Tab tab) {
-        var t = new BarTab(tab);
-        t.setText(tab.getText());
-        t.setGraphic(tab.getGraphic());
+    protected BarTab createTab(TabView<?> tabView) {
+        var t = new BarTab(tabView);
         t.setClosable(false);
         return t;
     }
@@ -343,15 +340,13 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
 
     protected void openTabInPopup(BarTab barTab) {
         barTab.setShownInPopup(true);
-        var minimizedTab = barTab.getMinimizedTab();
-        TabView<?> tabFxView = (TabView<?>) ViewUtils.getView(minimizedTab);
-        tabFxView.getViewModel().setClosable(false);
+        var minimizedTab = barTab.getMinimizedTab().getNode();
         var popupTabPane = getComposer().getPopup().getTabPane();
         var tabs = popupTabPane.getTabs();
         if (tabs.size() == 1) {
             var otherBarTab = getBarTab((tabs.get(0)));
             if (!otherBarTab.isSelected()) {
-                closeTabInPopup(otherBarTab.getMinimizedTab());
+                closeTabInPopup(otherBarTab.getMinimizedTab().getNode());
             }
         } else if (tabs.size() == 2) {
             closeTabInPopup(tabs.get(1));
@@ -396,7 +391,7 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
         for (var tabDock : tabDocks) {
             this.tabPane.getTabs().add(createRestoreTab());
             for (var tab : tabDock.getComposer().getDetachedTabs()) {
-                var t = createTab(tab.getNode());
+                var t = createTab(tab);
                 this.tabPane.getTabs().add(t);
             }
         }

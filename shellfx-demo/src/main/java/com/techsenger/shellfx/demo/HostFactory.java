@@ -21,6 +21,7 @@ import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.demo.shared.DockableTabParams;
 import com.techsenger.shellfx.demo.shared.DockableTabView;
 import com.techsenger.shellfx.demo.shared.DockableTabViewModel;
+import com.techsenger.shellfx.demo.styles.DemoIcons;
 import com.techsenger.shellfx.layout.dockhost.DockHostConfig;
 import com.techsenger.shellfx.layout.dockhost.DockHostParams;
 import com.techsenger.shellfx.layout.dockhost.DockHostView;
@@ -99,6 +100,9 @@ public final class HostFactory {
             var tabViewModel = new DockableTabViewModel<>(tabParams);
             var tabView = new DockableTabView(tabViewModel, shell);
             tabView.initialize();
+            if (i % 2 == 0) {
+                tabViewModel.setIcon(DemoIcons.MAIN_TAB);
+            }
             tabDock.getComposer().addTab(tabView);
         }
     }
