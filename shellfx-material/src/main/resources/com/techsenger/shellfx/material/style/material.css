@@ -1051,7 +1051,7 @@
 */
 /***** density-xs - size-l *****/
 .density-xs .tab-pane-pro.size-l > .tab-header-area > .headers-region > .tab {
-    -fx-padding: 0 0.6em;
+    -fx-padding: 0 0.4em;
 }
 
 .density-xs .tab-pane-pro.size-l > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
@@ -1076,7 +1076,7 @@
 /***** density-xs - size-m *****/
 .density-xs .tab-pane-pro > .tab-header-area > .headers-region > .tab,
 .density-xs .tab-pane-pro.size-m > .tab-header-area > .headers-region > .tab {
-    -fx-padding: 0 0.6em;
+    -fx-padding: 0 0.4em;
 }
 
 .density-xs .tab-pane-pro > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label,
@@ -1105,7 +1105,7 @@
 
 /***** density-xs - size-s *****/
 .density-xs .tab-pane-pro.size-s > .tab-header-area > .headers-region > .tab {
-    -fx-padding: 0 0.6em;
+    -fx-padding: 0 0.4em;
 }
 
 .density-xs .tab-pane-pro.size-s > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
@@ -1129,7 +1129,7 @@
 
 /***** density-s - size-l *****/
 .density-s .tab-pane-pro.size-l > .tab-header-area > .headers-region > .tab {
-    -fx-padding: 0 0.6em;
+    -fx-padding: 0 0.4em;
 }
 
 .density-s .tab-pane-pro.size-l > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
@@ -1154,7 +1154,7 @@
 /***** density-s - size-m *****/
 .density-s .tab-pane-pro > .tab-header-area > .headers-region > .tab,
 .density-s .tab-pane-pro.size-m > .tab-header-area > .headers-region > .tab {
-    -fx-padding: 0 0.6em;
+    -fx-padding: 0 0.4em;
 }
 
 .density-s .tab-pane-pro > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label,
@@ -1183,7 +1183,7 @@
 
 /***** density-s - size-s *****/
 .density-s .tab-pane-pro.size-s > .tab-header-area > .headers-region > .tab {
-    -fx-padding: 0 0.6em;
+    -fx-padding: 0 0.4em;
 }
 
 .density-s .tab-pane-pro.size-s > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
