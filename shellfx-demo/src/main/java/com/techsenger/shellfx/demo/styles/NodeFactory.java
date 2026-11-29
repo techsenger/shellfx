@@ -42,7 +42,6 @@ import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
@@ -115,11 +114,8 @@ final class NodeFactory {
         for (var sizeClass : List.of(StyleClasses.SIZE_L, StyleClasses.SIZE_M, StyleClasses.SIZE_S)) {
             var tabPane = slanted ? new SlantedTabPanePro() : new TabPanePro();
             tabPane.getStyleClass().addAll(sizeClass, Styles.BORDERED);
-            // the medium panes show the close button on every tab
-            tabPane.setTabClosingPolicy(sizeClass.equals(StyleClasses.SIZE_M)
-                    ? TabPane.TabClosingPolicy.ALL_TABS : TabPane.TabClosingPolicy.UNAVAILABLE);
             var iconAndTextTab = new Tab("Files", new Label("Icon and text"));
-            iconAndTextTab.setGraphic(new FontIconView(StorageIcons.DIRECTORY));
+            iconAndTextTab.setGraphic(new FontIconView(DemoIcons.MAIN_TAB));
             var iconTab = new Tab();
             iconTab.setContent(new Label("Icon"));
             iconTab.setGraphic(new FontIconView(DevToolsIcons.TOOLS));

@@ -37,6 +37,14 @@
     -fx-fit-height: 1.46em;
 }
 
+.tab-pane-pro.slanted > .tab-header-area > .headers-region > .tab > .tab-container {
+    -fx-translate-y: 1px;
+}
+
+.tab-pane-pro.slanted > .tab-header-area > .headers-region > .tab > .tab-container > .tab-close-button {
+    -fx-translate-y: 1px;
+}
+
 .tab-pane-pro.slanted > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
     -fx-pref-width: -1;
     -fx-pref-height: 2.31em;
