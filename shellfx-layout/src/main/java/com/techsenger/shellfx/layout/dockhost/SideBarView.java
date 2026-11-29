@@ -263,7 +263,7 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
     protected void build() {
         super.build();
         tabPane.setSide(getViewModel().getSide());
-        tabPane.getStyleClass().addAll(TabPanePro.STYLE_CLASS_FLOATING, "side-bar");
+        tabPane.getStyleClass().addAll(TabPanePro.STYLE_CLASS_FLOATING, "side-bar", StyleClasses.SIZE_S);
         TabPaneProSkin tabPaneSkin = (TabPaneProSkin) tabPane.getSkin();
         tabPaneSkin.getTabHeaderArea().setTabHeaderFactory((c) -> {
             if (c.getTab().getClass() == BarRestoreTab.class) {

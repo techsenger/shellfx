@@ -49,7 +49,8 @@
     -fx-background-insets: 0, 0;
 }
 
-.tab-pane-pro.side-bar > .tab-header-area > .headers-region > .tab {
+/* Include the size class to increase selector specificity. */
+.tab-pane-pro.side-bar.size-s > .tab-header-area > .headers-region > .tab {
     -fx-background-insets: 0, 0;
     -fx-padding: 0.15em 0 0.15em 0;
 }
@@ -67,7 +68,6 @@
 
 .tab-pane-pro.side-bar > .tab-header-area > .headers-region > .tab.restore {
     -fx-background-color: transparent;
-    -fx-padding: 0;
 }
 
 .tab-pane-pro.side-bar > .tab-header-area > .headers-region > .tab.restore > .tab-container {
