@@ -2985,6 +2985,12 @@ public class DockHostView<VM extends DockHostViewModel<?>> extends AbstractAreaV
         }
 
         void restoreTabDock(TabDockView<?> tabDock) {
+            // the transformer resets the minimized position, so the side is read first
+            var side = tabDock.getViewModel().getMinimizedPosition().getSide();
+            // the bar finds its tabs by the detached tabs of the dock, so this goes before the dock is restored
+            resolveBarWrapper(side).get().getComposer().removeTabDock(tabDock);
+            // the transformer captures the new size of the center in its layout pass, so the bar is hidden first
+            hideBarIfUnused(side);
             view.transformer.restoreTabDock(ContainerUtils.getContainer(tabDock));
         }
 
@@ -3071,14 +3077,19 @@ public class DockHostView<VM extends DockHostViewModel<?>> extends AbstractAreaV
                         showBar(side);
                     }
                 } else if (newV == SideBarPolicy.EXISTS_WHEN_TABS_PRESENT) {
-                    var bar = view.getComposer().resolveBarWrapper(side).get();
-                    if (bar != null && bar.getComposer().getTabDockPorts().isEmpty()) {
-                        hideBar(side);
-                    }
+                    hideBarIfUnused(side);
                 } else {
                     throw new AssertionError();
                 }
             });
+        }
+
+        private void hideBarIfUnused(Side side) {
+            var bar = resolveBarWrapper(side).get();
+            if (bar != null && bar.getComposer().getTabDocks().isEmpty()
+                    && getBarPolicy(side) != SideBarPolicy.EXISTS_ALWAYS) {
+                hideBar(side);
+            }
         }
 
         private void setRightBar(SideBarView<?> value) {

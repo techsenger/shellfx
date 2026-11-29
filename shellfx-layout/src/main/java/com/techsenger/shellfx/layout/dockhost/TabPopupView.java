@@ -69,18 +69,27 @@ public class TabPopupView<VM extends TabPopupViewModel<?>> extends AbstractAreaV
             return tabs.stream().map(v -> v.getViewModel()).toList();
         }
 
+        /**
+         * Shows the tab in the popup and selects it. The popup does not become its parent: the tab stays a child of
+         * its minimized tab dock.
+         *
+         * @param tab the tab to show
+         */
         public void addTab(TabView<?> tab) {
-            getModifiableChildren().add(tab);
             modifiableTabs.add(tab);
-            // there can be other children, so index is not used
             view.tabPane.getTabs().add(tab.getNode());
+            view.tabPane.getSelectionModel().select(tab.getNode());
         }
 
+        /**
+         * Stops showing the tab in the popup. The parent of the tab does not change: the tab stays a child of its
+         * minimized tab dock.
+         *
+         * @param tab the tab to stop showing
+         */
         public void removeTab(TabView<?> tab) {
-            // there can be other children, so index is not used
             view.tabPane.getTabs().remove(tab.getNode());
             modifiableTabs.remove(tab);
-            getModifiableChildren().remove(tab);
         }
 
         @Unmodifiable ObservableList<TabView<?>> getTabs() {
@@ -180,8 +189,7 @@ public class TabPopupView<VM extends TabPopupViewModel<?>> extends AbstractAreaV
             if (!hasMouseMovedToSideBar(e) && !isResizing && !composer.sideBar.containsSelectedTab()
                     && !viewModel.isClosing()) {
                 viewModel.setClosing(true);
-                composer.sideBar.closeLastTabInPopup();
-                composer.sideBar.getComposer().removePopupFromLayout();
+                composer.sideBar.getComposer().closePopup();
             }
         });
         // resizing
@@ -222,14 +230,9 @@ public class TabPopupView<VM extends TabPopupViewModel<?>> extends AbstractAreaV
         closeButton.setOnAction(e -> {
             if (!viewModel.isClosing()) {
                 viewModel.setClosing(true);
-                composer.sideBar.closeLastTabInPopup();
-                composer.sideBar.getComposer().removePopupFromLayout();
+                composer.sideBar.getComposer().closePopup();
             }
         });
-    }
-
-    protected TabPanePro getTabPane() {
-        return tabPane;
     }
 
     private void updateWidth(double width) {

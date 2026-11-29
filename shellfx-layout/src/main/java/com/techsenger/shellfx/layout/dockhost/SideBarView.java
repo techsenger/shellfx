@@ -29,9 +29,7 @@ import com.techsenger.tabpanepro.core.skin.TabHeaderAreaPolicy;
 import com.techsenger.tabpanepro.core.skin.TabPaneProSkin;
 import java.util.List;
 import javafx.collections.FXCollections;
-import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
-import javafx.geometry.Side;
 import static javafx.geometry.Side.BOTTOM;
 import static javafx.geometry.Side.LEFT;
 import static javafx.geometry.Side.RIGHT;
@@ -46,76 +44,89 @@ import javafx.scene.layout.StackPane;
  */
 public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaView<VM> {
 
-    private static final class BarRestoreTab extends Tab {
+    private static final class RestoreTab extends Tab {
 
+        private final TabDockView<?> tabDock;
+
+        RestoreTab(TabDockView<?> tabDock) {
+            this.tabDock = tabDock;
+        }
+
+        public TabDockView<?> getTabDock() {
+            return tabDock;
+        }
     }
 
-    private static final class BarTab extends Tab {
+    /**
+     * The form a minimized tab takes in the bar: its title and icon without the content. The original tab is the
+     * tab that was minimized.
+     */
+    private static final class MinimizedTab extends Tab {
 
-        private final TabView<?> minimizedTab;
+        private final TabView<?> originalTab;
 
         private final IconViewBox iconViewBox = new IconViewBox();
 
-        BarTab(TabView<?> minimizedTab) {
-            this.minimizedTab = minimizedTab;
-            minimizedTab.getNode().getProperties().put(BAR_TAB_KEY, this);
-            textProperty().bind(minimizedTab.getViewModel().titleProperty());
-            this.iconViewBox.iconProperty().bind(minimizedTab.getViewModel().iconProperty());
+        MinimizedTab(TabView<?> originalTab) {
+            this.originalTab = originalTab;
+            originalTab.getNode().getProperties().put(MINIMIZED_TAB_KEY, this);
+            textProperty().bind(originalTab.getViewModel().titleProperty());
+            this.iconViewBox.iconProperty().bind(originalTab.getViewModel().iconProperty());
             setGraphic(this.iconViewBox);
         }
 
-        public TabView<?> getMinimizedTab() {
-            return minimizedTab;
+        public TabView<?> getOriginalTab() {
+            return originalTab;
         }
 
         public void deinit() {
             textProperty().unbind();
             this.iconViewBox.iconProperty().unbind();
-            getMinimizedTab().getNode().getProperties().remove(BAR_TAB_KEY);
+            getOriginalTab().getNode().getProperties().remove(MINIMIZED_TAB_KEY);
         }
     }
 
-    private final class BarRestoreTabHeaderSkin extends TabPaneProSkin.TabHeaderSkin {
+    private final class RestoreTabHeaderSkin extends TabPaneProSkin.TabHeaderSkin {
 
-        BarRestoreTabHeaderSkin(TabPaneProSkin.TabHeaderContext context) {
+        RestoreTabHeaderSkin(TabPaneProSkin.TabHeaderContext context) {
             super(context);
         }
     }
 
-    private final class BarTabHeaderSkin extends TabPaneProSkin.TabHeaderSkin {
+    private final class MinimizedTabHeaderSkin extends TabPaneProSkin.TabHeaderSkin {
 
-        BarTabHeaderSkin(TabPaneProSkin.TabHeaderContext context) {
+        MinimizedTabHeaderSkin(TabPaneProSkin.TabHeaderContext context) {
             super(context);
             addEventHandler(MouseEvent.MOUSE_ENTERED, (e) -> {
                 if (isReady()) {
-                    var barTab = ((BarTab) context.getTab());
-                    if (!isShownInPopup(barTab)) {
+                    var minimizedTab = ((MinimizedTab) context.getTab());
+                    if (!getComposer().isShownInPopup(minimizedTab)) {
                         if (getComposer().getPopup() == null) {
-                            getComposer().addPopupToLayout(getViewModel().getSide());
+                            getComposer().openPopup();
                         }
-                        openTabInPopup(barTab);
+                        getComposer().addTabToPopup(minimizedTab);
                     }
                 }
             });
             addEventHandler(MouseEvent.MOUSE_EXITED, (e) -> {
                 var popup = getComposer().getPopup();
                 if (isReady() && popup != null && popup.getComposer().getTabs().size() > 1) {
-                    closeLastTabInPopup();
+                    getComposer().removeLastTabFromPopup();
                 }
             });
             addEventFilter(MouseEvent.MOUSE_PRESSED, (e) -> {
-                BarTab barTab = (BarTab) getContext().getTab();
-                if (barTab.isSelected()) {
+                MinimizedTab minimizedTab = (MinimizedTab) getContext().getTab();
+                if (minimizedTab.isSelected()) {
                     // there is one open tabs
                     tabPane.getSelectionModel().selectFirst();
                     e.consume();
                 } else {
                     if (getComposer().getPopup() == null) {
-                        getComposer().addPopupToLayout(getViewModel().getSide());
-                        openTabInPopup(barTab);
+                        getComposer().openPopup();
+                        getComposer().addTabToPopup(minimizedTab);
                     } else {
                         // there are two open tabs
-                        closeOtherTabInPopup(barTab.getMinimizedTab().getNode());
+                        getComposer().removeOtherTabFromPopup(minimizedTab.getOriginalTab());
                     }
                 }
             });
@@ -126,7 +137,7 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
         }
     }
 
-    private static final Object BAR_TAB_KEY = new Object();
+    private static final Object MINIMIZED_TAB_KEY = new Object();
 
     public class Composer extends AbstractAreaView<VM>.Composer implements SideBarComposer {
 
@@ -164,36 +175,16 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
             return this.dockHost == null ? null : this.dockHost.getViewModel();
         }
 
-        protected DockHostView<?> getDockHost() {
-            return dockHost;
-        }
-
         public @Unmodifiable ObservableList<TabDockView<?>> getTabDocks() {
             return tabDocks;
         }
 
-        private TabPopupView<?> getPopup() {
-            return dockHost.getComposer().getPopup(getViewModel().getSide());
+        protected DockHostView<?> getDockHost() {
+            return dockHost;
         }
 
-        void addTabDock(TabDockView<?> tabDock) {
-            // the listener of the list creates the tabs of the bar, so the component goes into the tree first
-            getModifiableChildren().add(tabDock);
-            modifiableTabDocks.add(tabDock);
-        }
-
-        void removeTabDock(TabDockView<?> tabDock) {
-            modifiableTabDocks.remove(tabDock);
-            getModifiableChildren().remove(tabDock);
-        }
-
-        TabDockView<?> removeTabDock(int index) {
-            TabDockView<?> tabDock = modifiableTabDocks.remove(index);
-            getModifiableChildren().remove(tabDock);
-            return tabDock;
-        }
-
-        void addPopupToLayout(Side side) {
+        protected void openPopup() {
+            var side = view.getViewModel().getSide();
             var config = view.getViewModel().getConfig();
             var params = new TabPopupParams(config.getPopup(), side, dockHost.getViewModel());
             var popupViewModel = new TabPopupViewModel<>(params);
@@ -202,10 +193,92 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
             dockHost.getComposer().addTabPopup(v);
         }
 
-        void removePopupFromLayout() {
-            if (getPopupPort() != null) {
+        /**
+         * Removes all tabs from the popup, closes it and resets the selection of the bar. Does nothing if there is
+         * no popup.
+         */
+        protected void closePopup() {
+            var popup = getPopup();
+            if (popup != null) {
+                var popupComposer = popup.getComposer();
+                List.copyOf(popupComposer.getTabs()).forEach(popupComposer::removeTab);
                 dockHost.getComposer().closeTabPopup(view.getViewModel().getSide());
+                view.tabPane.getSelectionModel().selectFirst(); // resetting selection
             }
+        }
+
+        /**
+         * Adds the tab to the open popup. The popup shows at most two tabs: the pinned one and one more, so the tab
+         * that is not pinned is removed from it first.
+         *
+         * @param minimizedTab the tab of the bar whose original tab is added
+         */
+        protected void addTabToPopup(MinimizedTab minimizedTab) {
+            var popupComposer = getPopup().getComposer();
+            var tabs = popupComposer.getTabs();
+            if (tabs.size() == 1) {
+                var otherTab = tabs.get(0);
+                if (!getMinimizedTab(otherTab).isSelected()) {
+                    popupComposer.removeTab(otherTab);
+                }
+            } else if (tabs.size() == 2) {
+                popupComposer.removeTab(tabs.get(1));
+            }
+            popupComposer.addTab(minimizedTab.getOriginalTab());
+        }
+
+        protected void removeLastTabFromPopup() {
+            var popupComposer = getPopup().getComposer();
+            var tabs = popupComposer.getTabs();
+            if (!tabs.isEmpty()) {
+                popupComposer.removeTab(tabs.get(tabs.size() - 1));
+            }
+        }
+
+        /**
+         * Leaves the given tab in the popup if there are two tabs in it.
+         *
+         * @param tab the tab to keep
+         */
+        protected void removeOtherTabFromPopup(TabView<?> tab) {
+            var popupComposer = getPopup().getComposer();
+            var tabs = popupComposer.getTabs();
+            if (tabs.size() > 1) {
+                var tab0 = tabs.get(0);
+                popupComposer.removeTab(tab0 != tab ? tab0 : tabs.get(1));
+            }
+        }
+
+        /**
+         * Closes the popup and restores the minimized tab dock in the layout. The tab dock leaves the bar, and the
+         * layout may hide the bar then.
+         *
+         * @param tabDock the tab dock to restore
+         */
+        protected void restoreTabDock(TabDockView<?> tabDock) {
+            closePopup();
+            dockHost.getComposer().restoreTabDock(tabDock);
+        }
+
+        protected void addTabDock(TabDockView<?> tabDock) {
+            getModifiableChildren().add(tabDock);
+            modifiableTabDocks.add(tabDock);
+            view.addBarTabs(tabDock);
+        }
+
+        protected void removeTabDock(TabDockView<?> tabDock) {
+            view.removeBarTabs(tabDock);
+            modifiableTabDocks.remove(tabDock);
+            getModifiableChildren().remove(tabDock);
+        }
+
+        private TabPopupView<?> getPopup() {
+            return dockHost.getComposer().getPopup(getViewModel().getSide());
+        }
+
+        private boolean isShownInPopup(MinimizedTab minimizedTab) {
+            var popup = getPopup();
+            return popup != null && popup.getComposer().getTabs().contains(minimizedTab.getOriginalTab());
         }
     }
 
@@ -254,10 +327,10 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
         tabPane.getStyleClass().addAll(TabPanePro.STYLE_CLASS_FLOATING, "side-bar", StyleClasses.SIZE_S);
         TabPaneProSkin tabPaneSkin = (TabPaneProSkin) tabPane.getSkin();
         tabPaneSkin.getTabHeaderArea().setTabHeaderFactory((c) -> {
-            if (c.getTab().getClass() == BarRestoreTab.class) {
-                return new BarRestoreTabHeaderSkin(c);
+            if (c.getTab().getClass() == RestoreTab.class) {
+                return new RestoreTabHeaderSkin(c);
             } else {
-                return new BarTabHeaderSkin(c);
+                return new MinimizedTabHeaderSkin(c);
             }
         });
         tabPaneSkin.getTabHeaderArea().setPolicy(TabHeaderAreaPolicy.ALWAYS_VISIBLE);
@@ -271,101 +344,26 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
         super.addHandlers();
         tabPane.addEventHandler(MouseEvent.MOUSE_EXITED, (e) -> {
             if (getComposer().getPopupPort() != null && !hasMouseMovedToPopup(e) && !containsSelectedTab()) {
-                removePopup();
+                getComposer().closePopup();
             }
         });
     }
 
-    @Override
-    protected void addListeners() {
-        super.addListeners();
-        getComposer().tabDocks.addListener((ListChangeListener<TabDockView<?>>) (change) -> {
-            while (change.next()) {
-                if (change.wasAdded()) {
-                    addTabDocks(change.getAddedSubList());
-                }
-            }
-        });
-    }
-
-    protected Tab createRestoreTab() {
-        var tab = new BarRestoreTab();
+    protected Tab createRestoreTab(TabDockView<?> tabDock) {
+        var tab = new RestoreTab(tabDock);
         var button = new Button(null, new FontIconView(LayoutIcons.RESTORE_WINDOW));
         button.getStyleClass().addAll(StyleClasses.SQUARE, StyleClasses.SIZE_S, Styles.FLAT);
-        button.setOnAction(e -> {
-            removePopup();
-            onRestoreButtonAction(tab);
-        });
+        button.setOnAction(e -> getComposer().restoreTabDock(tab.getTabDock()));
         tab.setGraphic(button);
         tab.setClosable(false);
         tab.getStyleClass().add("restore");
         return tab;
     }
 
-    protected BarTab createTab(TabView<?> tabView) {
-        var t = new BarTab(tabView);
+    protected MinimizedTab createMinimizedTab(TabView<?> tabView) {
+        var t = new MinimizedTab(tabView);
         t.setClosable(false);
         return t;
-    }
-
-    protected void onRestoreButtonAction(Tab tab) {
-        var restoreTabIndex = tabPane.getTabs().indexOf(tab);
-        var tabDock = removeTabDock(restoreTabIndex);
-        var side = getViewModel().getSide();
-        var composer = getComposer();
-        if (composer.tabDocks.isEmpty()
-                && composer.dockHost.getComposer().getBarPolicy(side) != SideBarPolicy.EXISTS_ALWAYS) {
-            composer.dockHost.getComposer().hideBar(side);
-        }
-        composer.dockHost.getComposer().restoreTabDock(tabDock);
-    }
-
-    protected void removePopup() {
-        if (getComposer().getPopupPort() != null) {
-            getComposer().removePopupFromLayout();
-            tabPane.getSelectionModel().selectFirst(); // resetting selection
-        }
-    }
-
-    protected void openTabInPopup(BarTab barTab) {
-        var minimizedTab = barTab.getMinimizedTab().getNode();
-        var popupTabPane = getComposer().getPopup().getTabPane();
-        var tabs = popupTabPane.getTabs();
-        if (tabs.size() == 1) {
-            var otherBarTab = getBarTab((tabs.get(0)));
-            if (!otherBarTab.isSelected()) {
-                closeTabInPopup(otherBarTab.getMinimizedTab().getNode());
-            }
-        } else if (tabs.size() == 2) {
-            closeTabInPopup(tabs.get(1));
-        }
-        tabs.add(minimizedTab);
-        popupTabPane.getSelectionModel().select(tabs.size() - 1);
-    }
-
-    protected void closeLastTabInPopup() {
-        var tp = getComposer().getPopup().getTabPane();
-        if (!tp.getTabs().isEmpty()) {
-            var tab = tp.getTabs().get(tp.getTabs().size() - 1);
-            closeTabInPopup(tab);
-        }
-    }
-
-    protected void closeOtherTabInPopup(Tab tab) {
-        var tp = getComposer().getPopup().getTabPane();
-        if (tp.getTabs().size() > 1) {
-            var tab0 = tp.getTabs().get(0);
-            if (tab0 != tab) {
-                closeTabInPopup(tab0);
-            } else {
-                closeTabInPopup(tp.getTabs().get(1));
-            }
-        }
-    }
-
-    protected void closeTabInPopup(Tab tab) {
-        var popupTabPane = getComposer().getPopup().getTabPane();
-        popupTabPane.getTabs().remove(tab);
     }
 
     boolean containsSelectedTab() {
@@ -373,58 +371,39 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
         return index > 0;
     }
 
-    private boolean isShownInPopup(BarTab barTab) {
-        var popup = getComposer().getPopup();
-        return popup != null && popup.getTabPane().getTabs().contains(barTab.getMinimizedTab().getNode());
-    }
-
-    private void addTabDocks(List<? extends TabDockView<?>> tabDocks) {
-        for (var tabDock : tabDocks) {
-            this.tabPane.getTabs().add(createRestoreTab());
-            for (var tab : tabDock.getComposer().getDetachedTabs()) {
-                var t = createTab(tab);
-                this.tabPane.getTabs().add(t);
-            }
+    private void addBarTabs(TabDockView<?> tabDock) {
+        this.tabPane.getTabs().add(createRestoreTab(tabDock));
+        for (var tab : tabDock.getComposer().getDetachedTabs()) {
+            var t = createMinimizedTab(tab);
+            this.tabPane.getTabs().add(t);
         }
     }
 
-    private TabDockView<?> removeTabDock(int restoreTabIndex) {
-        var dockIndex = findTabDockIndex(restoreTabIndex);
-        var tabDock = getComposer().tabDocks.get(dockIndex);
+    private void removeBarTabs(TabDockView<?> tabDock) {
+        var restoreTabIndex = findRestoreTabIndex(tabDock);
         // removing restoreTab and dock tabs from side bar
         var list = tabPane.getTabs().subList(restoreTabIndex,
                 restoreTabIndex + tabDock.getComposer().getDetachedTabs().size() + 1);
         for (var i = 1; i < list.size(); i++) { // excluding restore tab
-            BarTab barTab = (BarTab) list.get(i);
-            barTab.deinit();
+            MinimizedTab minimizedTab = (MinimizedTab) list.get(i);
+            minimizedTab.deinit();
         }
         list.clear();
-        getComposer().removeTabDock(dockIndex);
-        return tabDock;
     }
 
-    private BarTab getBarTab(Tab minimizedTab) {
-        BarTab barTab = (BarTab) minimizedTab.getProperties().get(BAR_TAB_KEY);
-        return barTab;
+    private MinimizedTab getMinimizedTab(TabView<?> originalTab) {
+        MinimizedTab minimizedTab = (MinimizedTab) originalTab.getNode().getProperties().get(MINIMIZED_TAB_KEY);
+        return minimizedTab;
     }
 
-    /**
-     * Finds the tab dock index by the index of the tab with the restore button.
-     *
-     * @param restoreTab
-     * @return
-     */
-    private int findTabDockIndex(int restoreTabIndex) {
-        var index = -1;
-        for (var i = 0; i < getComposer().tabDocks.size(); i++) {
-            index += 1; // restore button
-            if (index == restoreTabIndex) {
+    private int findRestoreTabIndex(TabDockView<?> tabDock) {
+        var tabs = tabPane.getTabs();
+        for (var i = 0; i < tabs.size(); i++) {
+            if (tabs.get(i) instanceof RestoreTab restoreTab && restoreTab.getTabDock() == tabDock) {
                 return i;
             }
-            var tabDock = getComposer().tabDocks.get(i);
-            index += tabDock.getComposer().getDetachedTabs().size();
         }
-        return -1;
+        throw new AssertionError();
     }
 
     private boolean hasMouseMovedToPopup(MouseEvent e) {
