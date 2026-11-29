@@ -56,8 +56,6 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
 
         private final IconViewBox iconViewBox = new IconViewBox();
 
-        private boolean shownInPopup;
-
         BarTab(TabView<?> minimizedTab) {
             this.minimizedTab = minimizedTab;
             minimizedTab.getNode().getProperties().put(BAR_TAB_KEY, this);
@@ -68,14 +66,6 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
 
         public TabView<?> getMinimizedTab() {
             return minimizedTab;
-        }
-
-        public boolean isShownInPopup() {
-            return shownInPopup;
-        }
-
-        public void setShownInPopup(boolean shownInPopup) {
-            this.shownInPopup = shownInPopup;
         }
 
         public void deinit() {
@@ -99,14 +89,13 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
             addEventHandler(MouseEvent.MOUSE_ENTERED, (e) -> {
                 if (isReady()) {
                     var barTab = ((BarTab) context.getTab());
-                    if (!barTab.isShownInPopup()) {
+                    if (!isShownInPopup(barTab)) {
                         if (getComposer().getPopup() == null) {
                             getComposer().addPopupToLayout(getViewModel().getSide());
                         }
                         openTabInPopup(barTab);
                     }
                 }
-
             });
             addEventHandler(MouseEvent.MOUSE_EXITED, (e) -> {
                 var popup = getComposer().getPopup();
@@ -339,7 +328,6 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
     }
 
     protected void openTabInPopup(BarTab barTab) {
-        barTab.setShownInPopup(true);
         var minimizedTab = barTab.getMinimizedTab().getNode();
         var popupTabPane = getComposer().getPopup().getTabPane();
         var tabs = popupTabPane.getTabs();
@@ -378,13 +366,16 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
     protected void closeTabInPopup(Tab tab) {
         var popupTabPane = getComposer().getPopup().getTabPane();
         popupTabPane.getTabs().remove(tab);
-        var barTab = getBarTab(tab);
-        barTab.setShownInPopup(false);
     }
 
     boolean containsSelectedTab() {
         var index = this.tabPane.getSelectionModel().getSelectedIndex();
         return index > 0;
+    }
+
+    private boolean isShownInPopup(BarTab barTab) {
+        var popup = getComposer().getPopup();
+        return popup != null && popup.getTabPane().getTabs().contains(barTab.getMinimizedTab().getNode());
     }
 
     private void addTabDocks(List<? extends TabDockView<?>> tabDocks) {
