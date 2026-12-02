@@ -16,6 +16,9 @@
 
 package com.techsenger.shellfx.demo.dialogs;
 
+import com.techsenger.shellfx.demo.storage.DemoFileChooserDialogView;
+import com.techsenger.shellfx.demo.storage.DemoFileChooserDialogViewModel;
+import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import atlantafx.base.theme.Styles;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogParams;
@@ -55,7 +58,6 @@ import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
 import com.techsenger.shellfx.dialogs.text.TextsDialogView;
 import com.techsenger.shellfx.dialogs.text.TextsDialogViewModel;
 import com.techsenger.shellfx.material.button.ResultButton;
-import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
@@ -140,7 +142,7 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         }
 
         @Override
-        public FileChooserDialogPort<StorageFile> openFileChooserDialog(FileChooserDialogParams<StorageFile> params) {
+        public FileChooserDialogPort openFileChooserDialog(FileChooserDialogParams params) {
             var viewModel = new FileChooserDialogViewModel<>(params);
             var dialogView = new FileChooserDialogView<>(viewModel, getStylesheetRegistry());
             dialogView.initialize();
@@ -149,8 +151,8 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         }
 
         @Override
-        public FileChooserDialogPort<StorageFile> openDemoFileChooserDialog(
-                FileChooserDialogParams<StorageFile> params, DemoFileStorage demoStorage) {
+        public FileChooserDialogPort openDemoFileChooserDialog(
+                FileChooserDialogParams params, DemoFileStorage demoStorage) {
             var viewModel = new DemoFileChooserDialogViewModel(params, demoStorage);
             var dialogView = new DemoFileChooserDialogView(viewModel, getStylesheetRegistry());
             dialogView.initialize();

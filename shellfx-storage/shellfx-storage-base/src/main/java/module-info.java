@@ -19,8 +19,19 @@ module com.techsenger.shellfx.storage.base {
     requires com.techsenger.annotations;
     requires com.techsenger.toolkit.core;
     requires com.techsenger.shellfx.base;
+    requires com.techsenger.drivekit.core;
+    requires dev.dirs;
     requires javafx.base;
+    requires org.apache.tika.core;
+    requires java.sql; // Tika uses java.sql.SQLException
+    requires org.yaml.snakeyaml;
 
     exports com.techsenger.shellfx.storage.base;
     exports com.techsenger.shellfx.storage.base.async;
+    exports com.techsenger.shellfx.storage.base.registries;
+    exports com.techsenger.shellfx.storage.base.spi;
+
+    uses com.techsenger.shellfx.storage.base.spi.SystemStorageService;
+    uses com.techsenger.shellfx.storage.base.spi.RecentStorageService;
+    uses com.techsenger.shellfx.storage.base.spi.CustomStorageService;
 }

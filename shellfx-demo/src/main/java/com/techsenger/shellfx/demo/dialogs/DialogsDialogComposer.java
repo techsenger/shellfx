@@ -20,6 +20,7 @@ import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.window.WindowComposer;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
+import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
@@ -33,7 +34,6 @@ import com.techsenger.shellfx.dialogs.text.TextDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextDialogPort;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
-import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 
@@ -57,10 +57,9 @@ public interface DialogsDialogComposer extends WindowComposer {
 
     ProgressDialogPort openProgressDialog(ProgressDialogParams params);
 
-    FileChooserDialogPort<StorageFile> openFileChooserDialog(FileChooserDialogParams<StorageFile> params);
+    FileChooserDialogPort openFileChooserDialog(FileChooserDialogParams params);
 
-    FileChooserDialogPort<StorageFile> openDemoFileChooserDialog(FileChooserDialogParams<StorageFile> params,
-            DemoFileStorage demoStorage);
+    FileChooserDialogPort openDemoFileChooserDialog(FileChooserDialogParams params, DemoFileStorage demoStorage);
 
     DialogPort openPagedDialog(PageDialogParams params);
 }

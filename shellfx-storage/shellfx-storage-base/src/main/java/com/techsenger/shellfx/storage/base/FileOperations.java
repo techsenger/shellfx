@@ -60,6 +60,12 @@ public class FileOperations {
      */
     public static final FileOperation LIST = new DefaultFileOperation("LIST");
 
+    /**
+     * A file or empty directory was deleted. Either {@link FileEntryType#FILE} or {@link FileEntryType#DIRECTORY} -
+     * the entry is already gone by the time this is reported, so its own type can't be re-resolved from it.
+     */
+    public static final FileOperation DELETE = new DefaultFileOperation("DELETE");
+
     protected FileOperations() {
         // empty
     }

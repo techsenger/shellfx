@@ -63,9 +63,8 @@ public final class FileStorageUtils {
      * @param storages the list of storages to search, must not be {@code null}
      * @return an unmodifiable list, never {@code null}, may be empty
      */
-    public static <T extends StorageFile> @Unmodifiable List<FileStorage<T>>
-            findLocal(List<? extends FileStorage<T>> storages) {
-        var result = new ArrayList<FileStorage<T>>();
+    public static @Unmodifiable List<FileStorage> findLocal(List<? extends FileStorage> storages) {
+        var result = new ArrayList<FileStorage>();
         for (var s : storages) {
             if (s.getType() != FileStorageType.NETWORK) {
                 result.add(s);
@@ -80,12 +79,10 @@ public final class FileStorageUtils {
      * drive). If it is not found, the first of the local storages is returned.
      *
      * @param storages the list of storages to search, must contain a local storage
-     * @param <T>      the concrete file entry type produced by the storages
      * @return the storage, never {@code null}
      * @throws IllegalStateException if there is no local storage
      */
-    public static <T extends StorageFile> FileStorage<T> getMain(
-            List<? extends FileStorage<T>> storages) {
+    public static FileStorage getMain(List<? extends FileStorage> storages) {
         var local = findLocal(storages);
         var systemRoot = findSystemRoot();
         if (systemRoot != null) {
@@ -103,12 +100,10 @@ public final class FileStorageUtils {
      *
      * @param storages the list of storages to search, must not be {@code null}
      * @param uri      the URI to resolve, must not be {@code null}
-     * @param <T>      the concrete file entry type produced by the storages
      * @return an {@link Optional} containing the matching storage, or empty if none matches
      */
-    public static <T extends StorageFile> Optional<FileStorage<T>> findByUri(
-            List<? extends FileStorage<T>> storages, URI uri) {
-        @Nullable FileStorage<T> result = null;
+    public static Optional<FileStorage> findByUri(List<? extends FileStorage> storages, URI uri) {
+        @Nullable FileStorage result = null;
         for (var s : storages) {
             // roots that both contain the URI lie one within the other, so the longer one is the more specific
             if (s.refersToStorage(uri) && (result == null
@@ -146,12 +141,11 @@ public final class FileStorageUtils {
      * delegates to {@link FileStorage#getFile(URI)}.
      *
      * @param storages the list of storages to search, must not be {@code null}
-     * @param <T>      the concrete file entry type produced by the storages
      * @return an {@link Optional} containing the home directory entry, or empty if the
      *         {@code user.home} property is not set, no matching storage is found, or an error
      *         occurs while retrieving the entry
      */
-    public static <T extends StorageFile> Optional<T> getHome(List<? extends FileStorage<T>> storages) {
+    public static Optional<StorageFile> getHome(List<? extends FileStorage> storages) {
         var str = System.getProperty("user.home");
         if (str == null) {
             return Optional.empty();

@@ -23,20 +23,19 @@ import com.techsenger.shellfx.storage.base.StorageFile;
  * calls {@link #apply} on the UI thread, and the client then decorates it.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public final class FileRefinement<F extends StorageFile> {
+public final class FileRefinement {
 
-    private final F file;
+    private final StorageFile file;
 
     private final Runnable action;
 
-    FileRefinement(F file, Runnable action) {
+    FileRefinement(StorageFile file, Runnable action) {
         this.file = file;
         this.action = action;
     }
 
-    public F getFile() {
+    public StorageFile getFile() {
         return file;
     }
 

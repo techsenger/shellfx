@@ -18,7 +18,9 @@ package com.techsenger.shellfx.storage.base;
 
 import com.techsenger.annotations.Nullable;
 import java.net.URI;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyStringProperty;
 
 /**
  * Represents a file or directory entry within a {@link FileStorage}.
@@ -40,7 +42,7 @@ public interface StorageFile {
      *
      * @return the storage, never {@code null}
      */
-    FileStorage<?> getStorage();
+    FileStorage getStorage();
 
     /**
      * Returns the structural type of this file system entry (regular file, directory, link, etc.).
@@ -180,4 +182,51 @@ public interface StorageFile {
      * @return {@code true} if this entry is the root directory of its storage
      */
     boolean isRoot();
+
+    /**
+     * Returns the type of the content of this entry, or {@code null} if it is not a regular file or the type is not
+     * resolved yet.
+     */
+    @Nullable FileType getType();
+
+    ReadOnlyObjectProperty<@Nullable FileType> typeProperty();
+
+    /**
+     * Returns the MIME type of the content of this entry, or {@code null} if it is not a regular file or its content
+     * is not resolved yet.
+     */
+    @Nullable String getMimeType();
+
+    ReadOnlyStringProperty mimeTypeProperty();
+
+    /**
+     * Returns whether this entry represents the parent directory entry (e.g. "..") rather than a regular entry
+     * from the current directory, letting callers distinguish it in a listing that mixes both.
+     */
+    boolean isParentEntry();
+
+    /**
+     * Returns whether this entry is a regular file that can be run, e.g. a program or a script. A directory is
+     * never executable.
+     */
+    boolean isExecutable();
+
+    /**
+     * Returns whether this entry can be run on this machine: an executable file of the file system of the machine,
+     * not one of a remote or another storage that only lists it.
+     *
+     * @return {@code true} if the file is executable and belongs to a system storage
+     */
+    default boolean isRunnable() {
+        return isExecutable() && getStorage().getCategory() == StorageCategory.SYSTEM;
+    }
+
+    /**
+     * Returns whether the user has marked this entry, e.g. to apply an operation to it.
+     */
+    boolean isMarked();
+
+    void setMarked(boolean marked);
+
+    BooleanProperty markedProperty();
 }

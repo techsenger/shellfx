@@ -32,9 +32,9 @@ import javafx.collections.ObservableList;
  *
  * @author Pavel Castornii
  */
-public interface FileChooserDialogPort<T extends StorageFile> extends DialogPort {
+public interface FileChooserDialogPort extends DialogPort {
 
-    T getResult();
+    StorageFile getResult();
 
     FileChooserType getChooserType();
 
@@ -48,11 +48,11 @@ public interface FileChooserDialogPort<T extends StorageFile> extends DialogPort
 
     StringProperty locationCaptionProperty();
 
-    @Unmodifiable ObservableList<T> getLocations();
+    @Unmodifiable ObservableList<StorageFile> getLocations();
 
-    void setLocations(List<T> locations);
+    void setLocations(List<StorageFile> locations);
 
-    T getLocation();
+    StorageFile getLocation();
 
     /**
      * Sets the current location. This is a request, not a guarantee — the underlying selection control may
@@ -61,9 +61,9 @@ public interface FileChooserDialogPort<T extends StorageFile> extends DialogPort
      * @param value the requested location
      */
     @RequestSetter
-    void setLocation(T value);
+    void setLocation(StorageFile value);
 
-    ReadOnlyObjectProperty<T> locationProperty();
+    ReadOnlyObjectProperty<StorageFile> locationProperty();
 
     Mode getMode();
 
@@ -71,15 +71,15 @@ public interface FileChooserDialogPort<T extends StorageFile> extends DialogPort
 
     ReadOnlyObjectProperty<Mode> modeProperty();
 
-    T getDirectory();
+    StorageFile getDirectory();
 
-    ReadOnlyObjectProperty<T> directoryProperty();
+    ReadOnlyObjectProperty<StorageFile> directoryProperty();
 
-    @Unmodifiable ObservableList<T> getFiles();
+    @Unmodifiable ObservableList<StorageFile> getFiles();
 
-    T getFile();
+    StorageFile getFile();
 
-    ReadOnlyObjectProperty<T> fileProperty();
+    ReadOnlyObjectProperty<StorageFile> fileProperty();
 
     int getFileIndex();
 

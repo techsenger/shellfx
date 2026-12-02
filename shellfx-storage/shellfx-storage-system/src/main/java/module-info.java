@@ -26,4 +26,7 @@ module com.techsenger.shellfx.storage.system {
 
     exports com.techsenger.shellfx.storage.system;
     exports com.techsenger.shellfx.storage.system.style;
+
+    provides com.techsenger.shellfx.storage.base.spi.SystemStorageService
+            with com.techsenger.shellfx.storage.system.SystemStorageProvider;
 }

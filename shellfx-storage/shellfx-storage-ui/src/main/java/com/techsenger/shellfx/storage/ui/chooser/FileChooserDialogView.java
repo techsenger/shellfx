@@ -119,7 +119,7 @@ import javafx.util.StringConverter;
  *
  * @author Pavel Castornii
  */
-public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, T extends StorageFile>
+public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?>>
         extends AbstractDialogView<VM> {
 
     public class Composer extends AbstractFrameWindowView<VM>.Composer implements FileChooserDialogComposer {
@@ -144,13 +144,12 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         }
     }
 
-    private final class DialogTextFieldColumnListCell extends TextFieldColumnListCell<T> {
+    private final class DialogTextFieldColumnListCell extends TextFieldColumnListCell<StorageFile> {
 
         private final FontIconView iconView = new FontIconView();
 
-        private final FileCellUpdater<T> updater =
-                new FileCellUpdater<>(file -> DecorationCellUtils.updateDecoration(
-                    this, iconView, fileDecorator.getDecoration(file)));
+        private final FileCellUpdater updater = new FileCellUpdater(file ->
+                DecorationCellUtils.updateDecoration(this, iconView, fileDecorator.getDecoration(file)));
 
         private DialogTextFieldColumnListCell(StringConverter converter) {
             super(converter);
@@ -171,13 +170,13 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         }
 
         @Override
-        public void commitEdit(T newValue) {
+        public void commitEdit(StorageFile newValue) {
             super.commitEdit(newValue);
             getViewModel().onEditCommitted(newValue);
         }
 
         @Override
-        protected void updateItem(T item, boolean empty) {
+        protected void updateItem(StorageFile item, boolean empty) {
             if (item == null || empty) {
                 updater.unobserve();
                 DecorationCellUtils.updateStyles(this, iconView, null);
@@ -197,13 +196,13 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         }
     }
 
-    private final FileDecorator<T> fileDecorator;
+    private final FileDecorator fileDecorator;
 
     private final StorageDecorator storageDecorator;
 
     private final Label locationLabel = new Label();
 
-    private final ComboBox<T> locationComboBox = new ComboBox<>();
+    private final ComboBox<StorageFile> locationComboBox = new ComboBox<>();
 
     private final Button levelUpButton = new Button(null, new FontIconView(DialogIcons.DIRECTORY_UP));
 
@@ -233,11 +232,11 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
 
     private final VBox fileBox = new VBox();
 
-    private final TableView<T> fileTableView = new TableView<>();
+    private final TableView<StorageFile> fileTableView = new TableView<>();
 
-    private TableColumnManager<T> fileColumnManager = new TableColumnManager<>(fileTableView);
+    private TableColumnManager<StorageFile> fileColumnManager = new TableColumnManager<>(fileTableView);
 
-    private FileListView<T> fileListView;
+    private FileListView fileListView;
 
     private final VBox main = new VBox(locationBox, fileBox, gridPane);
 
@@ -250,16 +249,16 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
     private final ResultButton okButton = new ResultButton(FileChooserDialogButtons.OK, "OK");
 
     public FileChooserDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
-        this(viewModel, stylesheetRegistry, new DefaultFileIconResolver<T>(),
-                new DefaultFileStyleResolver<T, FileStyleScheme>(FileStyleDefaults::getScheme),
+        this(viewModel, stylesheetRegistry, new DefaultFileIconResolver(),
+                new DefaultFileStyleResolver<FileStyleScheme>(FileStyleDefaults::getScheme),
                 new DefaultStorageIconResolver(), new DefaultStorageStyleResolver());
     }
 
     public FileChooserDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry,
-            FileIconResolver<? super T> fileIconResolver, FileStyleResolver<? super T> fileStyleResolver,
+            FileIconResolver fileIconResolver, FileStyleResolver fileStyleResolver,
             StorageIconResolver storageIconResolver, StorageStyleResolver storageStyleResolver) {
         super(viewModel, stylesheetRegistry);
-        this.fileDecorator = new FileDecorator<T>(fileIconResolver, fileStyleResolver,
+        this.fileDecorator = new FileDecorator(fileIconResolver, fileStyleResolver,
                 viewModel::getDecorationType, () -> viewModel.getAppearanceSettings().getTheme());
         this.storageDecorator = new StorageDecorator(storageIconResolver, storageStyleResolver,
                 () -> viewModel.getAppearanceSettings().getTheme());
@@ -292,25 +291,25 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
             // bottom layer: column comparators (user-defined column rules)
             // middle layer: TableView aggregate comparator (built from sortOrder)
             // top layer: sorting execution hook (applies comparator to items)
-            Comparator<T> base = tv.getComparator();
+            Comparator<StorageFile> base = tv.getComparator();
             // note, that the Comparators.directoryFirst is also used in the view model
-            Comparator<T> decorated = Comparators.directoryFirst(base);
+            Comparator<StorageFile> decorated = Comparators.directoryFirst(base);
             FXCollections.sort(tv.getItems(), decorated);
             return true;
         });
 
-        var columnBuilder = new FileColumnBuilder<T>(viewModel.getAppearanceSettings().getRegularFont(),
+        var columnBuilder = new FileColumnBuilder(viewModel.getAppearanceSettings().getRegularFont(),
                 fileDecorator);
         this.fileColumnManager.registerColumnFactory(FileColumns.NAME, () -> {
             var column = columnBuilder.buildNameColumn();
             column.setEditable(false);
             column.setOnEditCancel(e -> {
-                var file = (T) e.getOldValue();
+                var file = e.getOldValue();
                 getViewModel().onEditCancelled(file);
                 column.setEditable(false);
             });
             column.setOnEditCommit(e -> {
-                var newFile = (T) e.getNewValue(); //from converter
+                var newFile = e.getNewValue(); //from converter
                 getViewModel().onEditCommitted(newFile);
                 column.setEditable(false);
             });
@@ -326,7 +325,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
             column.setEditable(false);
             return column;
         });
-        this.fileListView = new FileListView<>(viewModel.getFiles(), new ContextMenu(createRefreshMenuItem()));
+        this.fileListView = new FileListView(viewModel.getFiles(), new ContextMenu(createRefreshMenuItem()));
         locationLabel.setMinWidth(Region.USE_PREF_SIZE);
         HBox.setHgrow(locationComboBox, Priority.ALWAYS);
         locationComboBox.setMaxWidth(Double.MAX_VALUE);
@@ -358,7 +357,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         VBox.setVgrow(fileBox, Priority.ALWAYS);
         itemContextMenu.getItems().addAll(createRenameMenuItem(), createRefreshMenuItem());
         this.fileTableView.setRowFactory(tv -> {
-            TableRow<T> row = new TableRow<>();
+            TableRow<StorageFile> row = new TableRow<>();
             row.setOnMouseClicked(e -> {
                 if (e.getClickCount() == 2) {
                     var file = row.getItem();
@@ -379,7 +378,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         containerContextMenu.getItems().add(createRefreshMenuItem());
         this.fileTableView.setContextMenu(containerContextMenu);
         this.fileListView.setContextMenu(containerContextMenu);
-        var converter = new FileStringConverter<StorageFile>();
+        var converter = new FileStringConverter();
         this.fileListView.setCellFactory(listView -> new DialogTextFieldColumnListCell(converter));
 
         var columnConstraint1 = new ColumnConstraints();
@@ -451,7 +450,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         this.fileColumnManager.setIndexListener(viewModel::setColumnIndex);
         this.fileColumnManager.setSortIndexListener(viewModel::setColumnSortIndex);
 
-        viewModel.getFiles().addListener((ListChangeListener<T>) change -> updateFilesChanged());
+        viewModel.getFiles().addListener((ListChangeListener<StorageFile>) change -> updateFilesChanged());
         locationComboBox.setItems(viewModel.getLocations());
         updateLocation(viewModel.getLocation());
         viewModel.locationSource().addListener((location) -> updateLocation(location));
@@ -462,7 +461,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         viewModel.selectFileSource().addListener((index) -> updateSelectFile(index));
         viewModel.scrollToFileSource().addListener((index) -> updateScrollToFile(index));
         viewModel.editFileSource().addListener((index) -> updateEditFile(index));
-        viewModel.getModifiableFiles().addListener((ListChangeListener<T>) change -> {
+        viewModel.getModifiableFiles().addListener((ListChangeListener<StorageFile>) change -> {
             while (change.next()) {
                 fileDecorator.reset(change.getRemoved());
             }
@@ -519,7 +518,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         return this.locationLabel;
     }
 
-    protected ComboBox<T> getLocationComboBox() {
+    protected ComboBox<StorageFile> getLocationComboBox() {
         return locationComboBox;
     }
 
@@ -581,7 +580,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
      * be walked, so its few locations are decorated here. The other files are decorated by the cells when they come
      * into view.
      */
-    private void updateDecoration(List<T> files, boolean styleOnly) {
+    private void updateDecoration(List<StorageFile> files, boolean styleOnly) {
         if (styleOnly) {
             fileDecorator.resetStyle(files);
         } else {
@@ -599,13 +598,13 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
 
     private void createLocationCells() {
         locationComboBox.setCellFactory(cb -> {
-            var cell = new LocationCell<T>(false, fileDecorator, storageDecorator);
+            var cell = new LocationCell(false, fileDecorator, storageDecorator);
             cell.setOnMousePressed(e -> {
                 getViewModel().onLocationRequested(cell.getItem());
             });
             return cell;
         });
-        locationComboBox.setButtonCell(new LocationCell<T>(true, fileDecorator, storageDecorator));
+        locationComboBox.setButtonCell(new LocationCell(true, fileDecorator, storageDecorator));
     }
 
     private void updateFilesChanged() {
@@ -618,7 +617,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
         extensionFilterComboBox.getSelectionModel().select(filter);
     }
 
-    private void updateLocation(T location) {
+    private void updateLocation(StorageFile location) {
         locationComboBox.getSelectionModel().select(location);
     }
 
@@ -649,7 +648,7 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?, T>, 
             this.fileTableView.getSelectionModel().select(index);
             var column = fileColumnManager.getColumnsByName().get(FileColumns.NAME);
             column.setEditable(true);
-            this.fileTableView.edit(index, (TableColumn<T, Object>) column);
+            this.fileTableView.edit(index, (TableColumn<StorageFile, Object>) column);
         }
     }
 

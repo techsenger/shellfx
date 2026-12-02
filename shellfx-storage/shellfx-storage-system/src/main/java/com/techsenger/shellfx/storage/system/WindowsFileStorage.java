@@ -22,8 +22,8 @@ import com.techsenger.shellfx.storage.base.FileEntryType;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
-import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageIconProvider;
+import com.techsenger.toolkit.core.file.FileUtils;
 import com.techsenger.toolkit.core.function.Factory;
 import java.io.IOException;
 import java.net.URI;
@@ -33,19 +33,27 @@ import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.DosFileAttributes;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 import javax.swing.filechooser.FileSystemView;
 
 /**
  *
  * @author Pavel Castornii
  */
-public class WindowsFileStorage<T extends StorageFile> extends AbstractSystemFileStorage<T> {
+public class WindowsFileStorage extends AbstractSystemFileStorage {
 
     /**
      * The FILE_ATTRIBUTE_DIRECTORY and FILE_ATTRIBUTE_REPARSE_POINT bits of the Windows attributes mask.
      */
     private static final int DIRECTORY_REPARSE_POINT = 0x10 | 0x400;
+
+    private static final Set<String> DEFAULT_EXECUTABLE_EXTENSIONS = Set.of("exe", "bat", "cmd", "com", "msi", "ps1");
+
+    private static final Set<String> EXECUTABLE_EXTENSIONS = readExecutableExtensions();
 
     /**
      * Discovers and returns all system storages available on the current Windows machine.
@@ -57,16 +65,15 @@ public class WindowsFileStorage<T extends StorageFile> extends AbstractSystemFil
      * @param fileFactory the factory used to create file entries, must not be {@code null}
      * @return a mutable list of system storages, never {@code null}, may be empty
      */
-    public static List<FileStorage<StorageFile>> createSystemStorages(
-            Factory<? extends DefaultStorageFile> fileFactory) {
-        List<FileStorage<StorageFile>> result = new ArrayList<>();
+    public static List<FileStorage> createSystemStorages(Factory<? extends DefaultStorageFile> fileFactory) {
+        List<FileStorage> result = new ArrayList<>();
         FileSystemView fsv = FileSystemView.getFileSystemView();
         for (var drive : DriveDetector.detect()) {
             if (!DriveUtils.isShown(drive)) {
                 continue;
             }
             var type = DriveUtils.toStorageType(drive.getType());
-            FileStorage<StorageFile> storage = new WindowsFileStorage<>(
+            FileStorage storage = new WindowsFileStorage(
                     type,
                     fsv.getSystemDisplayName(drive.getRoot().toFile()),
                     drive.getRoot().toUri(),
@@ -78,6 +85,24 @@ public class WindowsFileStorage<T extends StorageFile> extends AbstractSystemFil
         return result;
     }
 
+    /**
+     * Reads the extensions of executable files from the {@code PATHEXT} environment variable; if it is not set or has
+     * no extensions, the default list is used.
+     */
+    private static Set<String> readExecutableExtensions() {
+        var pathExt = System.getenv("PATHEXT");
+        if (pathExt == null) {
+            return DEFAULT_EXECUTABLE_EXTENSIONS;
+        }
+        var extensions = Arrays.stream(pathExt.split(";"))
+                .map(String::trim)
+                .map(extension -> extension.startsWith(".") ? extension.substring(1) : extension)
+                .filter(extension -> !extension.isEmpty())
+                .map(extension -> extension.toLowerCase(Locale.ROOT))
+                .collect(Collectors.toUnmodifiableSet());
+        return extensions.isEmpty() ? DEFAULT_EXECUTABLE_EXTENSIONS : extensions;
+    }
+
     public WindowsFileStorage(FileStorageType type, String name, URI rootUri, String id,
             Factory<? extends DefaultStorageFile> fileFactory, StorageIconProvider iconProvider) {
         super(type, name, rootUri, id, fileFactory, iconProvider);
@@ -86,6 +111,17 @@ public class WindowsFileStorage<T extends StorageFile> extends AbstractSystemFil
     @Override
     public boolean refersToStorage(URI uri) {
         return FileStorageUtils.isWithin(getUri(), uri, true);
+    }
+
+    @Override
+    protected void populateFile(DefaultStorageFile file, Path entryPath, BasicFileAttributes attrs) {
+        super.populateFile(file, entryPath, attrs);
+        var executable = false;
+        if (attrs.isRegularFile()) {
+            var extension = FileUtils.getExtension(file.getName());
+            executable = extension != null && EXECUTABLE_EXTENSIONS.contains(extension.toLowerCase(Locale.ROOT));
+        }
+        file.setExecutable(executable);
     }
 
     @Override

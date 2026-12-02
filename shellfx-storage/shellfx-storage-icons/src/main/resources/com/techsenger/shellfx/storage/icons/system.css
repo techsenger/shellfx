@@ -1,0 +1,55 @@
+/*
+ * Copyright 2024-2026 Pavel Castornii.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+    Author: Pavel Castornii
+*/
+
+/*
+    Icons of the storages of the local machine, one for every type of a storage.
+*/
+
+.font-icon-view.optical-storage-icon {
+    -sfx-icon-code: 984558; /* disc */
+}
+
+.font-icon-view.floppy-storage-icon {
+    -sfx-icon-code: 983625; /* floppy */
+}
+
+.font-icon-view.base-storage-icon {
+    -sfx-icon-code: 57349;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.hdd-storage-icon {
+    -sfx-icon-code: 983754; /* harddisk */
+}
+
+.font-icon-view.ssd-storage-icon {
+    -sfx-icon-code: 57369;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.removable-storage-icon {
+    -sfx-icon-code: 57370;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.network-storage-icon {
+    -sfx-icon-code: 57350;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}

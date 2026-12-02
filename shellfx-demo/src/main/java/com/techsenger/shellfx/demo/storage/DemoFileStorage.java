@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.demo.dialogs;
+package com.techsenger.shellfx.demo.storage;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.storage.base.AbstractFileStorage;
@@ -22,9 +22,14 @@ import com.techsenger.shellfx.storage.base.FileEntryType;
 import com.techsenger.shellfx.storage.base.FileOperations;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
+import com.techsenger.shellfx.storage.base.FormatException;
+import com.techsenger.shellfx.storage.base.LocationConverter;
 import com.techsenger.shellfx.storage.base.OperationType;
+import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.system.DefaultStorageIconProvider;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.file.NoSuchFileException;
@@ -39,10 +44,27 @@ import java.util.concurrent.CompletableFuture;
  *
  * @author Pavel Castornii
  */
-final class DemoFileStorage extends AbstractFileStorage<StorageFile> {
+public final class DemoFileStorage extends AbstractFileStorage {
 
     private record Entry(String name, boolean directory, @Nullable Long size, int days, boolean pending) {
 
+    }
+
+    private static final class DemoLocationConverter implements LocationConverter {
+
+        @Override
+        public String toLocation(URI uri) {
+            return uri.getPath();
+        }
+
+        @Override
+        public URI fromLocation(String text) throws FormatException {
+            try {
+                return URI.create("demo:///" + text.replaceFirst("^/+", ""));
+            } catch (IllegalArgumentException ex) {
+                throw new FormatException("'" + text + "' is not a valid path.", ex);
+            }
+        }
     }
 
     private static final long BASE_TIME = 1_735_689_600_000L;
@@ -66,7 +88,9 @@ final class DemoFileStorage extends AbstractFileStorage<StorageFile> {
     // completed by the button of the dialog; renewed by every listing of the directory
     private volatile CompletableFuture<Void> gate = new CompletableFuture<>();
 
-    DemoFileStorage() {
+    private final LocationConverter locationConverter = new DemoLocationConverter();
+
+    public DemoFileStorage() {
         super(FileStorageType.NETWORK, "Demo", URI.create("demo:///"), "demo",
                 new DefaultStorageIconProvider(FileStorageType.NETWORK));
     }
@@ -94,6 +118,16 @@ final class DemoFileStorage extends AbstractFileStorage<StorageFile> {
      */
     void awaitRelease() {
         gate.join();
+    }
+
+    @Override
+    public StorageCategory getCategory() {
+        return StorageCategory.CUSTOM;
+    }
+
+    @Override
+    public LocationConverter getLocationConverter() {
+        return locationConverter;
     }
 
     @Override
@@ -214,6 +248,31 @@ final class DemoFileStorage extends AbstractFileStorage<StorageFile> {
 
     @Override
     public byte[] readFile(URI uri, OperationType operationType) {
+        throw new UnsupportedOperationException("The demo storage is read-only");
+    }
+
+    @Override
+    public byte[] readFileHeader(URI uri, int size, OperationType operationType) {
+        throw new UnsupportedOperationException("The demo storage is read-only");
+    }
+
+    @Override
+    public InputStream openInputStream(URI uri, OperationType operationType) {
+        throw new UnsupportedOperationException("The demo storage is read-only");
+    }
+
+    @Override
+    public OutputStream openOutputStream(URI uri, OperationType operationType) {
+        throw new UnsupportedOperationException("The demo storage is read-only");
+    }
+
+    @Override
+    public void delete(URI uri, OperationType operationType) {
+        throw new UnsupportedOperationException("The demo storage is read-only");
+    }
+
+    @Override
+    public void move(URI sourceUri, URI targetUri, OperationType operationType) {
         throw new UnsupportedOperationException("The demo storage is read-only");
     }
 

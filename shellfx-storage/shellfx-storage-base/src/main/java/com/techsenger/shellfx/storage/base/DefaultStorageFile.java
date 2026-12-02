@@ -19,8 +19,12 @@ package com.techsenger.shellfx.storage.base;
 import com.techsenger.annotations.Nullable;
 import java.net.URI;
 import java.util.Objects;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.ReadOnlyStringProperty;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 
 /**
  * Default implementation of {@link StorageFile}.
@@ -32,6 +36,20 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
  * @author Pavel Castornii
  */
 public class DefaultStorageFile implements StorageFile {
+
+    /**
+     * Casts the file to a writable one, so that its values can be set.
+     *
+     * @param file the file to write to
+     * @return the same file
+     * @throws IllegalArgumentException if the file is not a {@code DefaultStorageFile}
+     */
+    public static DefaultStorageFile cast(StorageFile file) {
+        if (!(file instanceof DefaultStorageFile defaultFile)) {
+            throw new IllegalArgumentException("Only DefaultStorageFile can be written to: " + file);
+        }
+        return defaultFile;
+    }
 
     private FileStorage storage;
 
@@ -55,6 +73,16 @@ public class DefaultStorageFile implements StorageFile {
 
     private @Nullable EntryLink link;
 
+    private boolean parentEntry;
+
+    private boolean executable;
+
+    private final ReadOnlyObjectWrapper<@Nullable FileType> type = new ReadOnlyObjectWrapper<>();
+
+    private final ReadOnlyStringWrapper mimeType = new ReadOnlyStringWrapper();
+
+    private final BooleanProperty marked = new SimpleBooleanProperty(this, "marked");
+
     /**
      * Constructs an empty {@code DefaultStorageFile}. Fields should be populated by the
      * {@link FileStorage} factory method immediately after construction.
@@ -64,7 +92,7 @@ public class DefaultStorageFile implements StorageFile {
     }
 
     @Override
-    public FileStorage<?> getStorage() {
+    public FileStorage getStorage() {
         return storage;
     }
 
@@ -128,6 +156,51 @@ public class DefaultStorageFile implements StorageFile {
     }
 
     @Override
+    public boolean isParentEntry() {
+        return parentEntry;
+    }
+
+    @Override
+    public boolean isExecutable() {
+        return executable;
+    }
+
+    @Override
+    public @Nullable FileType getType() {
+        return type.get();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<@Nullable FileType> typeProperty() {
+        return type.getReadOnlyProperty();
+    }
+
+    @Override
+    public @Nullable String getMimeType() {
+        return mimeType.get();
+    }
+
+    @Override
+    public ReadOnlyStringProperty mimeTypeProperty() {
+        return mimeType.getReadOnlyProperty();
+    }
+
+    @Override
+    public boolean isMarked() {
+        return marked.get();
+    }
+
+    @Override
+    public void setMarked(boolean marked) {
+        this.marked.set(marked);
+    }
+
+    @Override
+    public BooleanProperty markedProperty() {
+        return marked;
+    }
+
+    @Override
     public int hashCode() {
         int hash = 7;
         hash = 29 * hash + Objects.hashCode(this.storage);
@@ -178,7 +251,7 @@ public class DefaultStorageFile implements StorageFile {
      *
      * @param storage the storage, must not be {@code null}
      */
-    public void setStorage(FileStorage<?> storage) {
+    public void setStorage(FileStorage storage) {
         this.storage = storage;
     }
 
@@ -263,5 +336,41 @@ public class DefaultStorageFile implements StorageFile {
      */
     public void setLink(@Nullable EntryLink link) {
         this.link = link;
+    }
+
+    /**
+     * Sets whether this entry represents the parent directory entry of a listing.
+     *
+     * @param parentEntry {@code true} if this entry is the parent directory entry
+     */
+    public void setParentEntry(boolean parentEntry) {
+        this.parentEntry = parentEntry;
+    }
+
+    /**
+     * Sets whether this entry is a regular file that can be run.
+     *
+     * @param executable {@code true} if this entry is executable
+     */
+    public void setExecutable(boolean executable) {
+        this.executable = executable;
+    }
+
+    /**
+     * Sets the type of the content of this entry.
+     *
+     * @param type the type, or {@code null} if this is not a regular file or the type is not resolved yet
+     */
+    public void setType(@Nullable FileType type) {
+        this.type.set(type);
+    }
+
+    /**
+     * Sets the MIME type of the content of this entry.
+     *
+     * @param mimeType the MIME type, or {@code null} if this is not a regular file or it is not resolved yet
+     */
+    public void setMimeType(@Nullable String mimeType) {
+        this.mimeType.set(mimeType);
     }
 }

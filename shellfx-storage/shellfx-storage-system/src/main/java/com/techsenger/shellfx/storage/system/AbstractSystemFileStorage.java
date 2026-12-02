@@ -26,7 +26,9 @@ import com.techsenger.shellfx.storage.base.FileOperations;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.InvalidFileException;
+import com.techsenger.shellfx.storage.base.LocationConverter;
 import com.techsenger.shellfx.storage.base.OperationType;
+import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageIconProvider;
 import com.techsenger.shellfx.storage.base.UriUtils;
@@ -62,7 +64,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Pavel Castornii
  */
-public abstract class AbstractSystemFileStorage<T extends StorageFile> extends AbstractFileStorage<T> {
+public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
 
     private static final Logger logger = LoggerFactory.getLogger(AbstractSystemFileStorage.class);
 
@@ -71,6 +73,8 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     private final Factory<? extends DefaultStorageFile> fileFactory;
 
     private final Path path;
+
+    private final LocationConverter locationConverter = new SystemLocationConverter();
 
     /**
      * Constructs a storage. The target of a link that ends in another storage is not found by the storage; it is
@@ -91,9 +95,9 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    public List<T> getDirectories(URI uri, OperationType operationType)
+    public List<StorageFile> getDirectories(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException {
-        var result = new ArrayList<T>();
+        var result = new ArrayList<StorageFile>();
         var entryPath = toPath(uri);
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(entryPath)) {
             for (Path childPath : stream) {
@@ -119,14 +123,14 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    public List<T> getFiles(URI uri, OperationType operationType)
+    public List<StorageFile> getFiles(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException {
-        var result = new ArrayList<T>();
+        var result = new ArrayList<StorageFile>();
         var entryPath = toPath(uri);
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(entryPath)) {
             for (Path filePath : stream) {
                 try {
-                    T createdFile = createFile(filePath, filePath.toUri());
+                    StorageFile createdFile = createFile(filePath, filePath.toUri());
                     result.add(createdFile);
                 } catch (InvalidFileException ex) {
                     logger.error("Couldn't create StorageFile from {}", filePath, ex);
@@ -142,9 +146,9 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    public List<T> getFilesRecursively(URI uri, OperationType operationType)
+    public List<StorageFile> getFilesRecursively(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException {
-        var result = new ArrayList<T>();
+        var result = new ArrayList<StorageFile>();
         var entryPath = toPath(uri);
         try {
             Files.walkFileTree(entryPath, new SimpleFileVisitor<>() {
@@ -190,10 +194,10 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    public T getFile(URI uri, OperationType operationType)
+    public StorageFile getFile(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, InvalidFileException, IOException {
         var entryPath = toPath(uri);
-        T result;
+        StorageFile result;
         if (entryPath.equals(getPath())) {
             result = getRoot();
         } else {
@@ -208,11 +212,11 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    public @Nullable T getParent(URI uri, OperationType operationType)
+    public @Nullable StorageFile getParent(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException {
         var segments = UriUtils.getPathSegments(getUri(), uri);
         var parentUri = getParentUri(getUri(), uri, segments);
-        T result;
+        StorageFile result;
         if (parentUri == null) {
             result = null;
         } else if (segments.size() == 1) {
@@ -230,16 +234,16 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    public @Nullable T getParent(T file, OperationType operationType)
+    public @Nullable StorageFile getParent(StorageFile file, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException {
         return getParent(file.getUri(), operationType);
     }
 
     @Override
-    public List<T> getHierarchy(URI uri, OperationType operationType)
+    public List<StorageFile> getHierarchy(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException {
         var segments = UriUtils.getPathSegments(getUri(), uri);
-        var result = new ArrayList<T>(segments.size() + 1);
+        var result = new ArrayList<StorageFile>(segments.size() + 1);
         result.add(getRoot());
         var currentUri = getUri();
         for (var i = 0; i < segments.size(); i++) {
@@ -256,8 +260,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public T getRoot() {
+    public StorageFile getRoot() {
         var file = fileFactory.create();
         file.setVirtual(true);
         file.setRoot(true);
@@ -265,7 +268,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
         file.setUri(getUri());
         file.setStorage(this);
         file.setName(getName());
-        return (T) file;
+        return file;
     }
 
     @Override
@@ -281,10 +284,10 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    public T createFile(URI uri, String name, OperationType operationType) throws NoSuchFileException,
+    public StorageFile createFile(URI uri, String name, OperationType operationType) throws NoSuchFileException,
             FileAlreadyExistsException, AccessDeniedException, IOException {
         var entryPath = toPath(uri);
-        T result;
+        StorageFile result;
         try {
             Files.createFile(entryPath);
             result = createFile(entryPath, uri);
@@ -299,15 +302,14 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
     }
 
     @Override
-    @SuppressWarnings("unchecked")
-    public T createVirtual(@Nullable URI uri, FileEntryType entryType, String name) {
+    public StorageFile createVirtual(@Nullable URI uri, FileEntryType entryType, String name) {
         var file = fileFactory.create();
         file.setEntryType(entryType);
         file.setName(name);
         file.setUri(uri);
         file.setStorage(this);
         file.setVirtual(true);
-        return (T) file;
+        return file;
     }
 
     @Override
@@ -378,6 +380,78 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
         return result;
     }
 
+    @Override
+    public StorageCategory getCategory() {
+        return StorageCategory.SYSTEM;
+    }
+
+    @Override
+    public LocationConverter getLocationConverter() {
+        return locationConverter;
+    }
+
+    @Override
+    public byte[] readFileHeader(URI uri, int size, OperationType operationType) throws NoSuchFileException,
+            AccessDeniedException, IOException {
+        var entryPath = toPath(uri);
+        byte[] result;
+        try {
+            result = SystemFileUtils.readFileHeader(uri, size);
+        } catch (IOException ex) {
+            throw diagnoseReadFailure(entryPath, ex);
+        }
+        notifyListeners(uri, FileOperations.READ, operationType);
+        return result;
+    }
+
+    @Override
+    public InputStream openInputStream(URI uri, OperationType operationType) throws NoSuchFileException,
+            AccessDeniedException, IOException {
+        var entryPath = toPath(uri);
+        InputStream result;
+        try {
+            result = SystemFileUtils.openInputStream(uri);
+        } catch (IOException ex) {
+            throw diagnoseReadFailure(entryPath, ex);
+        }
+        notifyListeners(uri, FileOperations.READ, operationType);
+        return result;
+    }
+
+    @Override
+    public OutputStream openOutputStream(URI uri, OperationType operationType) throws AccessDeniedException,
+            IOException {
+        var entryPath = toPath(uri);
+        OutputStream result;
+        try {
+            result = SystemFileUtils.openOutputStream(uri);
+        } catch (IOException ex) {
+            throw diagnoseWriteFailure(entryPath, ex);
+        }
+        notifyListeners(uri, FileOperations.WRITE, operationType);
+        return result;
+    }
+
+    @Override
+    public void delete(URI uri, OperationType operationType) throws NoSuchFileException, AccessDeniedException,
+            IOException {
+        var entryPath = toPath(uri);
+        try {
+            SystemFileUtils.delete(uri);
+        } catch (IOException ex) {
+            throw diagnoseDeleteFailure(entryPath, ex);
+        }
+        notifyListeners(uri, FileOperations.DELETE, operationType);
+    }
+
+    @Override
+    public void move(URI sourceUri, URI targetUri, OperationType operationType) throws NoSuchFileException,
+            FileAlreadyExistsException, AccessDeniedException, IOException {
+        SystemFileUtils.move(sourceUri, targetUri);
+        notifyListeners(sourceUri, FileOperations.DELETE, operationType);
+        notifyListeners(targetUri, FileOperations.CREATE, operationType);
+    }
+
     protected Factory<? extends DefaultStorageFile> getFileFactory() {
         return fileFactory;
     }
@@ -400,7 +474,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
      *     find it or the link is broken
      * @return the link, never {@code null}
      */
-    protected EntryLink createLink(URI targetUri, @Nullable URI resolvedUri, @Nullable T target) {
+    protected EntryLink createLink(URI targetUri, @Nullable URI resolvedUri, @Nullable StorageFile target) {
         var link = new DefaultEntryLink();
         link.setTargetUri(targetUri);
         link.setResolvedUri(resolvedUri);
@@ -584,8 +658,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
         return Files.isWritable(parent) ? cause : new AccessDeniedException(parent.toString());
     }
 
-    @SuppressWarnings("unchecked")
-    private T createFile(Path entryPath, URI uri) throws InvalidFileException {
+    private StorageFile createFile(Path entryPath, URI uri) throws InvalidFileException {
         try {
             // the entry's own attributes, so a link is seen as a link and not as what it points to
             var attrs = readAttributes(entryPath);
@@ -597,8 +670,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private T createFile(Path entryPath, BasicFileAttributes attrs, URI uri) {
+    private StorageFile createFile(Path entryPath, BasicFileAttributes attrs, URI uri) {
         var file = fileFactory.create();
         file.setStorage(this);
         file.setName(entryPath.getFileName().toString());
@@ -616,7 +688,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
         }
         file.setVirtual(false);
         populateFile(file, entryPath, attrs);
-        return (T) file;
+        return file;
     }
 
     /**
@@ -652,7 +724,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
             return null;
         }
         URI resolvedUri = null;
-        T target = null;
+        StorageFile target = null;
         try {
             resolvedUri = link.toRealPath().toUri();
         } catch (IOException ex) {
@@ -670,7 +742,7 @@ public abstract class AbstractSystemFileStorage<T extends StorageFile> extends A
      * @return the file, or {@code null} if the link is broken: nothing exists at the end of the chain, it is a
      *     cycle, or it is out of reach
      */
-    private @Nullable T readChainEnd(Path link) {
+    private @Nullable StorageFile readChainEnd(Path link) {
         try {
             var endPath = findChainEnd(link);
             return createFile(endPath, Files.readAttributes(link, BasicFileAttributes.class), endPath.toUri());

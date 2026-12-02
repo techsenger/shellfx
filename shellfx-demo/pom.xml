@@ -59,6 +59,10 @@
             <artifactId>shellfx-storage-ui</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.techsenger.shellfx.storage</groupId>
+            <artifactId>shellfx-storage-icons</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.techsenger.shellfx</groupId>
             <artifactId>shellfx-dialogs</artifactId>
         </dependency>

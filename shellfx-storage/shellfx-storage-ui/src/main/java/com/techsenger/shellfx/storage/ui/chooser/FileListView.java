@@ -25,9 +25,9 @@ import javafx.scene.control.ContextMenu;
  *
  * @author Pavel Castornii
  */
-class FileListView<T extends StorageFile> extends ColumnListView<T> {
+class FileListView extends ColumnListView<StorageFile> {
 
-    FileListView(ObservableList<T> files, ContextMenu cellContextMenu) {
+    FileListView(ObservableList<StorageFile> files, ContextMenu cellContextMenu) {
         setItems(files);
         setManualRefresh(true);
         setEditable(true);

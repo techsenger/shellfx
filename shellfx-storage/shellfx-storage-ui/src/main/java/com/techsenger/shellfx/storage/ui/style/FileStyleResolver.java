@@ -24,10 +24,9 @@ import com.techsenger.shellfx.storage.base.StorageFile;
  * client calls it to restyle a file.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
 @FunctionalInterface
-public interface FileStyleResolver<F extends StorageFile> {
+public interface FileStyleResolver {
 
     /**
      * Resolves the styles of the file.
@@ -37,5 +36,5 @@ public interface FileStyleResolver<F extends StorageFile> {
      * @param theme the theme the file is shown in
      * @return the styles, never {@code null}; a style without values clears the styles of the file
      */
-    IconTextStyle resolve(F file, FileDecorationType type, Theme theme);
+    IconTextStyle resolve(StorageFile file, FileDecorationType type, Theme theme);
 }

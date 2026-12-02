@@ -24,21 +24,21 @@ import javafx.util.StringConverter;
  *
  * @author Pavel Castornii
  */
-public class FileStringConverter<F extends StorageFile> extends StringConverter<F> {
+public class FileStringConverter extends StringConverter<StorageFile> {
 
     /**
      * It is supposed that toString is called always before fromString.
      */
-    private F file;
+    private StorageFile file;
 
     @Override
-    public String toString(F object) {
+    public String toString(StorageFile object) {
         this.file = object;
         return object != null ? object.getName() : "";
     }
 
     @Override
-    public F fromString(String string) {
+    public StorageFile fromString(String string) {
         ((DefaultStorageFile) file).setName(string);
         return file;
     }

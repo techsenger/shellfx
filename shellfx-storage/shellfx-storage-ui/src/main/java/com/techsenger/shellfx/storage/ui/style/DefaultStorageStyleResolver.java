@@ -27,7 +27,7 @@ import com.techsenger.shellfx.storage.base.FileStorage;
 public final class DefaultStorageStyleResolver implements StorageStyleResolver {
 
     @Override
-    public IconTextStyle resolve(FileStorage<?> storage, Theme theme) {
+    public IconTextStyle resolve(FileStorage storage, Theme theme) {
         return IconTextStyle.foreground(theme);
     }
 }

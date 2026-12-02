@@ -32,39 +32,9 @@
     | OTHER LINK  | other-link-icon       | error-other-link-icon     | pending-other-link-icon     |
     +-------------+-----------------------+---------------------------+-----------------------------+
 
+    A regular file of a known type gets the icon of its type (archive-file-icon, code-file-icon...), and a personal
+    directory of the user gets the icon of its role (home-directory-icon, documents-directory-icon...).
 */
-
-.font-icon-view.optical-storage-icon {
-    -sfx-icon-code: 984558; /* disc */
-}
-
-.font-icon-view.floppy-storage-icon {
-    -sfx-icon-code: 983625; /* floppy */
-}
-
-.font-icon-view.base-storage-icon {
-    -sfx-icon-code: 57349;
-    -sfx-icon-family: 'Techsenger Icons MDI';
-}
-
-.font-icon-view.hdd-storage-icon {
-    -sfx-icon-code: 983754; /* harddisk */
-}
-
-.font-icon-view.ssd-storage-icon {
-    -sfx-icon-code: 57369;
-    -sfx-icon-family: 'Techsenger Icons MDI';
-}
-
-.font-icon-view.removable-storage-icon {
-    -sfx-icon-code: 57370;
-    -sfx-icon-family: 'Techsenger Icons MDI';
-}
-
-.font-icon-view.network-storage-icon {
-    -sfx-icon-code: 57350;
-    -sfx-icon-family: 'Techsenger Icons MDI';
-}
 
 .font-icon-view.directory-icon {
     -sfx-icon-code: 983627; /* folder */
@@ -150,5 +120,76 @@
 
 .font-icon-view.pending-other-link-icon {
     -sfx-icon-code: 57364;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.image-file-icon {
+    -sfx-icon-code: 986800; /* file-image-outline */
+}
+
+.font-icon-view.video-file-icon {
+    -sfx-icon-code: 986668; /* file-video-outline */
+}
+
+.font-icon-view.code-file-icon {
+    -sfx-icon-code: 987179; /* file-code-outline */
+}
+
+.font-icon-view.text-file-icon {
+    -sfx-icon-code: 985582; /* file-document-outline */
+}
+
+.font-icon-view.archive-file-icon {
+    -sfx-icon-code: 57344;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.audio-file-icon {
+    -sfx-icon-code: 57345;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.document-file-icon {
+    -sfx-icon-code: 57346;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.font-file-icon {
+    -sfx-icon-code: 57347;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.application-file-icon {
+    -sfx-icon-code: 57348;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.home-directory-icon {
+    -sfx-icon-code: 987317; /* folder-home */
+}
+
+.font-icon-view.desktop-directory-icon {
+    -sfx-icon-code: 57355;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.documents-directory-icon {
+    -sfx-icon-code: 986242; /* folder-text */
+}
+
+.font-icon-view.downloads-directory-icon {
+    -sfx-icon-code: 983629; /* folder-download */
+}
+
+.font-icon-view.music-directory-icon {
+    -sfx-icon-code: 987993; /* folder-music */
+}
+
+.font-icon-view.pictures-directory-icon {
+    -sfx-icon-code: 983631; /* folder-image */
+}
+
+.font-icon-view.videos-directory-icon {
+    -sfx-icon-code: 57353;
     -sfx-icon-family: 'Techsenger Icons MDI';
 }

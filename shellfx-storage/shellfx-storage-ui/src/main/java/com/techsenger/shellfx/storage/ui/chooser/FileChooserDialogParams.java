@@ -20,7 +20,6 @@ import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
-import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageProvider;
 import com.techsenger.shellfx.storage.base.async.FileProvider;
 import com.techsenger.shellfx.storage.base.async.FileRefiner;
@@ -32,17 +31,17 @@ import java.util.Objects;
  *
  * @author Pavel Castornii
  */
-public class FileChooserDialogParams<T extends StorageFile> extends DialogParams {
+public class FileChooserDialogParams extends DialogParams {
 
     private final FileChooserType chooserType;
 
-    private final StorageProvider<T> storageProvider;
+    private final StorageProvider storageProvider;
 
-    private @Nullable FileProvider<T> fileProvider;
+    private @Nullable FileProvider fileProvider;
 
-    private @Nullable FileRefiner<T> fileRefiner;
+    private @Nullable FileRefiner fileRefiner;
 
-    private TwoPhaseSortPolicy twoPhaseSortPolicy = TwoPhaseSortPolicy.ON_REQUEST;
+    private TwoPhaseSortPolicy twoPhaseSortPolicy = TwoPhaseSortPolicy.AFTER_FIRST_PHASE;
 
     private URI initialDirectory;
 
@@ -58,7 +57,7 @@ public class FileChooserDialogParams<T extends StorageFile> extends DialogParams
      * @param storageProvider tells the storages the user can choose files from, each time they are needed
      */
     public FileChooserDialogParams(FileChooserDialogConfig config, WindowType windowType, ShellSettings settings,
-            FileChooserType chooserType, StorageProvider<T> storageProvider) {
+            FileChooserType chooserType, StorageProvider storageProvider) {
         super(config, windowType, settings);
         this.chooserType = chooserType;
         this.storageProvider = storageProvider;
@@ -68,11 +67,11 @@ public class FileChooserDialogParams<T extends StorageFile> extends DialogParams
         return chooserType;
     }
 
-    public StorageProvider<T> getStorageProvider() {
+    public StorageProvider getStorageProvider() {
         return storageProvider;
     }
 
-    public @Nullable FileProvider<T> getFileProvider() {
+    public @Nullable FileProvider getFileProvider() {
         return fileProvider;
     }
 
@@ -82,11 +81,11 @@ public class FileChooserDialogParams<T extends StorageFile> extends DialogParams
      *
      * @param fileProvider the provider, or {@code null} for the default one over the storages
      */
-    public void setFileProvider(@Nullable FileProvider<T> fileProvider) {
+    public void setFileProvider(@Nullable FileProvider fileProvider) {
         this.fileProvider = fileProvider;
     }
 
-    public @Nullable FileRefiner<T> getFileRefiner() {
+    public @Nullable FileRefiner getFileRefiner() {
         return fileRefiner;
     }
 
@@ -96,7 +95,7 @@ public class FileChooserDialogParams<T extends StorageFile> extends DialogParams
      *
      * @param fileRefiner the refiner, or {@code null} for the default one over the storages
      */
-    public void setFileRefiner(@Nullable FileRefiner<T> fileRefiner) {
+    public void setFileRefiner(@Nullable FileRefiner fileRefiner) {
         this.fileRefiner = fileRefiner;
     }
 
@@ -108,7 +107,7 @@ public class FileChooserDialogParams<T extends StorageFile> extends DialogParams
      * Sets when the files are sorted automatically if a second phase refines them, which only some files have. It
      * can't be changed once the dialog is opened.
      *
-     * @param twoPhaseSortPolicy the policy, {@code ON_REQUEST} by default
+     * @param twoPhaseSortPolicy the policy, {@code AFTER_FIRST_PHASE} by default
      */
     public void setTwoPhaseSortPolicy(TwoPhaseSortPolicy twoPhaseSortPolicy) {
         this.twoPhaseSortPolicy = twoPhaseSortPolicy;

@@ -43,13 +43,17 @@ material  (base UI elements, depends on base)
   ├── shared    (depends on core; FindBase/FindPanel used by other modules)
   ├── layout    (depends on core, shared; TabHost, DockHost, PageHost, TreePageHost)
   ├── dialogs   (depends on core, shared; AlertDialog, NameValueDialog, text and progress dialogs)
-  ├── storage-base   (depends on base; file-storage API, no UI: `FileStorage`, `StorageFile`, `async`)
-  ├── storage-system (depends on storage-base, material; storages of the local machine)
-  ├── storage-ui     (depends on storage-base, material, core, dialogs; icons, styles and table helpers for files,
-  │                   FileChooserDialog)
   ├── devtools  (depends on core, shared, dialogs, layout; component-tree/scene-graph inspectors)
   ├── icons     (depends on material; Material Design Icons font + stylesheets)
-  └── demo      (depends on everything; showcase app, not published — see publishing.plugin.exclusions)
+  ├── demo      (depends on everything; showcase app, not published — see publishing.plugin.exclusions)
+  ├── storage-base   (depends on base; file-storage API, no UI: `FileStorage`, `StorageFile`, `async`, `spi`: the
+  │                   services that contribute storages, `registries`: the file storage registry that collects them)
+  ├── storage-system (depends on storage-base, material; storages of the local machine and their `SystemStorageService`)
+  ├── storage-recent (depends on storage-base, material; the storage of recently used files)
+  ├── storage-ui     (depends on storage-base, material, core, dialogs; icons, styles and table helpers for files,
+  │                   FileChooserDialog)
+  └── storage-icons  (depends on material, icons; stylesheets with the icons of files and storages, optional like
+                     the rest of storage)
 ```
 
 Every module is a JPMS module (`module-info.java` under `src/main/java`); when adding a new public package,

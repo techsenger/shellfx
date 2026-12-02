@@ -20,7 +20,6 @@ import com.techsenger.drivekit.core.DriveDetector;
 import com.techsenger.shellfx.storage.base.DefaultStorageFile;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageType;
-import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageIconProvider;
 import com.techsenger.toolkit.core.function.Factory;
 import java.io.IOException;
@@ -31,6 +30,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.PosixFileAttributes;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.filechooser.FileSystemView;
@@ -39,7 +39,7 @@ import javax.swing.filechooser.FileSystemView;
  *
  * @author Pavel Castornii
  */
-public class UnixFileStorage<T extends StorageFile> extends AbstractSystemFileStorage<T> {
+public class UnixFileStorage extends AbstractSystemFileStorage {
 
     /**
      * Discovers and returns all system storages available on the current Unix machine.
@@ -52,9 +52,8 @@ public class UnixFileStorage<T extends StorageFile> extends AbstractSystemFileSt
      * @param fileFactory the factory used to create file entries, must not be {@code null}
      * @return a mutable list of system storages, never {@code null}, may be empty
      */
-    public static List<FileStorage<StorageFile>> createSystemStorages(
-            Factory<? extends DefaultStorageFile> fileFactory) {
-        List<FileStorage<StorageFile>> result = new ArrayList<>();
+    public static List<FileStorage> createSystemStorages(Factory<? extends DefaultStorageFile> fileFactory) {
+        List<FileStorage> result = new ArrayList<>();
         FileSystemView fsv = FileSystemView.getFileSystemView();
         for (var drive : DriveDetector.detect()) {
             if (!DriveUtils.isShown(drive)) {
@@ -63,7 +62,7 @@ public class UnixFileStorage<T extends StorageFile> extends AbstractSystemFileSt
             var type = DriveUtils.toStorageType(drive.getType());
             var name = drive.getLabel().isEmpty()
                     ? fsv.getSystemDisplayName(drive.getRoot().toFile()) : drive.getLabel();
-            FileStorage<StorageFile> storage = new UnixFileStorage<>(
+            FileStorage storage = new UnixFileStorage(
                     type,
                     name,
                     drive.getRoot().toUri(),
@@ -81,6 +80,19 @@ public class UnixFileStorage<T extends StorageFile> extends AbstractSystemFileSt
             Factory<? extends DefaultStorageFile> fileFactory, StorageIconProvider iconProvider) {
         super(type, name, rootUri, id, fileFactory, iconProvider);
         this.posixSupported = Paths.get(rootUri).getFileSystem().supportedFileAttributeViews().contains("posix");
+    }
+
+    @Override
+    protected void populateFile(DefaultStorageFile file, Path entryPath, BasicFileAttributes attrs) {
+        super.populateFile(file, entryPath, attrs);
+        var executable = false;
+        if (attrs.isRegularFile() && attrs instanceof PosixFileAttributes posixAttributes) {
+            var permissions = posixAttributes.permissions();
+            executable = permissions.contains(PosixFilePermission.OWNER_EXECUTE)
+                    || permissions.contains(PosixFilePermission.GROUP_EXECUTE)
+                    || permissions.contains(PosixFilePermission.OTHERS_EXECUTE);
+        }
+        file.setExecutable(executable);
     }
 
     @Override

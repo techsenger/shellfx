@@ -33,15 +33,14 @@ import javafx.scene.text.Font;
  * Builds the columns that show files, whose cells resolve the icon and the style of the files they are about to show.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public class FileColumnBuilder<F extends StorageFile> {
+public class FileColumnBuilder {
 
     private final Font font;
 
-    private final FileDecorator<F> decorator;
+    private final FileDecorator decorator;
 
-    public FileColumnBuilder(Font font, FileDecorator<F> decorator) {
+    public FileColumnBuilder(Font font, FileDecorator decorator) {
         this.font = font;
         this.decorator = decorator;
     }
@@ -51,19 +50,19 @@ public class FileColumnBuilder<F extends StorageFile> {
      *
      * @return
      */
-    public NamedTableColumn<F, F> buildNameColumn() {
-        var nameColumn = new NamedTableColumn<F, F>(FileColumns.NAME, "Name");
+    public NamedTableColumn<StorageFile, StorageFile> buildNameColumn() {
+        var nameColumn = new NamedTableColumn<StorageFile, StorageFile>(FileColumns.NAME, "Name");
         nameColumn.setCellValueFactory(data -> new ReadOnlyObjectWrapper(data.getValue()));
-        var converter = new FileStringConverter<F>();
-        nameColumn.setCellFactory(col -> new TextFieldTableCell<F, F>(converter) {
+        var converter = new FileStringConverter();
+        nameColumn.setCellFactory(col -> new TextFieldTableCell<StorageFile, StorageFile>(converter) {
 
             private final FontIconView iconView = new FontIconView();
 
-            private final FileCellUpdater<F> updater = new FileCellUpdater<>(file ->
+            private final FileCellUpdater updater = new FileCellUpdater(file ->
                     DecorationCellUtils.updateDecoration(this, iconView, decorator.getDecoration(file)));
 
             @Override
-            public void updateItem(F file, boolean empty) {
+            public void updateItem(StorageFile file, boolean empty) {
                 super.updateItem(file, empty);
                 if (file == null || empty) {
                     updater.unobserve();
@@ -102,18 +101,18 @@ public class FileColumnBuilder<F extends StorageFile> {
      *
      * @return
      */
-    public NamedTableColumn<F, F> buildSizeColumn() {
-        var sizeColumn = new NamedTableColumn<F, F>(FileColumns.SIZE, "Size");
+    public NamedTableColumn<StorageFile, StorageFile> buildSizeColumn() {
+        var sizeColumn = new NamedTableColumn<StorageFile, StorageFile>(FileColumns.SIZE, "Size");
         sizeColumn.setCellValueFactory(data -> new ReadOnlyObjectWrapper(data.getValue()));
-        sizeColumn.setCellFactory(callBack -> new TableCell<F, F>() {
+        sizeColumn.setCellFactory(callBack -> new TableCell<StorageFile, StorageFile>() {
 
-                private final FileCellUpdater<F> updater = new FileCellUpdater<>(file -> {
+                private final FileCellUpdater updater = new FileCellUpdater(file -> {
                     DecorationCellUtils.updateDecoration(this, null, decorator.getDecoration(file));
                     setText(file.getSize() != null ? FileUtils.formatSize(file.getSize()) : null);
                 });
 
                 @Override
-                protected void updateItem(F file, boolean empty) {
+                protected void updateItem(StorageFile file, boolean empty) {
                     super.updateItem(file, empty);
                     if (file == null || empty) {
                         updater.unobserve();
@@ -138,22 +137,22 @@ public class FileColumnBuilder<F extends StorageFile> {
      *
      * @return
      */
-    public NamedTableColumn<F, F> buildLastModifiedColumn() {
+    public NamedTableColumn<StorageFile, StorageFile> buildLastModifiedColumn() {
         var lastModifiedColumn =
-                new NamedTableColumn<F, F>(FileColumns.LAST_MODIFIED, "Modified");
+                new NamedTableColumn<StorageFile, StorageFile>(FileColumns.LAST_MODIFIED, "Modified");
         lastModifiedColumn.setCellValueFactory(data -> new ReadOnlyObjectWrapper(data.getValue()));
 
         final var currentYear = Year.now();
-        lastModifiedColumn.setCellFactory(col -> new TableCell<F, F>() {
+        lastModifiedColumn.setCellFactory(col -> new TableCell<StorageFile, StorageFile>() {
 
-            private final FileCellUpdater<F> updater = new FileCellUpdater<>(file -> {
+            private final FileCellUpdater updater = new FileCellUpdater(file -> {
                 DecorationCellUtils.updateDecoration(this, null, decorator.getDecoration(file));
                 setText(file.getModifiedTime() != null
                         ? DateTimeUtils.format(file.getModifiedTime(), currentYear) : null);
             });
 
             @Override
-            protected void updateItem(F file, boolean empty) {
+            protected void updateItem(StorageFile file, boolean empty) {
                 super.updateItem(file, empty);
                 if (file == null || empty) {
                     updater.unobserve();
@@ -177,7 +176,7 @@ public class FileColumnBuilder<F extends StorageFile> {
         return font;
     }
 
-    protected FileDecorator<F> getDecorator() {
+    protected FileDecorator getDecorator() {
         return decorator;
     }
 }

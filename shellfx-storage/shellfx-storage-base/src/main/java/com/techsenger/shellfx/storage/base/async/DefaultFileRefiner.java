@@ -17,9 +17,13 @@
 package com.techsenger.shellfx.storage.base.async;
 
 import com.techsenger.shellfx.storage.base.FileStorage;
+import com.techsenger.shellfx.storage.base.FileType;
+import com.techsenger.shellfx.storage.base.FileTypeResolver;
+import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageProvider;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,20 +35,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The default refiner: finds the targets of the links of a network storage, which are not resolved in the first phase.
- * A subclass refines more by overriding {@link #isRefinable} and {@link #refine}. It does not change a file in the
- * background: what it finds out is written by the refinement, on the UI thread.
+ * The default refiner: gives the regular files whose name is not enough their type by the start of the content, and
+ * finds the targets of the links of a network storage, which are not resolved in the first phase. A subclass refines
+ * more by overriding {@link #isRefinable} and {@link #refine}. It does not change a file in the background: what it
+ * finds out is written by the refinement, on the UI thread.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public class DefaultFileRefiner<F extends StorageFile> implements FileRefiner<F> {
+public class DefaultFileRefiner implements FileRefiner {
 
     private static final Logger logger = LoggerFactory.getLogger(DefaultFileRefiner.class);
 
     private static final int WORKERS_PER_STORAGE = 4;
 
-    private final StorageProvider<F> storageProvider;
+    private static final int HEADER_SIZE = 2048;
+
+    private final StorageProvider storageProvider;
 
     /**
      * Creates a refiner.
@@ -52,23 +58,24 @@ public class DefaultFileRefiner<F extends StorageFile> implements FileRefiner<F>
      * @param storageProvider tells the storages the targets of the links may lie in; it is asked each time they are
      *     needed
      */
-    public DefaultFileRefiner(StorageProvider<F> storageProvider) {
+    public DefaultFileRefiner(StorageProvider storageProvider) {
         this.storageProvider = storageProvider;
     }
 
     /**
      * {@inheritDoc}
      *
-     * <p>The default accepts a link of a network storage whose target is not known yet. A subclass that refines more
-     * overrides this together with {@link #refine} and keeps the answer of the superclass.
+     * <p>The default accepts a regular file whose type is not known yet and a link of a network storage whose target
+     * is not known yet. A subclass that refines more overrides this together with {@link #refine} and keeps the answer
+     * of the superclass.
      */
     @Override
-    public boolean isRefinable(F file) {
-        return LinkUtils.isDeferred(file);
+    public boolean isRefinable(StorageFile file) {
+        return needsHeader(file) || LinkUtils.isDeferred(file);
     }
 
     @Override
-    public AsyncTask refineFilesAsync(List<F> files, Consumer<FileRefinement<F>> onRefined,
+    public AsyncTask refineFilesAsync(List<StorageFile> files, Consumer<FileRefinement> onRefined,
             Consumer<AsyncResult> onFinished) {
         var task = new DefaultAsyncTask();
         Thread.startVirtualThread(() -> {
@@ -80,7 +87,7 @@ public class DefaultFileRefiner<F extends StorageFile> implements FileRefiner<F>
                 task.finish(onFinished, AsyncResult.SUCCESS);
                 return;
             }
-            Map<FileStorage<?>, Queue<F>> queuesByStorage = new HashMap<>();
+            Map<FileStorage, Queue<StorageFile>> queuesByStorage = new HashMap<>();
             for (var file : files) {
                 queuesByStorage.computeIfAbsent(file.getStorage(), s -> new ConcurrentLinkedQueue<>()).add(file);
             }
@@ -98,15 +105,24 @@ public class DefaultFileRefiner<F extends StorageFile> implements FileRefiner<F>
     /**
      * Refines the file that {@link #isRefinable} accepted, on a background thread; it may be slow. It must not change
      * the file, which is already shown: what it finds out is written by the action it returns, which is called on the
-     * UI thread. The default gets the target of a link.
+     * UI thread. The default reads the type of a regular file from the start of its content and gets the target of a
+     * link.
      *
      * @param file the file to refine
      * @return the action that writes the found values to the file
      * @throws IOException if the file can't be refined, which makes the file failed
      */
-    protected Runnable refine(F file) throws IOException {
-        var target = LinkUtils.findTarget(storageProvider.getStorages(), file);
-        return () -> LinkUtils.setTarget(file, target);
+    protected Runnable refine(StorageFile file) throws IOException {
+        var actions = new ArrayList<Runnable>();
+        if (needsHeader(file)) {
+            var resolution = readType(file);
+            actions.add(() -> FileTypeResolver.apply(file, resolution));
+        }
+        if (LinkUtils.isUnresolved(file)) {
+            var target = LinkUtils.findTarget(storageProvider.getStorages(), file);
+            actions.add(() -> LinkUtils.setTarget(file, target));
+        }
+        return () -> actions.forEach(Runnable::run);
     }
 
     /**
@@ -114,21 +130,40 @@ public class DefaultFileRefiner<F extends StorageFile> implements FileRefiner<F>
      *
      * @return the storage provider, never {@code null}
      */
-    protected StorageProvider<F> getStorageProvider() {
+    protected StorageProvider getStorageProvider() {
         return storageProvider;
     }
 
-    private FileRefinement<F> refineFile(F file) {
+    /**
+     * Tells whether the type of the file is still unknown, as its name is not enough and the start of its content
+     * must be read. A virtual file has no content to read.
+     */
+    private boolean needsHeader(StorageFile file) {
+        return file.isFile() && !file.isVirtual() && file.getType() == null;
+    }
+
+    private FileTypeResolver.Resolution readType(StorageFile file) {
         try {
-            return new FileRefinement<>(file, refine(file));
-        } catch (IOException | RuntimeException ex) {
-            logger.error("Couldn't refine the file {}", file.getUri(), ex);
-            return new FileRefinement<>(file, () -> { });
+            var header = file.getStorage().readFileHeader(file.getUri(), HEADER_SIZE, OperationType.SECONDARY);
+            return FileTypeResolver.resolveByHeader(file.getName(), header);
+        } catch (IOException ex) {
+            // the content can't be read, so the file is an ordinary one, not a failed one
+            logger.error("Error reading the header of {}", file.getUri(), ex);
+            return new FileTypeResolver.Resolution(FileType.APPLICATION, FileTypeResolver.OCTET_STREAM);
         }
     }
 
-    private void refineQueue(Queue<F> queue, DefaultAsyncTask task, AtomicInteger remaining,
-            Consumer<FileRefinement<F>> onRefined, Consumer<AsyncResult> onFinished) {
+    private FileRefinement refineFile(StorageFile file) {
+        try {
+            return new FileRefinement(file, refine(file));
+        } catch (IOException | RuntimeException ex) {
+            logger.error("Couldn't refine the file {}", file.getUri(), ex);
+            return new FileRefinement(file, () -> { });
+        }
+    }
+
+    private void refineQueue(Queue<StorageFile> queue, DefaultAsyncTask task, AtomicInteger remaining,
+            Consumer<FileRefinement> onRefined, Consumer<AsyncResult> onFinished) {
         while (true) {
             if (task.isCancelled()) {
                 task.finish(onFinished, AsyncResult.CANCELLED);

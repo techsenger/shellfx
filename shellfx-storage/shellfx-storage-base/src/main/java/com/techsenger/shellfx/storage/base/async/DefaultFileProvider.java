@@ -18,6 +18,7 @@ package com.techsenger.shellfx.storage.base.async;
 
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageType;
+import com.techsenger.shellfx.storage.base.FileTypeResolver;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageProvider;
@@ -30,15 +31,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The default provider: lists the files and completes what is quick to find out. The links of a storage that is not a
- * network one are resolved here, which may lead to another storage, while those of a network storage are left to the
- * refiner. A subclass completes more by overriding {@link #prepare}, and loads in its own way with
- * {@link #provideAsync}. A file that can't be completed is logged and given as it is.
+ * The default provider: lists the files and completes what is quick to find out. A regular file gets its type by
+ * the name, and a file whose name is not enough is left to the refiner. The links of a storage that is not a network
+ * one are resolved here, which may lead to another storage, while those of a network storage are left to the refiner.
+ * A subclass completes more by overriding {@link #prepare}, and loads in its own way with {@link #provideAsync}. A
+ * file that can't be completed is logged and given as it is.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public class DefaultFileProvider<F extends StorageFile> implements FileProvider<F> {
+public class DefaultFileProvider implements FileProvider {
 
     /**
      * Loads the data of an operation, on a background thread.
@@ -59,25 +60,25 @@ public class DefaultFileProvider<F extends StorageFile> implements FileProvider<
 
     private static final Logger logger = LoggerFactory.getLogger(DefaultFileProvider.class);
 
-    private final StorageProvider<F> storageProvider;
+    private final StorageProvider storageProvider;
 
     /**
      * Creates a provider that finds the targets of the links that end in another storage.
      *
      * @param storageProvider tells the storages a link may end in; it is asked each time they are needed
      */
-    public DefaultFileProvider(StorageProvider<F> storageProvider) {
+    public DefaultFileProvider(StorageProvider storageProvider) {
         this.storageProvider = storageProvider;
     }
 
     @Override
-    public StorageProvider<F> getStorageProvider() {
+    public StorageProvider getStorageProvider() {
         return storageProvider;
     }
 
     @Override
-    public AsyncTask provideFilesAsync(FileStorage<F> storage, URI uri, OperationType operationType,
-            Consumer<List<F>> onProvided, Consumer<AsyncResult> onFinished) {
+    public AsyncTask provideFilesAsync(FileStorage storage, URI uri, OperationType operationType,
+            Consumer<List<StorageFile>> onProvided, Consumer<AsyncResult> onFinished) {
         return provideAsync("files at " + uri, () -> {
             var files = storage.getFiles(uri, operationType);
             files.forEach(file -> assemble(storage, file));
@@ -86,8 +87,8 @@ public class DefaultFileProvider<F extends StorageFile> implements FileProvider<
     }
 
     @Override
-    public AsyncTask provideFileAsync(FileStorage<F> storage, URI uri, OperationType operationType,
-            Consumer<F> onProvided, Consumer<AsyncResult> onFinished) {
+    public AsyncTask provideFileAsync(FileStorage storage, URI uri, OperationType operationType,
+            Consumer<StorageFile> onProvided, Consumer<AsyncResult> onFinished) {
         return provideAsync("file at " + uri, () -> {
             var file = storage.getFile(uri, operationType);
             assemble(storage, file);
@@ -96,8 +97,8 @@ public class DefaultFileProvider<F extends StorageFile> implements FileProvider<
     }
 
     @Override
-    public AsyncTask provideHierarchyAsync(FileStorage<F> storage, URI uri, OperationType operationType,
-            Consumer<List<F>> onProvided, Consumer<AsyncResult> onFinished) {
+    public AsyncTask provideHierarchyAsync(FileStorage storage, URI uri, OperationType operationType,
+            Consumer<List<StorageFile>> onProvided, Consumer<AsyncResult> onFinished) {
         return provideAsync("hierarchy at " + uri, () -> {
             var files = storage.getHierarchy(uri, operationType);
             files.forEach(file -> assemble(storage, file));
@@ -106,7 +107,7 @@ public class DefaultFileProvider<F extends StorageFile> implements FileProvider<
     }
 
     @Override
-    public AsyncTask provideRootAsync(FileStorage<F> storage, Consumer<F> onProvided,
+    public AsyncTask provideRootAsync(FileStorage storage, Consumer<StorageFile> onProvided,
             Consumer<AsyncResult> onFinished) {
         return provideAsync("root of " + storage.getUri(), () -> {
             var root = storage.getRoot();
@@ -116,10 +117,10 @@ public class DefaultFileProvider<F extends StorageFile> implements FileProvider<
     }
 
     @Override
-    public AsyncTask provideRootsAsync(Consumer<List<F>> onProvided, Consumer<AsyncResult> onFinished) {
+    public AsyncTask provideRootsAsync(Consumer<List<StorageFile>> onProvided, Consumer<AsyncResult> onFinished) {
         return provideAsync("roots", () -> {
-            List<F> roots = new ArrayList<>();
-            for (FileStorage<F> storage : storageProvider.getStorages()) {
+            List<StorageFile> roots = new ArrayList<>();
+            for (FileStorage storage : storageProvider.getStorages()) {
                 var root = storage.getRoot();
                 assemble(storage, root);
                 roots.add(root);
@@ -129,15 +130,18 @@ public class DefaultFileProvider<F extends StorageFile> implements FileProvider<
     }
 
     /**
-     * Completes a file listed by a storage, on the calling thread, before it is given to the client. The default finds
-     * the target of a link of a storage that is not a network one, which is quick. A subclass completes whatever else
-     * it can tell at once in the same way, and keeps what the superclass does.
+     * Completes a file listed by a storage, on the calling thread, before it is given to the client. The default gives
+     * a regular file its type by the name and finds the target of a link of a storage that is not a network one. A
+     * subclass completes whatever else it can tell at once in the same way, and keeps what the superclass does.
      *
      * @param storage the storage that holds the file
      * @param file the file listed by the storage
      * @throws IOException if the file can't be completed, which makes the file failed
      */
-    protected void prepare(FileStorage<F> storage, F file) throws IOException {
+    protected void prepare(FileStorage storage, StorageFile file) throws IOException {
+        if (file.isFile()) {
+            FileTypeResolver.apply(file, FileTypeResolver.resolveByName(file.getName()));
+        }
         if (storage.getType() != FileStorageType.NETWORK && LinkUtils.isUnresolved(file)) {
             LinkUtils.resolve(storageProvider.getStorages(), file);
         }
@@ -150,7 +154,7 @@ public class DefaultFileProvider<F extends StorageFile> implements FileProvider<
      * @param storage the storage that holds the file
      * @param file the file to complete
      */
-    protected void assemble(FileStorage<F> storage, F file) {
+    protected void assemble(FileStorage storage, StorageFile file) {
         try {
             prepare(storage, file);
         } catch (IOException | RuntimeException ex) {

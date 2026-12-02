@@ -18,12 +18,54 @@ package com.techsenger.shellfx.storage.ui.style;
 
 import com.techsenger.shellfx.base.icon.FontIcon;
 import com.techsenger.shellfx.material.icon.StyleFontIcon;
+import com.techsenger.shellfx.storage.base.FileType;
+import com.techsenger.shellfx.storage.base.PersonalDirectoryType;
 
 /**
  *
  * @author Pavel Castornii
  */
 public interface StorageIcons {
+
+    /**
+     * Returns the default icon of a file type. It is only a default: the icon of an entry is not bound to its type,
+     * e.g. a link gets one by what it points to.
+     *
+     * @param type the file type
+     * @return the icon, never {@code null}
+     */
+    static FontIcon<?> ofFileType(FileType type) {
+        return switch (type) {
+            case ARCHIVE -> ARCHIVE_FILE;
+            case CODE -> CODE_FILE;
+            case TEXT -> TEXT_FILE;
+            case DOCUMENT -> DOCUMENT_FILE;
+            case IMAGE -> IMAGE_FILE;
+            case AUDIO -> AUDIO_FILE;
+            case VIDEO -> VIDEO_FILE;
+            case FONT -> FONT_FILE;
+            case APPLICATION -> APPLICATION_FILE;
+            case UNKNOWN -> FILE;
+        };
+    }
+
+    /**
+     * Returns the icon of a personal directory of the user, as it is shown among other entries of a listing.
+     *
+     * @param type the role of the directory
+     * @return the icon, never {@code null}
+     */
+    static FontIcon<?> ofPersonalDirectory(PersonalDirectoryType type) {
+        return switch (type) {
+            case HOME -> HOME_DIRECTORY;
+            case DESKTOP -> DESKTOP_DIRECTORY;
+            case DOCUMENTS -> DOCUMENTS_DIRECTORY;
+            case DOWNLOADS -> DOWNLOADS_DIRECTORY;
+            case MUSIC -> MUSIC_DIRECTORY;
+            case PICTURES -> PICTURES_DIRECTORY;
+            case VIDEOS -> VIDEOS_DIRECTORY;
+        };
+    }
 
     FontIcon<?> DIRECTORY = new StyleFontIcon("directory-icon");
 
@@ -60,4 +102,36 @@ public interface StorageIcons {
     FontIcon<?> PENDING_FILE_LINK = new StyleFontIcon("pending-file-link-icon");
 
     FontIcon<?> PENDING_OTHER_LINK = new StyleFontIcon("pending-other-link-icon");
+
+    FontIcon<?> ARCHIVE_FILE = new StyleFontIcon("archive-file-icon");
+
+    FontIcon<?> CODE_FILE = new StyleFontIcon("code-file-icon");
+
+    FontIcon<?> TEXT_FILE = new StyleFontIcon("text-file-icon");
+
+    FontIcon<?> DOCUMENT_FILE = new StyleFontIcon("document-file-icon");
+
+    FontIcon<?> IMAGE_FILE = new StyleFontIcon("image-file-icon");
+
+    FontIcon<?> AUDIO_FILE = new StyleFontIcon("audio-file-icon");
+
+    FontIcon<?> VIDEO_FILE = new StyleFontIcon("video-file-icon");
+
+    FontIcon<?> FONT_FILE = new StyleFontIcon("font-file-icon");
+
+    FontIcon<?> APPLICATION_FILE = new StyleFontIcon("application-file-icon");
+
+    FontIcon<?> HOME_DIRECTORY = new StyleFontIcon("home-directory-icon");
+
+    FontIcon<?> DESKTOP_DIRECTORY = new StyleFontIcon("desktop-directory-icon");
+
+    FontIcon<?> DOCUMENTS_DIRECTORY = new StyleFontIcon("documents-directory-icon");
+
+    FontIcon<?> DOWNLOADS_DIRECTORY = new StyleFontIcon("downloads-directory-icon");
+
+    FontIcon<?> MUSIC_DIRECTORY = new StyleFontIcon("music-directory-icon");
+
+    FontIcon<?> PICTURES_DIRECTORY = new StyleFontIcon("pictures-directory-icon");
+
+    FontIcon<?> VIDEOS_DIRECTORY = new StyleFontIcon("videos-directory-icon");
 }

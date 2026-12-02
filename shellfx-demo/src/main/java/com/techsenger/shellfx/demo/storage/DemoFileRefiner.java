@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.demo.dialogs;
+package com.techsenger.shellfx.demo.storage;
 
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.StorageFile;
@@ -28,9 +28,9 @@ import java.util.List;
  *
  * @author Pavel Castornii
  */
-final class DemoFileRefiner extends DefaultFileRefiner<StorageFile> {
+public final class DemoFileRefiner extends DefaultFileRefiner {
 
-    DemoFileRefiner(List<? extends FileStorage<StorageFile>> storages) {
+    public DemoFileRefiner(List<? extends FileStorage> storages) {
         super(() -> storages);
     }
 

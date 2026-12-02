@@ -72,13 +72,6 @@ public final class IconStylesheetFactory {
     }
 
     /**
-     * Creates and returns the stylesheet with icons for the 'storage' module.
-     */
-    public static Stylesheet forStorageModule() {
-        return new Stylesheet(IconStylesheetFactory.class.getResource("storage.css").toExternalForm());
-    }
-
-    /**
      * Creates and returns an unmodifiable list with icon stylesheet for all modules.
      */
     public static @Unmodifiable List<Stylesheet> forAllModules() {
@@ -88,8 +81,7 @@ public final class IconStylesheetFactory {
                 forLayoutModule(),
                 forMaterialModule(),
                 forDialogsModule(),
-                forDevToolsModule(),
-                forStorageModule());
+                forDevToolsModule());
     }
 
     /**

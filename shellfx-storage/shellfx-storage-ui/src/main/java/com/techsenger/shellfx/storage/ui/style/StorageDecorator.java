@@ -56,7 +56,7 @@ public final class StorageDecorator {
      * @param storage the storage to decorate
      * @return the icon and the style of the storage, never {@code null}
      */
-    public IconStyleDecoration decorate(FileStorage<?> storage) {
+    public IconStyleDecoration decorate(FileStorage storage) {
         return new IconStyleDecoration(iconResolver.resolve(storage),
                 styleResolver.resolve(storage, themeSupplier.get()));
     }

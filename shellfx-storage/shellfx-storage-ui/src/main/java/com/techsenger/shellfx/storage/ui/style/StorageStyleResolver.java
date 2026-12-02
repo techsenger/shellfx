@@ -34,5 +34,5 @@ public interface StorageStyleResolver {
      * @param theme the theme the storage is shown in
      * @return the styles, never {@code null}; a style without values clears the styles of the storage
      */
-    IconTextStyle resolve(FileStorage<?> storage, Theme theme);
+    IconTextStyle resolve(FileStorage storage, Theme theme);
 }

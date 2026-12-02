@@ -59,14 +59,13 @@ public final class LinkUtils {
     /**
      * Gets the target of a link from the storage that holds the resolved URI.
      *
-     * @param <F> the type of files
      * @param storages the storages the target may lie in
      * @param file the file that is a link
      * @return the target, or {@code null}, and the link is broken, if no storage holds it or nothing exists there
      * @throws IOException if the storage can't be read
      */
-    public static <F extends StorageFile> @Nullable F findTarget(List<? extends FileStorage<F>> storages,
-            StorageFile file) throws IOException {
+    public static @Nullable StorageFile findTarget(List<? extends FileStorage> storages, StorageFile file)
+            throws IOException {
         var link = file.getLink();
         var resolvedUri = link == null ? null : link.getResolvedUri();
         if (resolvedUri == null) {
@@ -89,12 +88,11 @@ public final class LinkUtils {
      * Finds the target of a link and sets it, which must be done on a thread that owns the file, as it is not
      * observable.
      *
-     * @param <F> the type of files
      * @param storages the storages the target may lie in
      * @param file the file that is a link
      * @throws IOException if the storage can't be read
      */
-    public static <F extends StorageFile> void resolve(List<? extends FileStorage<F>> storages, StorageFile file)
+    public static void resolve(List<? extends FileStorage> storages, StorageFile file)
             throws IOException {
         setTarget(file, findTarget(storages, file));
     }

@@ -18,6 +18,8 @@ package com.techsenger.shellfx.storage.base;
 
 import com.techsenger.annotations.Nullable;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.file.AccessDeniedException;
@@ -29,9 +31,7 @@ import java.util.List;
  * Represents a storage backend that provides access to a hierarchical file system.
  *
  * <p>A {@code FileStorage} abstracts over different storage technologies (local file system, FTP, Google Drive, etc.)
- * and exposes a uniform API for listing, reading, writing, and navigating file entries. All entries produced by a
- * storage are typed via the type parameter {@code T}, which allows storage-specific implementations to return richer
- * subclasses of {@link StorageFile} without requiring callers to cast.
+ * and exposes a uniform API for listing, reading, writing, and navigating file entries.
  *
  * <p><b>Naming.</b> "File" in most of this interface's own names ({@code FileStorage}, {@link #getFiles(URI)},
  * {@link #getFile(URI)}, {@link StorageFile}) is used generically, for an entry of either structural kind - a
@@ -67,18 +67,17 @@ import java.util.List;
  * <p><b>Listeners.</b> Every method that reaches the storage takes an {@link OperationType} and, once the operation
  * has succeeded, reports it to the {@link StorageListener}s of the storage: {@link FileOperations#LIST} for the
  * listing methods and for looking up an entry (for the requested URI), {@link FileOperations#CREATE},
- * {@link FileOperations#RENAME} (for the new URI), {@link FileOperations#READ} and {@link FileOperations#WRITE}.
- * A failed operation is not reported.
+ * {@link FileOperations#RENAME} (for the new URI), {@link FileOperations#READ}, {@link FileOperations#WRITE} and
+ * {@link FileOperations#DELETE}. A failed operation is not reported.
  *
  * <p><b>Appearance.</b> A storage is loaded dynamically, so only it knows what its icon is, given by
  * {@link #getIconProvider()}. How the icon is painted and whether a root is shown as the storage is up to the view,
  * which does it with a storage decorator. The files of every storage share one model and are styled centrally, by
  * file resolvers, which know nothing of the storage.
  *
- * @param <T> the concrete file entry type produced by this storage
  * @author Pavel Castornii
  */
-public interface FileStorage<T extends StorageFile> {
+public interface FileStorage {
 
     /**
      * Returns the type of this storage (e.g. local, FTP, cloud).
@@ -86,6 +85,13 @@ public interface FileStorage<T extends StorageFile> {
      * @return the storage type, never {@code null}
      */
     FileStorageType getType();
+
+    /**
+     * Returns the category this storage belongs to.
+     *
+     * @return the category, never {@code null}
+     */
+    StorageCategory getCategory();
 
     /**
      * Returns the root URI of this storage. All entries managed by this storage have URIs that
@@ -113,6 +119,13 @@ public interface FileStorage<T extends StorageFile> {
     StorageIconProvider getIconProvider();
 
     /**
+     * Returns the converter between the URIs of this storage and the text of their locations.
+     *
+     * @return the converter, never {@code null}
+     */
+    LocationConverter getLocationConverter();
+
+    /**
      * Returns the root directory entry of this storage.
      *
      * <p>The root may be either a real directory (e.g. on a network drive) or a virtual placeholder (e.g. a local
@@ -121,7 +134,7 @@ public interface FileStorage<T extends StorageFile> {
      *
      * @return the root entry, never {@code null}
      */
-    T getRoot();
+    StorageFile getRoot();
 
     /**
      * Returns the direct subdirectories of the directory identified by {@code uri}, excluding regular files.
@@ -134,7 +147,7 @@ public interface FileStorage<T extends StorageFile> {
      * @throws AccessDeniedException if the caller lacks read permission for the directory
      * @throws IOException           if an I/O error occurs
      */
-    List<T> getDirectories(URI uri, OperationType operationType)
+    List<StorageFile> getDirectories(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException;
 
     /**
@@ -148,7 +161,7 @@ public interface FileStorage<T extends StorageFile> {
      * @throws AccessDeniedException if the caller lacks read permission for the directory
      * @throws IOException           if an I/O error occurs
      */
-    List<T> getFiles(URI uri, OperationType operationType)
+    List<StorageFile> getFiles(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException;
 
     /**
@@ -166,7 +179,7 @@ public interface FileStorage<T extends StorageFile> {
      * @throws AccessDeniedException if the caller lacks read permission for the directory
      * @throws IOException           if an I/O error occurs
      */
-    List<T> getFilesRecursively(URI uri, OperationType operationType)
+    List<StorageFile> getFilesRecursively(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException;
 
     /**
@@ -183,7 +196,7 @@ public interface FileStorage<T extends StorageFile> {
      *                               (e.g. a {@code Thumbs.db:encryptable} path on Linux)
      * @throws IOException           if an I/O error occurs
      */
-    T getFile(URI uri, OperationType operationType)
+    StorageFile getFile(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, InvalidFileException, IOException;
 
     /**
@@ -200,7 +213,7 @@ public interface FileStorage<T extends StorageFile> {
      * @throws AccessDeniedException if the caller lacks read permission
      * @throws IOException if an I/O error occurs
      */
-    @Nullable T getParent(T file, OperationType operationType)
+    @Nullable StorageFile getParent(StorageFile file, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException;
 
     /**
@@ -217,7 +230,7 @@ public interface FileStorage<T extends StorageFile> {
      * @throws AccessDeniedException if the caller lacks read permission
      * @throws IOException if an I/O error occurs
      */
-    @Nullable T getParent(URI uri, OperationType operationType)
+    @Nullable StorageFile getParent(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException;
 
     /**
@@ -241,7 +254,7 @@ public interface FileStorage<T extends StorageFile> {
      * @throws AccessDeniedException if the caller lacks read permission for one of the directories
      * @throws IOException           if an I/O error occurs
      */
-    List<T> getHierarchy(URI uri, OperationType operationType)
+    List<StorageFile> getHierarchy(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException;
 
     /**
@@ -277,7 +290,7 @@ public interface FileStorage<T extends StorageFile> {
      * @throws AccessDeniedException      if the caller lacks write permission for the parent
      * @throws IOException                if an I/O error occurs
      */
-    T createFile(URI uri, String name, OperationType operationType)
+    StorageFile createFile(URI uri, String name, OperationType operationType)
             throws NoSuchFileException, FileAlreadyExistsException, AccessDeniedException, IOException;
 
     /**
@@ -291,7 +304,7 @@ public interface FileStorage<T extends StorageFile> {
      * @param name      the name of the virtual entry
      * @return the virtual entry, never {@code null}
      */
-    T createVirtual(@Nullable URI uri, FileEntryType entryType, String name);
+    StorageFile createVirtual(@Nullable URI uri, FileEntryType entryType, String name);
 
     /**
      * Renames the file or directory at {@code uri} to {@code newName}.
@@ -376,6 +389,102 @@ public interface FileStorage<T extends StorageFile> {
      */
     byte[] readFile(URI uri, OperationType operationType)
             throws NoSuchFileException, AccessDeniedException, IOException;
+
+    /**
+     * Reads the first {@code size} bytes of a file at {@code uri}, or all available bytes if the file is
+     * smaller, reporting {@link FileOperations#READ}.
+     *
+     * @param uri the URI of the file to read
+     * @param size maximum number of bytes to read
+     * @param operationType whether this call is a directly user-initiated action or a step of bulk/internal
+     *     machinery.
+     * @return the file header bytes, never {@code null}
+     * @throws NoSuchFileException if no file exists at {@code uri}
+     * @throws AccessDeniedException if the caller lacks read permission
+     * @throws IOException if an I/O error occurs
+     * @throws IllegalArgumentException if {@code size} is negative
+     */
+    byte[] readFileHeader(URI uri, int size, OperationType operationType) throws NoSuchFileException,
+            AccessDeniedException, IOException;
+
+    /**
+     * Opens a stream for reading the raw content of the file at {@code uri}, reporting
+     * {@link FileOperations#READ}; the caller is responsible for closing it. Intended for chunked,
+     * progress-reporting reads of files too large to load via {@link #readFile(URI, OperationType)}.
+     *
+     * @param uri the URI of the file to read
+     * @param operationType whether this call is a directly user-initiated action or a step of bulk/internal
+     *     machinery.
+     * @return an open input stream, never {@code null}
+     * @throws NoSuchFileException if no file exists at {@code uri}
+     * @throws AccessDeniedException if the caller lacks read permission
+     * @throws IOException if an I/O error occurs
+     */
+    InputStream openInputStream(URI uri, OperationType operationType) throws NoSuchFileException,
+            AccessDeniedException, IOException;
+
+    /**
+     * Opens a stream for writing raw content to the file at {@code uri}, creating it if absent or truncating it
+     * if present, reporting {@link FileOperations#WRITE}; the caller is responsible for closing it. Intended for
+     * chunked, progress-reporting writes of files too large to write via
+     * {@link #writeFile(URI, byte[], OperationType)}.
+     *
+     * @param uri the URI of the file to write
+     * @param operationType whether this call is a directly user-initiated action or a step of bulk/internal
+     *     machinery.
+     * @return an open output stream, never {@code null}
+     * @throws AccessDeniedException if the caller lacks write permission
+     * @throws IOException if an I/O error occurs
+     */
+    OutputStream openOutputStream(URI uri, OperationType operationType) throws AccessDeniedException,
+            IOException;
+
+    /**
+     * Deletes the single file or empty directory at {@code uri}, reporting {@link FileOperations#DELETE};
+     * does not recurse into non-empty directories.
+     *
+     * @param uri the URI of the entry to delete
+     * @param operationType whether this call is a directly user-initiated action or a step of bulk/internal
+     *     machinery.
+     * @throws NoSuchFileException if no entry exists at {@code uri}
+     * @throws AccessDeniedException if the caller lacks write permission
+     * @throws IOException if an I/O error occurs
+     */
+    void delete(URI uri, OperationType operationType) throws NoSuchFileException, AccessDeniedException,
+            IOException;
+
+    /**
+     * Moves the file or directory at {@code sourceUri} to {@code targetUri} within this storage, in place and
+     * without copying its content, reporting {@link FileOperations#DELETE} for the source and
+     * {@link FileOperations#CREATE} for the target, both classified by {@code operationType}. The entry
+     * may get a different name and parent directory; an existing target is never replaced. It is meant for a change
+     * of the parent directory: a change of the name alone is a {@link #renameFile(URI, String, OperationType)}.
+     *
+     * <p>Fails with an {@link IOException} when the entry can't be moved in place (e.g. the target is on another
+     * file system), leaving the source untouched - the caller then falls back to copying and deleting.
+     *
+     * @param sourceUri the URI of the entry to move.
+     * @param targetUri the URI the entry should get; its parent directory must exist.
+     * @param operationType whether this call is a directly user-initiated action or a step of bulk/internal
+     *     machinery.
+     * @throws NoSuchFileException if the source or the parent directory of the target doesn't exist.
+     * @throws FileAlreadyExistsException if an entry already exists at {@code targetUri}.
+     * @throws AccessDeniedException if the caller lacks the permission to move the entry.
+     * @throws IOException if the entry can't be moved in place or an I/O error occurs.
+     */
+    void move(URI sourceUri, URI targetUri, OperationType operationType) throws NoSuchFileException,
+            FileAlreadyExistsException, AccessDeniedException, IOException;
+
+    /**
+     * Notifies this storage's listeners that {@code operation} was performed on the file at {@code uri} through
+     * a channel outside this storage's own API (e.g. the OS's default application opening the file directly).
+     *
+     * @param uri the URI of the file it was performed on
+     * @param operation the operation that was performed
+     * @param operationType whether this was a directly user-initiated action or a step of bulk/internal
+     *     machinery
+     */
+    void notifyOperation(URI uri, FileOperation operation, OperationType operationType);
 
     /**
      * Registers {@code listener}; it is notified of every {@link FileOperation} this storage performs from then on.

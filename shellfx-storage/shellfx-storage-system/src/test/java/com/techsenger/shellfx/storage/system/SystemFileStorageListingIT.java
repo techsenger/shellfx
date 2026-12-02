@@ -36,6 +36,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
@@ -62,7 +63,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  *
  * @author Pavel Castornii
  */
-public class SystemFileStorageIT {
+public class SystemFileStorageListingIT {
 
     /**
      * @param linkName the name of the link in the listed folder.
@@ -88,7 +89,7 @@ public class SystemFileStorageIT {
      * root of its own fresh Jimfs file system, which is empty: the working directory Jimfs creates by default is
      * moved into the root itself, so that nothing but the test's own entries is there.
      */
-    static Stream<Named<Supplier<FileStorage<StorageFile>>>> flavors() {
+    static Stream<Named<Supplier<FileStorage>>> flavors() {
         return Stream.of(
                 Named.of("linux", () -> createStorage(
                         Configuration.unix().toBuilder().setWorkingDirectory("/").build(), false)),
@@ -98,16 +99,28 @@ public class SystemFileStorageIT {
                         Configuration.windows().toBuilder().setWorkingDirectory("C:\\").build(), true)));
     }
 
-    private static FileStorage<StorageFile> createStorage(Configuration configuration, boolean windows) {
+    /**
+     * Returns one storage factory per Unix flavor of system, Linux and macOS, whose file system has the POSIX
+     * attributes, which Jimfs does not give by default.
+     */
+    static Stream<Named<Supplier<FileStorage>>> posixFlavors() {
+        return Stream.of(
+                Named.of("linux", () -> createStorage(Configuration.unix().toBuilder()
+                        .setAttributeViews("basic", "owner", "posix").setWorkingDirectory("/").build(), false)),
+                Named.of("macos", () -> createStorage(Configuration.osX().toBuilder()
+                        .setAttributeViews("basic", "owner", "posix").setWorkingDirectory("/").build(), false)));
+    }
+
+    private static FileStorage createStorage(Configuration configuration, boolean windows) {
         var fileSystem = Jimfs.newFileSystem(configuration);
         RETAINED_FILE_SYSTEMS.add(fileSystem);
         var rootUri = fileSystem.getRootDirectories().iterator().next().toUri();
         if (windows) {
-            return new WindowsFileStorage<StorageFile>(FileStorageType.BASE, "test", rootUri, "test",
+            return new WindowsFileStorage(FileStorageType.BASE, "test", rootUri, "test",
                     DefaultStorageFile::new,
                 new DefaultStorageIconProvider(FileStorageType.BASE));
         }
-        return new UnixFileStorage<StorageFile>(FileStorageType.BASE, "test", rootUri, "test",
+        return new UnixFileStorage(FileStorageType.BASE, "test", rootUri, "test",
                 DefaultStorageFile::new,
                 new DefaultStorageIconProvider(FileStorageType.BASE));
     }
@@ -115,7 +128,7 @@ public class SystemFileStorageIT {
     /**
      * Verifies that each of the expected links is listed as a link, with the expected target.
      */
-    private static void assertTargets(FileStorage<StorageFile> storage, List<StorageFile> files,
+    private static void assertTargets(FileStorage storage, List<StorageFile> files,
             ExpectedTarget... expectedTargets) throws IOException {
         for (var expected : expectedTargets) {
             var link = find(files, expected.linkName());
@@ -131,7 +144,7 @@ public class SystemFileStorageIT {
      * Follows the link the way the second loading phase does, and returns the type of the file at the end of its
      * chain, or {@code null} if the link is broken.
      */
-    private static @Nullable FileEntryType targetEntryType(FileStorage<StorageFile> storage, StorageFile link)
+    private static @Nullable FileEntryType targetEntryType(FileStorage storage, StorageFile link)
             throws IOException {
         LinkUtils.resolve(List.of(storage), link);
         var file = link.getLink().getTarget();
@@ -142,14 +155,14 @@ public class SystemFileStorageIT {
         return files.stream().filter(file -> file.getName().equals(name)).findFirst().orElseThrow();
     }
 
-    private static Path rootOf(FileStorage<StorageFile> storage) {
+    private static Path rootOf(FileStorage storage) {
         return Paths.get(storage.getUri());
     }
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_regularEntries_haveTheirOwnTypeAndSizeAndNoTarget(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_regularEntries_haveTheirOwnTypeAndSizeAndNoTarget(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         Files.writeString(root.resolve("file.txt"), "hello");
@@ -171,8 +184,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_symbolicLinkToFile_listedAsLinkPointingToTheFile(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_symbolicLinkToFile_listedAsLinkPointingToTheFile(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var target = Files.writeString(root.resolve("target.txt"), "hello");
@@ -192,8 +205,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_symbolicLinkToFolder_listedAsLinkNotAsFolder(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_symbolicLinkToFolder_listedAsLinkNotAsFolder(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var target = Files.createDirectory(root.resolve("target"));
@@ -212,7 +225,7 @@ public class SystemFileStorageIT {
     @ParameterizedTest
     @MethodSource("flavors")
     public void getFiles_relativeSymbolicLink_targetResolvedAgainstTheFolderOfTheLink(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+            Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var real = Files.writeString(root.resolve("real.txt"), "hello");
@@ -230,8 +243,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_linkStatingDotSlashPath_targetPathIsNormalized(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_linkStatingDotSlashPath_targetPathIsNormalized(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var folder = Files.createDirectory(root.resolve("tmp"));
@@ -245,8 +258,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_brokenSymbolicLink_stillListedAsLinkWithItsTargetPath(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_brokenSymbolicLink_stillListedAsLinkWithItsTargetPath(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var missing = root.resolve("missing.txt");
@@ -266,7 +279,7 @@ public class SystemFileStorageIT {
     @ParameterizedTest
     @MethodSource("flavors")
     public void getFiles_chainOfThreeLinksToFile_everyLinkStatesTheNextOneAndTargetsTheFile(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+            Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var target = Files.writeString(root.resolve("target.txt"), "hello");
@@ -285,7 +298,7 @@ public class SystemFileStorageIT {
     @ParameterizedTest
     @MethodSource("flavors")
     public void getFiles_chainOfThreeLinksToFolder_everyLinkStatesTheNextOneAndTargetsTheFolder(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+            Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var target = Files.createDirectory(root.resolve("target"));
@@ -303,8 +316,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_chainOfThreeLinksEndingNowhere_everyLinkIsBroken(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_chainOfThreeLinksEndingNowhere_everyLinkIsBroken(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var missing = root.resolve("missing.txt");
@@ -322,8 +335,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_linksFormingACycle_bothLinksAreBrokenButStateTheOther(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_linksFormingACycle_bothLinksAreBrokenButStateTheOther(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var a = root.resolve("a");
@@ -340,8 +353,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFile_symbolicLink_returnedAsLink(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFile_symbolicLink_returnedAsLink(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var target = Files.createDirectory(root.resolve("target"));
@@ -357,8 +369,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getDirectories_symbolicLinkToFolder_notListedAsDirectory(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getDirectories_symbolicLinkToFolder_notListedAsDirectory(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var target = Files.createDirectory(root.resolve("target"));
@@ -371,8 +383,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFilesRecursively_symbolicLinkToFolder_listedButNotEntered(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFilesRecursively_symbolicLinkToFolder_listedButNotEntered(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         var target = Files.createDirectory(root.resolve("target"));
@@ -387,8 +399,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_nameStartingWithDot_hiddenOnlyOnLinuxAndMacos(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_nameStartingWithDot_hiddenOnlyOnLinuxAndMacos(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = Paths.get(storage.getUri());
         Files.writeString(root.resolve(".dotfile"), "hello");
@@ -396,13 +408,13 @@ public class SystemFileStorageIT {
 
         var files = storage.getFiles(root.toUri(), OperationType.PRIMARY);
 
-        assertThat(find(files, ".dotfile").isHidden()).isEqualTo(!(storage instanceof WindowsFileStorage<?>));
+        assertThat(find(files, ".dotfile").isHidden()).isEqualTo(!(storage instanceof WindowsFileStorage));
         assertThat(find(files, "visible").isHidden()).isFalse();
     }
 
     @Test
     public void refersToStorage_unixStorage_trueOnlyForFileScheme() {
-        var storage = new UnixFileStorage<StorageFile>(FileStorageType.BASE, "/", URI.create("file:///"),
+        var storage = new UnixFileStorage(FileStorageType.BASE, "/", URI.create("file:///"),
                 "/", DefaultStorageFile::new,
                 new DefaultStorageIconProvider(FileStorageType.BASE));
 
@@ -413,7 +425,7 @@ public class SystemFileStorageIT {
 
     @Test
     public void refersToStorage_windowsStorage_trueOnlyForTheSameDriveIgnoringCase() {
-        var storage = new WindowsFileStorage<StorageFile>(FileStorageType.BASE, "C:", URI.create("file:///C:/"),
+        var storage = new WindowsFileStorage(FileStorageType.BASE, "C:", URI.create("file:///C:/"),
                 "C:", DefaultStorageFile::new,
                 new DefaultStorageIconProvider(FileStorageType.BASE));
 
@@ -424,8 +436,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void properties_storageOfBaseType_reportWhatItWasCreatedWith(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void properties_storageOfBaseType_reportWhatItWasCreatedWith(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
 
         assertThat(storage.getType()).isEqualTo(FileStorageType.BASE);
@@ -436,8 +447,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getRoot_always_virtualDirectoryWithTheUriAndNameOfTheStorage(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void getRoot_always_virtualDirectoryWithTheUriAndNameOfTheStorage(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
 
         var root = storage.getRoot();
@@ -451,8 +461,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createVirtual_withUri_virtualEntryOfTheGivenTypeNameAndUri(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void createVirtual_withUri_virtualEntryOfTheGivenTypeNameAndUri(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var uri = rootOf(storage).resolve("pending").toUri();
 
@@ -468,8 +477,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createVirtual_withoutUri_virtualEntryWithoutUri(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void createVirtual_withoutUri_virtualEntryWithoutUri(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
 
         var file = storage.createVirtual(null, FileEntryType.FILE, "new.txt");
@@ -482,8 +490,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getDirectories_foldersAndFiles_onlyFoldersListed(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getDirectories_foldersAndFiles_onlyFoldersListed(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = rootOf(storage);
         Files.createDirectory(root.resolve("a"));
@@ -498,8 +506,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getDirectories_emptyFolder_emptyList(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getDirectories_emptyFolder_emptyList(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
 
         assertThat(storage.getDirectories(rootOf(storage).toUri(), OperationType.PRIMARY)).isEmpty();
@@ -507,8 +514,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getDirectories_missingFolder_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void getDirectories_missingFolder_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing").toUri();
 
@@ -518,8 +524,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getDirectories_regularFile_notDirectoryException(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getDirectories_regularFile_notDirectoryException(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var file = Files.writeString(rootOf(storage).resolve("file.txt"), CONTENT);
 
@@ -529,8 +535,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_foldersAndFiles_everyDirectChildListedButNotTheDeeperOnes(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_foldersAndFiles_everyDirectChildListedButNotTheDeeperOnes(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var root = rootOf(storage);
         var folder = Files.createDirectory(root.resolve("folder"));
@@ -544,8 +550,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_emptyFolder_emptyList(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_emptyFolder_emptyList(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
 
         assertThat(storage.getFiles(rootOf(storage).toUri(), OperationType.PRIMARY)).isEmpty();
@@ -553,8 +558,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_missingFolder_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void getFiles_missingFolder_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing").toUri();
 
@@ -564,8 +568,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFiles_regularFile_notDirectoryException(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFiles_regularFile_notDirectoryException(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var file = Files.writeString(rootOf(storage).resolve("file.txt"), CONTENT);
 
@@ -576,7 +579,7 @@ public class SystemFileStorageIT {
     @ParameterizedTest
     @MethodSource("flavors")
     public void getFilesRecursively_nestedTree_allDescendantsWithFolderBeforeItsContent(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+            Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var root = rootOf(storage);
         var outer = Files.createDirectory(root.resolve("outer"));
@@ -596,8 +599,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFilesRecursively_subFolder_theFolderItselfNotIncluded(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFilesRecursively_subFolder_theFolderItselfNotIncluded(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
         Files.writeString(folder.resolve("inside.txt"), CONTENT);
@@ -609,8 +612,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFilesRecursively_emptyFolder_emptyList(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFilesRecursively_emptyFolder_emptyList(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
 
         assertThat(storage.getFilesRecursively(rootOf(storage).toUri(), OperationType.PRIMARY)).isEmpty();
@@ -618,8 +620,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFilesRecursively_missingFolder_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void getFilesRecursively_missingFolder_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing").toUri();
 
@@ -629,8 +630,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFile_regularFile_describedWithNameTypeAndSize(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFile_regularFile_describedWithNameTypeAndSize(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = Files.write(rootOf(storage).resolve("file.txt"), new byte[] {1, 2, 3});
 
@@ -645,8 +646,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFile_folder_describedAsDirectory(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFile_folder_describedAsDirectory(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var path = Files.createDirectory(rootOf(storage).resolve("folder"));
 
@@ -659,8 +659,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFile_rootUri_theRootDirectory(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getFile_rootUri_theRootDirectory(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
 
         var file = storage.getFile(storage.getUri(), OperationType.PRIMARY);
@@ -671,8 +670,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getFile_missingFile_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void getFile_missingFile_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing.txt").toUri();
 
@@ -682,8 +680,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getParent_rootUri_null(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getParent_rootUri_null(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
 
         assertThat(storage.getParent(storage.getUri(), OperationType.PRIMARY)).isNull();
@@ -691,8 +688,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getParent_entryInRoot_theRootDirectory(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getParent_entryInRoot_theRootDirectory(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var path = Files.writeString(rootOf(storage).resolve("file.txt"), CONTENT);
 
@@ -705,8 +701,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getParent_nestedEntry_theEnclosingFolder(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getParent_nestedEntry_theEnclosingFolder(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
         var path = Files.writeString(folder.resolve("file.txt"), CONTENT);
@@ -721,8 +716,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getParent_file_sameAsParentOfItsUri(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getParent_file_sameAsParentOfItsUri(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
         var path = Files.writeString(folder.resolve("file.txt"), CONTENT);
@@ -736,8 +730,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getParent_missingParentFolder_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void getParent_missingParentFolder_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var orphan = rootOf(storage).resolve("missing").resolve("file.txt").toUri();
 
@@ -747,8 +740,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getHierarchy_rootUri_onlyVirtualRoot(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getHierarchy_rootUri_onlyVirtualRoot(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
 
         var hierarchy = storage.getHierarchy(storage.getUri(), OperationType.PRIMARY);
@@ -760,8 +752,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getHierarchy_nestedFile_chainFromRootToTheFile(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getHierarchy_nestedFile_chainFromRootToTheFile(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var first = Files.createDirectory(rootOf(storage).resolve("first"));
         var second = Files.createDirectory(first.resolve("second"));
@@ -781,8 +772,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getHierarchy_directory_chainEndsWithTheDirectory(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void getHierarchy_directory_chainEndsWithTheDirectory(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var first = Files.createDirectory(rootOf(storage).resolve("first"));
         var second = Files.createDirectory(first.resolve("second"));
@@ -796,8 +787,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void getHierarchy_missingEntry_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void getHierarchy_missingEntry_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing").resolve("file.txt").toUri();
 
@@ -807,8 +797,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createDirectory_freeName_folderCreated(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void createDirectory_freeName_folderCreated(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var path = rootOf(storage).resolve("folder");
 
@@ -820,7 +809,7 @@ public class SystemFileStorageIT {
     @ParameterizedTest
     @MethodSource("flavors")
     public void createDirectory_missingParent_noSuchFileExceptionAndNothingCreated(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+            Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var parent = rootOf(storage).resolve("missing");
         var path = parent.resolve("folder");
@@ -832,8 +821,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createDirectory_existingFolder_fileAlreadyExistsException(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void createDirectory_existingFolder_fileAlreadyExistsException(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = Files.createDirectory(rootOf(storage).resolve("folder"));
 
@@ -843,8 +832,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createDirectory_existingFile_fileAlreadyExistsException(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void createDirectory_existingFile_fileAlreadyExistsException(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = Files.writeString(rootOf(storage).resolve("entry"), CONTENT);
 
@@ -855,8 +844,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createFile_freeName_emptyFileCreatedAndReturned(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void createFile_freeName_emptyFileCreatedAndReturned(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var path = rootOf(storage).resolve("new.txt");
 
@@ -871,8 +859,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createFile_missingParent_noSuchFileExceptionAndNothingCreated(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void createFile_missingParent_noSuchFileExceptionAndNothingCreated(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var parent = rootOf(storage).resolve("missing");
         var path = parent.resolve("new.txt");
@@ -884,8 +871,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createFile_existingFile_fileAlreadyExistsExceptionAndContentKept(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void createFile_existingFile_fileAlreadyExistsExceptionAndContentKept(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = Files.writeString(rootOf(storage).resolve("file.txt"), CONTENT);
 
@@ -896,8 +883,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void createFile_existingFolder_fileAlreadyExistsException(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void createFile_existingFolder_fileAlreadyExistsException(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = Files.createDirectory(rootOf(storage).resolve("entry"));
 
@@ -908,8 +895,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void renameFile_regularFile_renamedInTheSameFolder(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void renameFile_regularFile_renamedInTheSameFolder(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
         var path = Files.writeString(folder.resolve("old.txt"), CONTENT);
@@ -922,8 +908,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void renameFile_folder_renamedTogetherWithItsContent(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void renameFile_folder_renamedTogetherWithItsContent(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var root = rootOf(storage);
         var folder = Files.createDirectory(root.resolve("old"));
@@ -937,8 +922,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void renameFile_missingEntry_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void renameFile_missingEntry_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing.txt");
 
@@ -950,7 +934,7 @@ public class SystemFileStorageIT {
     @ParameterizedTest
     @MethodSource("flavors")
     public void renameFile_nameTakenByAnotherEntry_fileAlreadyExistsExceptionAndBothKept(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+            Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var root = rootOf(storage);
         var source = Files.writeString(root.resolve("source.txt"), "source");
@@ -964,8 +948,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileBytes_missingFile_fileCreatedWithTheContent(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void writeFileBytes_missingFile_fileCreatedWithTheContent(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = rootOf(storage).resolve("data.bin");
 
@@ -976,8 +960,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileBytes_existingFile_oldContentReplaced(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void writeFileBytes_existingFile_oldContentReplaced(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var path = Files.write(rootOf(storage).resolve("data.bin"), new byte[] {9, 9, 9, 9, 9});
 
@@ -988,8 +971,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileBytes_missingParent_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void writeFileBytes_missingParent_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var path = rootOf(storage).resolve("missing").resolve("data.bin");
 
@@ -999,8 +981,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileBytes_folder_ioExceptionAndFolderKept(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void writeFileBytes_folder_ioExceptionAndFolderKept(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
 
@@ -1011,8 +992,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileText_missingFile_fileCreatedWithTheContent(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void writeFileText_missingFile_fileCreatedWithTheContent(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = rootOf(storage).resolve("text.txt");
 
@@ -1023,8 +1004,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileText_existingFile_oldContentReplacedAndCharsetUsed(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void writeFileText_existingFile_oldContentReplacedAndCharsetUsed(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = Files.writeString(rootOf(storage).resolve("text.txt"), "a much longer old content");
 
@@ -1035,8 +1016,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileText_missingParent_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void writeFileText_missingParent_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var path = rootOf(storage).resolve("missing").resolve("text.txt");
 
@@ -1047,8 +1027,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void writeFileText_folder_ioExceptionAndFolderKept(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void writeFileText_folder_ioExceptionAndFolderKept(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
 
@@ -1060,8 +1039,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void readFileBytes_existingFile_wholeContent(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void readFileBytes_existingFile_wholeContent(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var path = Files.write(rootOf(storage).resolve("data.bin"), new byte[] {1, 2, 3});
 
@@ -1070,8 +1048,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void readFileBytes_emptyFile_emptyArray(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void readFileBytes_emptyFile_emptyArray(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var path = Files.createFile(rootOf(storage).resolve("empty.bin"));
 
@@ -1080,8 +1057,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void readFileBytes_missingFile_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void readFileBytes_missingFile_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing.bin").toUri();
 
@@ -1091,8 +1067,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void readFileBytes_folder_ioException(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void readFileBytes_folder_ioException(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
 
@@ -1102,8 +1077,8 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void readFileText_existingFile_contentDecodedWithTheCharset(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void readFileText_existingFile_contentDecodedWithTheCharset(Supplier<FileStorage> storageFactory)
+            throws Exception {
         var storage = storageFactory.get();
         var path = Files.writeString(rootOf(storage).resolve("text.txt"), CONTENT, StandardCharsets.ISO_8859_1);
 
@@ -1113,8 +1088,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void readFileText_missingFile_noSuchFileException(
-            Supplier<FileStorage<StorageFile>> storageFactory) {
+    public void readFileText_missingFile_noSuchFileException(Supplier<FileStorage> storageFactory) {
         var storage = storageFactory.get();
         var missing = rootOf(storage).resolve("missing.txt").toUri();
 
@@ -1124,8 +1098,7 @@ public class SystemFileStorageIT {
 
     @ParameterizedTest
     @MethodSource("flavors")
-    public void readFileText_folder_ioException(
-            Supplier<FileStorage<StorageFile>> storageFactory) throws Exception {
+    public void readFileText_folder_ioException(Supplier<FileStorage> storageFactory) throws Exception {
         var storage = storageFactory.get();
         var folder = Files.createDirectory(rootOf(storage).resolve("folder"));
 
@@ -1139,7 +1112,7 @@ public class SystemFileStorageIT {
         var hidden = Files.writeString(directory.resolve("hidden.txt"), "hello");
         Files.setAttribute(hidden, "dos:hidden", true);
         Files.writeString(directory.resolve("visible.txt"), "hello");
-        var storage = new WindowsFileStorage<StorageFile>(FileStorageType.BASE, "test", directory.toUri(),
+        var storage = new WindowsFileStorage(FileStorageType.BASE, "test", directory.toUri(),
                 "test", DefaultStorageFile::new,
                 new DefaultStorageIconProvider(FileStorageType.BASE));
 
@@ -1147,6 +1120,58 @@ public class SystemFileStorageIT {
 
         assertThat(find(files, "hidden.txt").isHidden()).isTrue();
         assertThat(find(files, "visible.txt").isHidden()).isFalse();
+    }
+
+    @ParameterizedTest
+    @MethodSource("posixFlavors")
+    public void getFiles_unixPermissions_onlyRegularFileWithExecuteBitIsExecutable(Supplier<FileStorage> storageFactory)
+            throws Exception {
+        var storage = storageFactory.get();
+        var root = rootOf(storage);
+        var script = Files.createFile(root.resolve("run.sh"));
+        Files.setPosixFilePermissions(script, PosixFilePermissions.fromString("rwxr-xr-x"));
+        var data = Files.createFile(root.resolve("data.txt"));
+        Files.setPosixFilePermissions(data, PosixFilePermissions.fromString("rw-r--r--"));
+        var folder = Files.createDirectory(root.resolve("bin"));
+        Files.setPosixFilePermissions(folder, PosixFilePermissions.fromString("rwxr-xr-x"));
+
+        var files = storage.getFiles(root.toUri(), OperationType.SECONDARY);
+
+        assertThat(find(files, "run.sh").isExecutable()).isTrue();
+        assertThat(find(files, "data.txt").isExecutable()).isFalse();
+        assertThat(find(files, "bin").isExecutable()).isFalse();
+    }
+
+    @Test
+    public void getFiles_windowsExtensions_onlyRegularFileWithExecutableExtensionIsExecutable() throws Exception {
+        var storage = createStorage(
+                Configuration.windows().toBuilder().setWorkingDirectory("C:\\").build(), true);
+        var root = rootOf(storage);
+        Files.createFile(root.resolve("setup.exe"));
+        Files.createFile(root.resolve("notes.txt"));
+        Files.createDirectory(root.resolve("tools.exe"));
+
+        var files = storage.getFiles(root.toUri(), OperationType.SECONDARY);
+
+        assertThat(find(files, "setup.exe").isExecutable()).isTrue();
+        assertThat(find(files, "notes.txt").isExecutable()).isFalse();
+        assertThat(find(files, "tools.exe").isExecutable()).isFalse();
+    }
+
+    @ParameterizedTest
+    @MethodSource("flavors")
+    public void getFiles_newFile_notMarkedAndNotParentEntryAndTypeNotResolved(Supplier<FileStorage> storageFactory)
+            throws Exception {
+        var storage = storageFactory.get();
+        var root = rootOf(storage);
+        Files.writeString(root.resolve("file.txt"), "hello");
+
+        var file = find(storage.getFiles(root.toUri(), OperationType.SECONDARY), "file.txt");
+
+        assertThat(file.isMarked()).isFalse();
+        assertThat(file.isParentEntry()).isFalse();
+        assertThat(file.getType()).isNull();
+        assertThat(file.getMimeType()).isNull();
     }
 
     @Test
@@ -1160,7 +1185,7 @@ public class SystemFileStorageIT {
         var process = new ProcessBuilder("cmd", "/c", "mklink", "/J", junction.toString(), target.toString())
                 .inheritIO().start();
         assertThat(process.waitFor()).as("mklink /J").isZero();
-        var storage = new WindowsFileStorage<StorageFile>(FileStorageType.BASE, "test", directory.toUri(),
+        var storage = new WindowsFileStorage(FileStorageType.BASE, "test", directory.toUri(),
                 "test", DefaultStorageFile::new,
                 new DefaultStorageIconProvider(FileStorageType.BASE));
 

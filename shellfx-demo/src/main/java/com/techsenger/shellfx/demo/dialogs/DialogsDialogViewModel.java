@@ -25,6 +25,8 @@ import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.page.PageDialogConfig;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.demo.page.PageMenuType;
+import com.techsenger.shellfx.demo.storage.DemoFileRefiner;
+import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogType;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueButtons;
@@ -40,7 +42,6 @@ import com.techsenger.shellfx.dialogs.text.TextsDialogConfig;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.storage.base.DefaultStorageFile;
 import com.techsenger.shellfx.storage.base.FileStorage;
-import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
 import com.techsenger.shellfx.storage.system.UnixFileStorage;
 import com.techsenger.shellfx.storage.system.WindowsFileStorage;
@@ -80,7 +81,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private final ConfigManager configManager;
 
-    private final List<? extends FileStorage<StorageFile>> storages;
+    private final List<? extends FileStorage> storages;
 
     private final Map<DialogType, Runnable> dialogActionsByType = Map.ofEntries(
             Map.entry(DialogType.INFO, () -> {
@@ -219,7 +220,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private void showFileChooserDialog(FileChooserType type) {
         var config = configManager.getOrCreateConfig(FileChooserDialogConfig.class, FileChooserDialogConfig::new);
-        var params = new FileChooserDialogParams<StorageFile>(config, selectedWindowType.get(), getSettings(),
+        var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
                 type, () -> this.storages);
         var dialog = getComposer().openFileChooserDialog(params);
         setFileChooserResultHandler(dialog);
@@ -233,9 +234,9 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
      */
     private void showDemoFileChooserDialog() {
         var demoStorage = new DemoFileStorage();
-        List<FileStorage<StorageFile>> demoStorages = List.of(demoStorage);
+        List<FileStorage> demoStorages = List.of(demoStorage);
         var config = configManager.getOrCreateConfig(FileChooserDialogConfig.class, FileChooserDialogConfig::new);
-        var params = new FileChooserDialogParams<StorageFile>(config, selectedWindowType.get(), getSettings(),
+        var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
                 FileChooserType.SAVE_AS, () -> demoStorages);
         params.setFileRefiner(new DemoFileRefiner(demoStorages));
         params.setTwoPhaseSortPolicy(TwoPhaseSortPolicy.AFTER_EACH_PHASE);
@@ -246,7 +247,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
         dialog.setVisible(true);
     }
 
-    private void setFileChooserResultHandler(FileChooserDialogPort<StorageFile> dialog) {
+    private void setFileChooserResultHandler(FileChooserDialogPort dialog) {
         dialog.setOnResult((buttonName) -> {
             if (buttonName == FileChooserDialogButtons.OK) {
                 var result = dialog.getResult();

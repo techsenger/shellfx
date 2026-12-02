@@ -88,8 +88,8 @@ import org.slf4j.LoggerFactory;
  *
  * @author Pavel Castornii
  */
-public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T extends StorageFile>
-        extends AbstractDialogViewModel<C> implements FileChooserDialogPort<T> {
+public class FileChooserDialogViewModel<C extends FileChooserDialogComposer>
+        extends AbstractDialogViewModel<C> implements FileChooserDialogPort {
 
     private static final Logger logger = LoggerFactory.getLogger(FileChooserDialogViewModel.class);
 
@@ -97,9 +97,9 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         NEW_DIRECTORY, RENAME_FILE
     }
 
-    private final ObservableList<T> modifiableFiles = FXCollections.observableArrayList();
+    private final ObservableList<StorageFile> modifiableFiles = FXCollections.observableArrayList();
 
-    private final ObservableList<T> files = FXCollections.unmodifiableObservableList(modifiableFiles);
+    private final ObservableList<StorageFile> files = FXCollections.unmodifiableObservableList(modifiableFiles);
 
     private final ObservableSource<Integer> selectFileSource = new SimpleObservableSource<>();
 
@@ -111,21 +111,21 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * Tells the view that the icon and the style of the files are outdated, which happens when the second loading
      * phase refines them. The view decorates the files again from scratch.
      */
-    private final ObservableSource<List<T>> decorateSource = new SimpleObservableSource<>();
+    private final ObservableSource<List<StorageFile>> decorateSource = new SimpleObservableSource<>();
 
     /**
      * Tells the view that only the style of the files is outdated, as a theme or a mark changes nothing else. The
      * view keeps their icons and resolves just the styles again.
      */
-    private final ObservableSource<List<T>> restyleSource = new SimpleObservableSource<>();
+    private final ObservableSource<List<StorageFile>> restyleSource = new SimpleObservableSource<>();
 
-    private final ObservableList<T> modifiableLocations = FXCollections.observableArrayList();
+    private final ObservableList<StorageFile> modifiableLocations = FXCollections.observableArrayList();
 
-    private final ObservableList<T> locations = FXCollections.unmodifiableObservableList(modifiableLocations);
+    private final ObservableList<StorageFile> locations = FXCollections.unmodifiableObservableList(modifiableLocations);
 
-    private final ReadOnlyObjectWrapper<T> location = new ReadOnlyObjectWrapper<>();
+    private final ReadOnlyObjectWrapper<StorageFile> location = new ReadOnlyObjectWrapper<>();
 
-    private final ObservableSource<T> locationSource = new SimpleObservableSource<>();
+    private final ObservableSource<StorageFile> locationSource = new SimpleObservableSource<>();
 
     private final ReadOnlyObjectWrapper<Mode> mode = new ReadOnlyObjectWrapper<>();
 
@@ -144,7 +144,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
 
     private final ObservableMap<TableColumnName, TableColumnInfo> columns = FXCollections.observableHashMap();
 
-    private final ReadOnlyObjectWrapper<T> file = new ReadOnlyObjectWrapper<>();
+    private final ReadOnlyObjectWrapper<StorageFile> file = new ReadOnlyObjectWrapper<>();
 
     private final ReadOnlyIntegerWrapper selectedFileIndex = new ReadOnlyIntegerWrapper(-1);
 
@@ -154,23 +154,23 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
 
     private final String initialFileName;
 
-    private final ReadOnlyObjectWrapper<T> directory = new ReadOnlyObjectWrapper<>();
+    private final ReadOnlyObjectWrapper<StorageFile> directory = new ReadOnlyObjectWrapper<>();
 
     private boolean locationsUpdated;
 
-    private final FileProvider<T> fileProvider;
+    private final FileProvider fileProvider;
 
     private final TwoPhaseSortPolicy twoPhaseSortPolicy;
 
-    private final FileRefiner<T> fileRefiner;
+    private final FileRefiner fileRefiner;
 
-    private final ObjectProperty<Comparator<T>> fileComparator = new SimpleObjectProperty<>();
+    private final ObjectProperty<Comparator<StorageFile>> fileComparator = new SimpleObjectProperty<>();
 
-    private T resultFile;
+    private StorageFile resultFile;
 
     private EditType editType;
 
-    private Comparator<T> sortComparator;
+    private Comparator<StorageFile> sortComparator;
 
     private long loadToken;
 
@@ -184,13 +184,14 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * The files that are shown provisionally, as the second phase is still to refine them. The files are compared by
      * identity, as the refinement of a file can change what it is equal to.
      */
-    private final Set<T> pending = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
+    private final Set<StorageFile> pending =
+            Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
-    private final Queue<FileRefinement<T>> refinements = new ConcurrentLinkedQueue<>();
+    private final Queue<FileRefinement> refinements = new ConcurrentLinkedQueue<>();
 
     private final AtomicBoolean refinementsScheduled = new AtomicBoolean();
 
-    public FileChooserDialogViewModel(FileChooserDialogParams<T> params) {
+    public FileChooserDialogViewModel(FileChooserDialogParams params) {
         super(params);
         this.chooserType = params.getChooserType();
         var paramsProvider = params.getFileProvider();
@@ -243,38 +244,38 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
     }
 
     @Override
-    public T getDirectory() {
+    public StorageFile getDirectory() {
         return directory.get();
     }
 
     @Override
-    public ReadOnlyObjectProperty<T> directoryProperty() {
+    public ReadOnlyObjectProperty<StorageFile> directoryProperty() {
         return directory.getReadOnlyProperty();
     }
 
     @Override
-    public ObservableList<T> getLocations() {
+    public ObservableList<StorageFile> getLocations() {
         return locations;
     }
 
     @Override
-    public void setLocations(List<T> locations) {
+    public void setLocations(List<StorageFile> locations) {
         modifiableLocations.setAll(locations);
     }
 
     @Override
-    public T getLocation() {
+    public StorageFile getLocation() {
         return location.get();
     }
 
     @Override
     @RequestSetter
-    public void setLocation(T location) {
+    public void setLocation(StorageFile location) {
         locationSource.next(location);
     }
 
     @Override
-    public ReadOnlyObjectProperty<T> locationProperty() {
+    public ReadOnlyObjectProperty<StorageFile> locationProperty() {
         return location.getReadOnlyProperty();
     }
 
@@ -297,17 +298,17 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
     }
 
     @Override
-    public @Unmodifiable ObservableList<T> getFiles() {
+    public @Unmodifiable ObservableList<StorageFile> getFiles() {
         return files;
     }
 
     @Override
-    public T getFile() {
+    public StorageFile getFile() {
         return file.get();
     }
 
     @Override
-    public ReadOnlyObjectProperty<T> fileProperty() {
+    public ReadOnlyObjectProperty<StorageFile> fileProperty() {
         return file.getReadOnlyProperty();
     }
 
@@ -364,7 +365,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
     }
 
     @Override
-    public T getResult() {
+    public StorageFile getResult() {
         return this.resultFile;
     }
 
@@ -470,11 +471,11 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         return currentStorage();
     }
 
-    protected ObservableList<T> getModifiableFiles() {
+    protected ObservableList<StorageFile> getModifiableFiles() {
         return modifiableFiles;
     }
 
-    protected void onLocationRequested(T location) {
+    protected void onLocationRequested(StorageFile location) {
         navigateTo(location.getStorage(), location.getUri(), null);
     }
 
@@ -537,7 +538,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         editFileSource.next(fileIndex);
     }
 
-    protected void onEditCommitted(T file) {
+    protected void onEditCommitted(StorageFile file) {
         switch (editType) {
             case NEW_DIRECTORY -> {
                 var dirUri = UriUtils.resolvePath(directoryUri(), file.getName(), true);
@@ -612,16 +613,16 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         updateConfigColumns();
     }
 
-    protected Comparator<T> getFileComparator() {
+    protected Comparator<StorageFile> getFileComparator() {
         return sortComparator;
     }
 
-    protected FileProvider<T> createDefaultFileProvider(StorageProvider<T> storageProvider) {
-        return new DefaultFileProvider<T>(storageProvider);
+    protected FileProvider createDefaultFileProvider(StorageProvider storageProvider) {
+        return new DefaultFileProvider(storageProvider);
     }
 
-    protected FileRefiner<T> createDefaultFileRefiner(StorageProvider<T> storageProvider) {
-        return new DefaultFileRefiner<T>(storageProvider);
+    protected FileRefiner createDefaultFileRefiner(StorageProvider storageProvider) {
+        return new DefaultFileRefiner(storageProvider);
     }
 
     AppearanceSettings getAppearanceSettings() {
@@ -632,7 +633,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         return columns;
     }
 
-    ObjectProperty<Comparator<T>> fileComparatorProperty() {
+    ObjectProperty<Comparator<StorageFile>> fileComparatorProperty() {
         return fileComparator;
     }
 
@@ -650,11 +651,11 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * intended exclusively for {@code FileChooserDialogFxView}. Direct invocation by user code results in
      * undefined behavior.
      */
-    ReadOnlyObjectWrapper<T> locationWrapper() {
+    ReadOnlyObjectWrapper<StorageFile> locationWrapper() {
         return location;
     }
 
-    ObservableSource<T> locationSource() {
+    ObservableSource<StorageFile> locationSource() {
         return locationSource;
     }
 
@@ -683,18 +684,18 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         return editFileSource;
     }
 
-    ObservableSource<List<T>> decorateSource() {
+    ObservableSource<List<StorageFile>> decorateSource() {
         return decorateSource;
     }
 
-    ObservableSource<List<T>> restyleSource() {
+    ObservableSource<List<StorageFile>> restyleSource() {
         return restyleSource;
     }
 
     /**
      * Tells how the view has to decorate the file at the moment it is about to be shown.
      */
-    FileDecorationType getDecorationType(T file) {
+    FileDecorationType getDecorationType(StorageFile file) {
         return pending.contains(file) ? FileDecorationType.TEMP : FileDecorationType.FINAL;
     }
 
@@ -745,14 +746,14 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * told so and stays where they were; only the first opening, when there is no current directory yet, falls
      * back to the default directory.
      */
-    private void navigateTo(FileStorage storage, URI uri, @Nullable T selectedFile) {
-        FileStorage<T> typedStorage = storage;
+    private void navigateTo(FileStorage storage, URI uri, @Nullable StorageFile selectedFile) {
+        FileStorage typedStorage = storage;
         var previous = this.directory.get();
         var previousSelection = computeFile();
         var token = startLoading();
         Consumer<@Nullable Exception> onFailed = cause ->
                 returnAfterFailure(previous, previousSelection, uri, token, cause);
-        Consumer<T> onLoaded = directory -> {
+        Consumer<StorageFile> onLoaded = directory -> {
             prepareToShow(List.of(directory));
             UiExecutor.execute(() -> {
                 if (isCurrent(token)) {
@@ -779,7 +780,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
     /**
      * Shows the files of the current directory again, or of the default one if there is no current directory.
      */
-    private void reload(@Nullable T selectedFile) {
+    private void reload(@Nullable StorageFile selectedFile) {
         var token = startLoading();
         var current = this.directory.get();
         if (current == null) {
@@ -794,8 +795,8 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * Tells the user that the directory can't be opened and shows the directory they were in again. With no such
      * directory, as at the first opening, the default one is shown.
      */
-    private void returnAfterFailure(@Nullable T previous, @Nullable T previousSelection, URI failedUri, long token,
-            @Nullable Exception cause) {
+    private void returnAfterFailure(@Nullable StorageFile previous, @Nullable StorageFile previousSelection,
+            URI failedUri, long token, @Nullable Exception cause) {
         if (previous == null) {
             listDefaultDirectory(token);
             return;
@@ -847,7 +848,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * Makes the directory the current one and lists it; {@code onFailed} is called with the cause if it can't be
      * listed.
      */
-    private void listDirectory(T newDirectory, @Nullable T selectedFile, long token,
+    private void listDirectory(StorageFile newDirectory, @Nullable StorageFile selectedFile, long token,
             Consumer<@Nullable Exception> onFailed) {
         this.directory.set(newDirectory);
         tasks.add(fileProvider.provideFilesAsync(currentStorage(), directoryUri(), OperationType.PRIMARY,
@@ -874,8 +875,8 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
     /**
      * Reads the directories that lead to the current one, after the roots of the storages are known.
      */
-    private void loadHierarchy(List<T> roots, @Nullable FileStorage<T> requestedStorage,
-            @Nullable T requestedDirectory, long token) {
+    private void loadHierarchy(List<StorageFile> roots, @Nullable FileStorage requestedStorage,
+            @Nullable StorageFile requestedDirectory, long token) {
         if (requestedStorage == null) {
             showLocations(roots, null, List.of());
             return;
@@ -900,9 +901,10 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
                 }));
     }
 
-    private void showLocations(List<T> roots, @Nullable FileStorage<T> requestedStorage, List<T> hierarchy) {
-        T selectedLocation = null;
-        List<T> newLocations = new ArrayList<>();
+    private void showLocations(List<StorageFile> roots, @Nullable FileStorage requestedStorage,
+            List<StorageFile> hierarchy) {
+        StorageFile selectedLocation = null;
+        List<StorageFile> newLocations = new ArrayList<>();
         for (var root : roots) {
             if (root.getStorage() != requestedStorage) {
                 newLocations.add(root);
@@ -917,10 +919,10 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         refineAsync(newLocations, () -> { });
     }
 
-    private void showFiles(List<T> storageFiles, @Nullable T selectedFile) {
+    private void showFiles(List<StorageFile> storageFiles, @Nullable StorageFile selectedFile) {
         updateLocation();
         var extFilter = getExtensionFilter();
-        List<T> filteredFiles = null;
+        List<StorageFile> filteredFiles = null;
         if (extFilter != null && !extFilter.matchesAllFiles()) {
             filteredFiles = new ArrayList<>();
             for (var f : storageFiles) {
@@ -968,7 +970,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         }
     }
 
-    private void setFiles(List<T> files) {
+    private void setFiles(List<StorageFile> files) {
         modifiableFiles.setAll(files);
     }
 
@@ -988,7 +990,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         }
     }
 
-    private T computeFile() {
+    private StorageFile computeFile() {
         if (this.selectedFileIndex.get() >= 0) {
             return this.files.get(selectedFileIndex.get());
         } else {
@@ -1007,7 +1009,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         return d != null ? d.getUri() : null;
     }
 
-    private FileStorage<T> currentStorage() {
+    private FileStorage currentStorage() {
         var d = this.directory.get();
         if (d == null) {
             return null;
@@ -1030,7 +1032,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * Marks the files the second phase has to refine as pending, on the background thread of the provider, before
      * they are shown.
      */
-    private void prepareToShow(List<T> files) {
+    private void prepareToShow(List<StorageFile> files) {
         files.stream().filter(fileRefiner::isRefinable).forEach(pending::add);
     }
 
@@ -1048,7 +1050,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
      * all that are queued by then and tells the view to decorate their files, so a directory of many files doesn't
      * schedule a task for each file.
      */
-    private void refineAsync(List<T> files, Runnable onFinished) {
+    private void refineAsync(List<StorageFile> files, Runnable onFinished) {
         var refinable = files.stream().filter(pending::contains).toList();
         tasks.add(fileRefiner.refineFilesAsync(refinable, refinement -> {
             refinements.add(refinement);
@@ -1060,7 +1062,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
 
     private void applyRefinements() {
         refinementsScheduled.set(false);
-        var refinedFiles = new ArrayList<T>();
+        var refinedFiles = new ArrayList<StorageFile>();
         var refinement = refinements.poll();
         while (refinement != null) {
             var file = refinement.getFile();
@@ -1085,7 +1087,7 @@ public class FileChooserDialogViewModel<C extends FileChooserDialogComposer, T e
         }
     }
 
-    private @Nullable T getResultFile() {
+    private @Nullable StorageFile getResultFile() {
         if (getDirectory() == null) {
             showWarning("Storage or/and directory are not selected.");
             return null;

@@ -22,6 +22,7 @@ import java.util.function.Function;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.beans.value.WeakChangeListener;
+import com.techsenger.shellfx.storage.base.StorageFile;
 
 /**
  * Keeps a cell that shows a file up to date: runs the update of the cell for the file now, and again whenever one of
@@ -30,17 +31,16 @@ import javafx.beans.value.WeakChangeListener;
  * the values it is bound to whenever it gets another item.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public final class FileCellUpdater<F> {
+public final class FileCellUpdater {
 
-    private final Consumer<? super F> update;
+    private final Consumer<? super StorageFile> update;
 
     private final ChangeListener<Object> listener;
 
     private final WeakChangeListener<Object> weakListener;
 
-    private @Nullable F file;
+    private @Nullable StorageFile file;
 
     private ObservableValue<?>[] observed = new ObservableValue<?>[0];
 
@@ -49,7 +49,7 @@ public final class FileCellUpdater<F> {
      *
      * @param update updates the cell for the file, called on the UI thread
      */
-    public FileCellUpdater(Consumer<? super F> update) {
+    public FileCellUpdater(Consumer<? super StorageFile> update) {
         this.update = update;
         this.listener = (obs, oldValue, newValue) -> {
             if (this.file != null) {
@@ -67,7 +67,7 @@ public final class FileCellUpdater<F> {
      * @param values give the values the cell is bound to for the file, such as its decoration or size
      */
     @SafeVarargs
-    public final void observe(F file, Function<? super F, ? extends ObservableValue<?>>... values) {
+    public final void observe(StorageFile file, Function<? super StorageFile, ? extends ObservableValue<?>>... values) {
         if (this.file != file) {
             unobserve();
             this.observed = new ObservableValue<?>[values.length];

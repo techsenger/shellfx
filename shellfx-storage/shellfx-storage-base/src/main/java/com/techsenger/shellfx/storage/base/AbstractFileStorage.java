@@ -23,7 +23,7 @@ import java.util.Objects;
  *
  * @author Pavel Castornii
  */
-public abstract class AbstractFileStorage<T extends StorageFile> implements FileStorage<T> {
+public abstract class AbstractFileStorage implements FileStorage {
 
     private final FileStorageType type;
 
@@ -75,6 +75,11 @@ public abstract class AbstractFileStorage<T extends StorageFile> implements File
     @Override
     public StorageIconProvider getIconProvider() {
         return iconProvider;
+    }
+
+    @Override
+    public void notifyOperation(URI uri, FileOperation operation, OperationType operationType) {
+        notifyListeners(uri, operation, operationType);
     }
 
     @Override

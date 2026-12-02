@@ -34,9 +34,8 @@ import java.util.function.Consumer;
  * alone.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public interface FileRefiner<F extends StorageFile> {
+public interface FileRefiner {
 
     /**
      * Tells whether the file listed by the provider needs the second phase.
@@ -44,7 +43,7 @@ public interface FileRefiner<F extends StorageFile> {
      * @param file the file listed in the first phase
      * @return {@code true} if the file has to be marked as pending and refined
      */
-    boolean isRefinable(F file);
+    boolean isRefinable(StorageFile file);
 
     /**
      * Refines the files in the background, a few at a time for every storage.
@@ -56,5 +55,6 @@ public interface FileRefiner<F extends StorageFile> {
      * @param onFinished called once, with {@code SUCCESS} after the last file, or at once if there are no files
      * @return the task of the operation
      */
-    AsyncTask refineFilesAsync(List<F> files, Consumer<FileRefinement<F>> onRefined, Consumer<AsyncResult> onFinished);
+    AsyncTask refineFilesAsync(List<StorageFile> files, Consumer<FileRefinement> onRefined,
+            Consumer<AsyncResult> onFinished);
 }

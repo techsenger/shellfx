@@ -143,21 +143,6 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.techsenger.shellfx.storage</groupId>
-                <artifactId>shellfx-storage-base</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.techsenger.shellfx.storage</groupId>
-                <artifactId>shellfx-storage-system</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.techsenger.shellfx.storage</groupId>
-                <artifactId>shellfx-storage-ui</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.techsenger.shellfx</groupId>
                 <artifactId>shellfx-dialogs</artifactId>
                 <version>${project.version}</version>
@@ -170,6 +155,32 @@
             <dependency>
                 <groupId>com.techsenger.shellfx</groupId>
                 <artifactId>shellfx-devtools</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.techsenger.shellfx.storage</groupId>
+                <artifactId>shellfx-storage-base</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.techsenger.shellfx.storage</groupId>
+                <artifactId>shellfx-storage-system</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.techsenger.shellfx.storage</groupId>
+                <artifactId>shellfx-storage-recent</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.techsenger.shellfx.storage</groupId>
+                <artifactId>shellfx-storage-icons</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.techsenger.shellfx.storage</groupId>
+                <artifactId>shellfx-storage-ui</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

@@ -27,7 +27,7 @@ import com.techsenger.shellfx.storage.base.FileStorage;
 public final class DefaultStorageIconResolver implements StorageIconResolver {
 
     @Override
-    public FontIcon<?> resolve(FileStorage<?> storage) {
+    public FontIcon<?> resolve(FileStorage storage) {
         return storage.getIconProvider().getBaseIcon();
     }
 }

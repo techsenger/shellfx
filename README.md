@@ -82,7 +82,6 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [Action Registry](#registries-action)
     * [Bundle Registry](#registries-bundle)
 * [FileStorage](#storage)
-    * [Packages](#storage-packages)
     * [Core Concepts](#storage-concepts)
     * [Two-Phase Loading](#storage-two-phase)
     * [Appearance](#storage-appearance)
@@ -176,20 +175,25 @@ The platform consists of the following modules:
 * Core — includes the shell itself, base classes for component development, settings, and core utility classes.
 * Layout — offers abstract components for creating tabs with various layouts.
 * Shared — includes components that are used by other components from different modules.
-* Icons — contains module-specific stylesheets that utilize the Material Design Icons font. The fonts come from the
-[FontJars](https://github.com/techsenger/fontjars) modules, and the license of a font is stored in its module. To use
-custom icons instead, simply create your own stylesheets and add them to Shell.
-* Dialogs — provides ready-to-use dialogs: alert, confirmation, text input and choice etc. (the file chooser is in
-`storage-ui`, see [Storage Components](#storage-components)).
+* Icons — contains module-specific stylesheets that utilize the fonts from the
+[FontJars](https://github.com/techsenger/fontjars) modules. To use custom icons instead, simply create your own
+stylesheets and add them to Shell.
+* Dialogs — provides ready-to-use dialogs: alert, confirmation, text input and choice etc.
 * DevTools — contains tools for exploring component tree and JavaFX scene graph.
-* Storage — provides abstractions for working with file systems. It is split into three modules: `storage-base` (the API),
-`storage-system` (the default implementation for the local file system) and `storage-ui` (icons, styles, table
-helpers and the file chooser). Additional storage providers (for Google Drive, Dropbox, FTP, and similar) can be implemented
-separately.
 * Test — provides shared test support, such as starting the JavaFX toolkit in headless mode and running code on the
 JavaFX Application Thread. It is used by the tests of other modules and is not published.
 * Demo — showcases ShellFX's core functionality, provides examples for building custom components, and
 presents ready-made components.
+
+* Storage — an optional, complete API for working with file storages, which an application may extend with its own
+storages (see [FileStorage](#storage)). Storages for other disks (FTP, cloud drives and similar) are planned to be
+added to ShellFX as well. It is split into the following modules:
+    * Storage base — the API, the services that contribute storages and the storage registry.
+    * Storage system — the storages of the local file system.
+    * Storage recent — the storage of recently used files.
+    * Storage UI — icons, styles, table helpers, the file and directory choosers.
+    * Storage icons — the stylesheets with the icons of the files and storages, by entry type, file type and personal
+    directory. To use custom icons instead, create your own stylesheets.
 
 ## Component Overview <a name="component-overview"></a>
 
@@ -1301,30 +1305,22 @@ The files of the bundle are named by the language, for example `messages.propert
 `FileStorage` is an abstraction layer over any disk. It gives one uniform API for listing, reading, writing, creating
 and renaming entries, no matter where they live: the local file system, an FTP server, a cloud drive, an archive or a
 virtual tree. Entries are addressed by `URI`, every storage has its own root URI, and everything above the layer works
-with `StorageFile` and never with `java.nio.file.Path` or any other technology-specific type. The `storage-base` module
-contains the layer itself, and `storage-system` the default storages for the local file system (`UnixFileStorage`,
-`WindowsFileStorage`). Storages for other disks are meant to be implemented separately and plugged in.
+with `StorageFile` and never with `java.nio.file.Path` or any other technology-specific type.
 
-Currently the layer is used in ShellFX only by the [FileChooserDialog](#storage-file-chooser), which is why a
-dialog can show Google Drive or an FTP server as easily as the local disk. No other component depends on it.
+* **Optional.** The storage modules are not a part of the minimal set of dependencies. An application that does not
+work with files, or works with them in its own way, does not need them, and no component outside the storage modules
+depends on them.
+* **Complete.** The layer is not a minimal abstraction to be filled in by the application, but a ready API for a file
+manager: listing, reading, writing, creating, renaming, deleting and moving entries, links, two-phase loading, the
+registry of the storages of the machine, recently used files, the personal directories of the user and the appearance
+of files and storages. Ready storages work out of the box: adding `storage-system` and `storage-recent` to an
+application is enough for the registry to find the local disks and the recent files.
+* **Extensible.** Every part is an interface with a default implementation, so an application can add its own storages
+(see [Custom Storage](#storage-custom)), replace the loading of files, or the icons and styles they are shown with.
+* **Growing.** Storages for other disks, such as FTP and cloud drives, are planned to be implemented in ShellFX as well.
 
-### Packages <a name="storage-packages"></a>
-
-* `storage.base` (`storage-base`) — the model (`StorageFile`, `EntryLink`), the storages (`FileStorage` and its base
-implementation), `StorageProvider` that tells which storages there are, operation types, listeners and utilities.
-* `storage.base.async` — loading of the files in the background in two phases: `FileProvider` and `FileRefiner`, with their
-default implementations, the cancellable task and the sort policy.
-* `storage.system` (`storage-system`) — the storages of the local machine (`UnixFileStorage`, `WindowsFileStorage`), their
-icons and the utilities that turn the drives of the machine into storages.
-* `storage.ui` (`storage-ui`) — the helpers of the views that show files: the columns, `FileCellUpdater` and
-`DecorationCellUtils` that keep a cell up to date, and `StorageErrors`, which tells the user why an operation of a
-storage failed.
-* `storage.ui.chooser` — `FileChooserDialog`, the dialog for selecting a file when opening or saving.
-* `storage.ui.style` — the icon and the style the files and storages are shown with: resolvers of files,
-`StorageDecorator` that gives a storage its `IconStyleDecoration` (icon and style) and `FileDecorator` that gives
-files theirs (the two know nothing of each other), the icon sets and the types of decoration. It also holds the
-settings of the styles (colors, bold, italic, opacity) grouped by kinds of files into a scheme, with the default
-schemes of the themes.
+The [FileChooserDialog](#storage-file-chooser) is built on the layer, which is why a dialog can show Google Drive or an
+FTP server as easily as the local disk.
 
 ### Core Concepts <a name="storage-concepts"></a>
 
@@ -1351,6 +1347,13 @@ target may lie in another storage.
 plugged in or taken out), so the provider, the refiner and the file chooser do not keep a list of storages: they ask the
 `StorageProvider` each time they need one. A client that works with only some of the storages gives a provider that
 returns just those; the interface has one method, so a lambda is enough.
+* **FileStorageRegistry** — keeps all the storages of an application: the system storages, the recent storage and the
+custom ones. `DefaultFileStorageRegistry` finds them through the services of the `spi` package of the layer of its
+module, follows the drives of the machine, so the system storages come and go with them, and notifies its listeners of
+every change. A `StorageProvider` over it is a method reference: `registry::getAllStorages`.
+* **RecentStorage** — a virtual storage of the files the user worked with recently. It knows no storage itself: the
+registry reports the `PRIMARY` operations of the other storages to it. The owner of the application decides where its
+entries are kept, with `restore` and `save` of `DefaultRecentStorage`.
 * **Appearance of the storage itself** — a storage is loaded dynamically, so only it knows its own icon, which it
 gives through its `StorageIconProvider`. A view paints it with a `StorageDecorator` (icon and style resolvers), and it
 is the component that decides whether a root is shown as its storage, with the storage decorator, or as a file, with
@@ -1390,18 +1393,19 @@ does not break the list. The provider does the same for a file it can't complete
 example the directory can't be listed, the `AsyncResult` of a failed operation carries the exception, so the client can
 tell the user the reason with `StorageErrors.describe`, which chooses the words by the type of the exception.
 * **Sorting.** Some sort keys are known only after the second phase, so `TwoPhaseSortPolicy` tells when to sort:
-`ON_REQUEST` (never automatically, the default), `AFTER_FIRST_PHASE` (once, refined values are not known yet and such
-files go last), `AFTER_SECOND_PHASE` (once, the list does not move twice) or `AFTER_EACH_PHASE` (after both, the order
-may change when the values become known). A directory whose files are all final after the first phase is sorted at once
-whatever the policy is.
+`ON_REQUEST` (never automatically), `AFTER_FIRST_PHASE` (once, refined values are not known yet and such files go
+last; the default of `FileChooserDialog`), `AFTER_SECOND_PHASE` (once, the list does not move twice) or
+`AFTER_EACH_PHASE` (after both, the order may change when the values become known). A directory whose files are all
+final after the first phase is sorted at once whatever the policy is.
 * **No state.** The provider and the refiner keep no state of the operations, so one instance serves any number of lists
 at once.
 
-The default implementations, `DefaultFileProvider` and `DefaultFileRefiner`, work for any storage: links of a network
-storage are left to the second phase, and the links of the others are resolved in the first one. A subclass completes
-the listed files by overriding `prepare`, and loads in its own way with `provideAsync`, which gives it the same
-background thread, cancellation and end as the provider has. The demo shows the whole process with a deliberately slow
-storage in the `SAVE_FILE_SLOW` dialog.
+The default implementations, `DefaultFileProvider` and `DefaultFileRefiner`, work for any storage. The type of a
+regular file is resolved by `FileTypeResolver` from its name in the first phase, and from the start of its content in
+the second one if the name is not enough. Links of a network storage are left to the second phase, and the links of the
+others are resolved in the first one. A subclass completes the listed files by overriding `prepare`, and loads in its
+own way with `provideAsync`, which gives it the same background thread, cancellation and end as the provider has. The
+demo shows the whole process with a deliberately slow storage in the `SAVE_FILE_SLOW` dialog.
 
 The diagram shows how a directory gets onto the screen, from the listing to the final icon of a refined file. The
 view model owns the process, and the cells only show what the files carry.
@@ -1533,7 +1537,11 @@ implement the listing and the operations, report them to the listeners, throw th
 (`NoSuchFileException`, `AccessDeniedException`), which `StorageErrors` turns into the words the user reads, and give
 the icon and style resolvers of the storage. Make slow things
 slow only where the client can wait for them: listing returns quickly, and what is expensive goes to the refiner.
-Then give the storage to the file chooser dialog together with the others, through a `StorageProvider`.
+Then add the storage to the registry: either provide a `CustomStorageService` in `module-info.java`, which the registry
+finds when it is created, or call `registerCustomStorage` at the time of your own choosing and withdraw the storage
+with the `Registration` it returns. A storage of the `CUSTOM` category is accepted only if its root is not the root of
+another storage. A client that does not use the registry gives the storage to the file chooser dialog directly,
+through a `StorageProvider`.
 
 ## Naming Convention <a name="naming-convention"></a>
 
@@ -1637,6 +1645,9 @@ Please note, that debugger settings are in `pom.xml` file.
 ## License <a name="license"></a>
 
 Techsenger ShellFX is licensed under the Apache License, Version 2.0.
+
+The `storage-base` module contains `languages.yml` from [GitHub Linguist](https://github.com/github-linguist/linguist),
+which is licensed under [MIT License](https://github.com/github-linguist/linguist/blob/main/LICENSE).
 
 ## Contributing <a name="contributing"></a>
 

@@ -27,8 +27,24 @@
             <artifactId>toolkit-core</artifactId>
         </dependency>
         <dependency>
+            <groupId>dev.dirs</groupId>
+            <artifactId>directories</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.techsenger.drivekit</groupId>
+            <artifactId>drivekit-core</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.techsenger.shellfx</groupId>
             <artifactId>shellfx-base</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
         </dependency>
         <dependency>
             <groupId>org.openjfx</groupId>

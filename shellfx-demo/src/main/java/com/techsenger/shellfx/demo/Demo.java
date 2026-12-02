@@ -47,6 +47,7 @@ import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Density;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.storage.icons.StorageIconStylesheetFactory;
 import java.util.List;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
@@ -114,13 +115,14 @@ public class Demo extends Application {
         var context = new DefaultShellContext(DemoSettings.createSettings(), new DefaultConfigManager(new ConfigData()),
                 getHostServices());
 
-        // creating application stylesheets
+        // setting the default icon font and registering the application stylesheets
         var defaultIconFont = Fonts.MATERIAL_DESIGN_ICONS;
         FontIconView.setDefaultIconFamily(defaultIconFont.getFamily());
         var stylesheetRegistry = context.getStylesheetRegistry();
-        stylesheetRegistry.register(AbstractWindowView.createDefaultStylesheets());
         stylesheetRegistry.register(IconStylesheetFactory.forDefaultFont(defaultIconFont));
         stylesheetRegistry.register(IconStylesheetFactory.forAllModules());
+        stylesheetRegistry.register(StorageIconStylesheetFactory.forAllModules());
+        stylesheetRegistry.register(AbstractWindowView.createDefaultStylesheets());
 
         // creating shell component
         if (appType == ApplicationType.STYLES_ONLY) {

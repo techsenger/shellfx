@@ -19,24 +19,23 @@ package com.techsenger.shellfx.storage.ui.style;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.material.theme.Theme;
 import com.techsenger.shellfx.storage.base.FileEntryType;
+import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.toolkit.fx.color.ColorUtils;
 import java.util.function.Function;
 
 /**
  * Styles the files with the scheme of the current theme: a file by the style of its kind (a link by the kind of the
- * file it points to), over which the masks of a failed and a hidden file are laid in this order. An application that
- * knows more kinds of files and states extends its scheme and overrides {@link #selectSettings} and
- * {@link #applyMasks}.
+ * file it points to, a regular file by its type), over which the masks of an executable, an unavailable, a failed, a
+ * hidden and a marked file are laid in this order. An application that knows more kinds of files and states extends
+ * its scheme and overrides {@link #selectSettings} and {@link #applyMasks}.
  *
  * <p>It can be called from several threads.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  * @param <S> the type of the scheme
  */
-public class DefaultFileStyleResolver<F extends StorageFile, S extends FileStyleScheme>
-        implements FileStyleResolver<F> {
+public class DefaultFileStyleResolver<S extends FileStyleScheme> implements FileStyleResolver {
 
     private final Function<Theme, S> schemeProvider;
 
@@ -51,7 +50,7 @@ public class DefaultFileStyleResolver<F extends StorageFile, S extends FileStyle
     }
 
     @Override
-    public IconTextStyle resolve(F file, FileDecorationType type, Theme theme) {
+    public IconTextStyle resolve(StorageFile file, FileDecorationType type, Theme theme) {
         var scheme = schemeProvider.apply(theme);
         var foreground = theme.getPalette().getDefaultFgColor() & 0xFFFFFF;
         var settings = applyMasks(selectSettings(getStyledFile(file), scheme), file, type, scheme);
@@ -59,8 +58,8 @@ public class DefaultFileStyleResolver<F extends StorageFile, S extends FileStyle
     }
 
     /**
-     * Lays the masks of the states of the file over the style of its kind: first the failed one, then the hidden
-     * one. An application with more states overrides it to lay its own masks before, between or after these.
+     * Lays the masks of the states of the file over the style of its kind: executable, unavailable, failed, hidden and
+     * marked, in this order. An application with more states overrides it to lay its own masks around these.
      *
      * @param style the style of the kind of the file
      * @param file the file
@@ -68,13 +67,23 @@ public class DefaultFileStyleResolver<F extends StorageFile, S extends FileStyle
      * @param scheme the scheme of the current theme
      * @return the style with the masks laid over it
      */
-    protected FileStyleSettings applyMasks(FileStyleSettings style, F file, FileDecorationType type, S scheme) {
+    protected FileStyleSettings applyMasks(FileStyleSettings style, StorageFile file, FileDecorationType type,
+            S scheme) {
         var result = style;
+        if (getStyledFile(file).isExecutable()) {
+            result = overlay(result, scheme.getExecutable());
+        }
+        if (isUnavailable(file, type)) {
+            result = overlay(result, scheme.getUnavailable());
+        }
         if (isError(file, type)) {
             result = overlay(result, scheme.getError());
         }
         if (isHidden(file)) {
             result = overlay(result, scheme.getHidden());
+        }
+        if (file.isMarked()) {
+            result = overlay(result, scheme.getMarked());
         }
         return result;
     }
@@ -85,21 +94,33 @@ public class DefaultFileStyleResolver<F extends StorageFile, S extends FileStyle
      * @param file the file
      * @return the file whose kind to use
      */
-    protected StorageFile getStyledFile(F file) {
+    protected StorageFile getStyledFile(StorageFile file) {
         var link = file.isLink() ? file.getLink() : null;
         var target = link == null ? null : link.getTarget();
         return target != null ? target : file;
     }
 
     /**
-     * Tells whether the file is shown as hidden, that is, dimmed. An application overrides it when a state of the
-     * file makes it show at full strength.
+     * Tells whether the file is shown as hidden, that is, dimmed. A marked file is not dimmed, so that the mark stays
+     * visible. An application overrides it when another state of the file makes it show at full strength.
      *
      * @param file the file
      * @return {@code true} if the mask of the hidden file is laid over the file
      */
-    protected boolean isHidden(F file) {
-        return file.isHidden();
+    protected boolean isHidden(StorageFile file) {
+        return file.isHidden() && !file.isMarked();
+    }
+
+    /**
+     * Tells whether the file is shown as unavailable: the default says so of a file that is still in the recent
+     * storage once the file is final, as it is one whose own storage was not found.
+     *
+     * @param file the file
+     * @param type whether the decoration is provisional or final
+     * @return {@code true} if the mask of the unavailable file is laid over the file
+     */
+    protected boolean isUnavailable(StorageFile file, FileDecorationType type) {
+        return type == FileDecorationType.FINAL && file.getStorage().getCategory() == StorageCategory.RECENT;
     }
 
     /**
@@ -111,7 +132,7 @@ public class DefaultFileStyleResolver<F extends StorageFile, S extends FileStyle
      * @param type whether the decoration is provisional or final
      * @return {@code true} if the mask of the error is laid over the file
      */
-    protected boolean isError(F file, FileDecorationType type) {
+    protected boolean isError(StorageFile file, FileDecorationType type) {
         var link = file.getLink();
         return type == FileDecorationType.FINAL && link != null && link.getTarget() == null;
     }
@@ -124,6 +145,21 @@ public class DefaultFileStyleResolver<F extends StorageFile, S extends FileStyle
      * @return the settings of the kind
      */
     protected FileStyleSettings selectSettings(StorageFile file, S scheme) {
+        var fileType = file.isFile() ? file.getType() : null;
+        if (fileType != null) {
+            return switch (fileType) {
+                case ARCHIVE -> scheme.getArchiveFile();
+                case CODE -> scheme.getCodeFile();
+                case TEXT -> scheme.getTextFile();
+                case DOCUMENT -> scheme.getDocumentFile();
+                case IMAGE -> scheme.getImageFile();
+                case AUDIO -> scheme.getAudioFile();
+                case VIDEO -> scheme.getVideoFile();
+                case FONT -> scheme.getFontFile();
+                case APPLICATION -> scheme.getApplicationFile();
+                case UNKNOWN -> scheme.getFile();
+            };
+        }
         if (file.isDirectory()) {
             return scheme.getDirectory();
         }

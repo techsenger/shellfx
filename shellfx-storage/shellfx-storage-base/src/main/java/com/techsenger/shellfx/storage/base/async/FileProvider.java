@@ -40,9 +40,8 @@ import java.util.function.Consumer;
  * needs.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public interface FileProvider<F extends StorageFile> {
+public interface FileProvider {
 
     /**
      * Returns the provider of the storages the files of this provider come from, and where the target of a link may
@@ -50,7 +49,7 @@ public interface FileProvider<F extends StorageFile> {
      *
      * @return the storage provider, never {@code null}
      */
-    StorageProvider<F> getStorageProvider();
+    StorageProvider getStorageProvider();
 
     /**
      * Provides a directory: lists it. The files that need the second phase are marked by the client, see
@@ -64,8 +63,8 @@ public interface FileProvider<F extends StorageFile> {
      *     listed
      * @return the task of the operation
      */
-    AsyncTask provideFilesAsync(FileStorage<F> storage, URI uri, OperationType operationType,
-            Consumer<List<F>> onProvided, Consumer<AsyncResult> onFinished);
+    AsyncTask provideFilesAsync(FileStorage storage, URI uri, OperationType operationType,
+            Consumer<List<StorageFile>> onProvided, Consumer<AsyncResult> onFinished);
 
     /**
      * Provides the file at the URI.
@@ -77,8 +76,8 @@ public interface FileProvider<F extends StorageFile> {
      * @param onFinished called with {@code SUCCESS} after the file, or with {@code FAILED} if it can't be read
      * @return the task of the operation
      */
-    AsyncTask provideFileAsync(FileStorage<F> storage, URI uri, OperationType operationType,
-            Consumer<F> onProvided, Consumer<AsyncResult> onFinished);
+    AsyncTask provideFileAsync(FileStorage storage, URI uri, OperationType operationType,
+            Consumer<StorageFile> onProvided, Consumer<AsyncResult> onFinished);
 
     /**
      * Provides the directories that lead from the root of the storage to the directory at the URI.
@@ -91,8 +90,8 @@ public interface FileProvider<F extends StorageFile> {
      *     can't be read
      * @return the task of the operation
      */
-    AsyncTask provideHierarchyAsync(FileStorage<F> storage, URI uri, OperationType operationType,
-            Consumer<List<F>> onProvided, Consumer<AsyncResult> onFinished);
+    AsyncTask provideHierarchyAsync(FileStorage storage, URI uri, OperationType operationType,
+            Consumer<List<StorageFile>> onProvided, Consumer<AsyncResult> onFinished);
 
     /**
      * Provides the root directory of the storage. The root may be a real directory, so it is read in the background.
@@ -102,7 +101,7 @@ public interface FileProvider<F extends StorageFile> {
      * @param onFinished called with {@code SUCCESS} after the root, or with {@code FAILED} if it can't be read
      * @return the task of the operation
      */
-    AsyncTask provideRootAsync(FileStorage<F> storage, Consumer<F> onProvided,
+    AsyncTask provideRootAsync(FileStorage storage, Consumer<StorageFile> onProvided,
             Consumer<AsyncResult> onFinished);
 
     /**
@@ -114,5 +113,5 @@ public interface FileProvider<F extends StorageFile> {
      *     read
      * @return the task of the operation
      */
-    AsyncTask provideRootsAsync(Consumer<List<F>> onProvided, Consumer<AsyncResult> onFinished);
+    AsyncTask provideRootsAsync(Consumer<List<StorageFile>> onProvided, Consumer<AsyncResult> onFinished);
 }

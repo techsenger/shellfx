@@ -25,10 +25,9 @@ import com.techsenger.shellfx.storage.base.StorageFile;
  * provider; such a resolver can extend {@link DefaultFileIconResolver} and give the default icon for the rest.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
 @FunctionalInterface
-public interface FileIconResolver<F extends StorageFile> {
+public interface FileIconResolver {
 
     /**
      * Resolves the icon of the file.
@@ -37,5 +36,5 @@ public interface FileIconResolver<F extends StorageFile> {
      * @param type whether the decoration is provisional, as the file is still to be refined, or final
      * @return the icon, never {@code null}
      */
-    FontIcon<?> resolve(F file, FileDecorationType type);
+    FontIcon<?> resolve(StorageFile file, FileDecorationType type);
 }

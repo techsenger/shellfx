@@ -37,19 +37,18 @@ import javafx.collections.ObservableMap;
  * must be called on the UI thread.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public final class FileDecorator<F extends StorageFile> {
+public final class FileDecorator {
 
-    private final FileIconResolver<? super F> iconResolver;
+    private final FileIconResolver iconResolver;
 
-    private final FileStyleResolver<? super F> styleResolver;
+    private final FileStyleResolver styleResolver;
 
-    private final Function<? super F, FileDecorationType> typeResolver;
+    private final Function<? super StorageFile, FileDecorationType> typeResolver;
 
     private final Supplier<Theme> themeSupplier;
 
-    private final ObservableMap<F, IconStyleDecoration> decorations =
+    private final ObservableMap<StorageFile, IconStyleDecoration> decorations =
             FXCollections.observableMap(new IdentityHashMap<>());
 
     /**
@@ -60,8 +59,8 @@ public final class FileDecorator<F extends StorageFile> {
      * @param typeResolver tells whether the decoration of a file is provisional or final at the moment it is decorated
      * @param themeSupplier supplies the theme the files are styled for
      */
-    public FileDecorator(FileIconResolver<? super F> iconResolver, FileStyleResolver<? super F> styleResolver,
-            Function<? super F, FileDecorationType> typeResolver, Supplier<Theme> themeSupplier) {
+    public FileDecorator(FileIconResolver iconResolver, FileStyleResolver styleResolver,
+            Function<? super StorageFile, FileDecorationType> typeResolver, Supplier<Theme> themeSupplier) {
         this.iconResolver = iconResolver;
         this.styleResolver = styleResolver;
         this.typeResolver = typeResolver;
@@ -74,7 +73,7 @@ public final class FileDecorator<F extends StorageFile> {
      * @param file the file
      * @return the decoration, or {@code null} if the file has not been decorated yet or has to be decorated again
      */
-    public @Nullable IconStyleDecoration getDecoration(F file) {
+    public @Nullable IconStyleDecoration getDecoration(StorageFile file) {
         return decorations.get(file);
     }
 
@@ -85,7 +84,7 @@ public final class FileDecorator<F extends StorageFile> {
      * @param file the file
      * @return the value holding the decoration, or {@code null} while the file has none
      */
-    public ObservableValue<IconStyleDecoration> decorationValue(F file) {
+    public ObservableValue<IconStyleDecoration> decorationValue(StorageFile file) {
         return Bindings.valueAt(decorations, file);
     }
 
@@ -95,7 +94,7 @@ public final class FileDecorator<F extends StorageFile> {
      *
      * @param file the file about to be shown
      */
-    public void decorate(F file) {
+    public void decorate(StorageFile file) {
         var decoration = decorations.get(file);
         if (decoration != null && decoration.style() != null) {
             return;
@@ -113,7 +112,7 @@ public final class FileDecorator<F extends StorageFile> {
      *
      * @param files the shown instances whose icon and style are outdated; an equal but other instance is not matched
      */
-    public void reset(Collection<? extends F> files) {
+    public void reset(Collection<? extends StorageFile> files) {
         for (var file : files) {
             decorations.remove(file);
         }
@@ -124,7 +123,7 @@ public final class FileDecorator<F extends StorageFile> {
      *
      * @param files the files whose style is outdated
      */
-    public void resetStyle(Collection<? extends F> files) {
+    public void resetStyle(Collection<? extends StorageFile> files) {
         for (var file : files) {
             var decoration = decorations.get(file);
             if (decoration != null) {

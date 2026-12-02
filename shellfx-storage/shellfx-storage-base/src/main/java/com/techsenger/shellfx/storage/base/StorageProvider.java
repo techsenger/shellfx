@@ -24,15 +24,14 @@ import java.util.List;
  * supplies just those.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
 @FunctionalInterface
-public interface StorageProvider<F extends StorageFile> {
+public interface StorageProvider {
 
     /**
      * Returns the storages that are there now.
      *
      * @return the storages, never {@code null}
      */
-    List<? extends FileStorage<F>> getStorages();
+    List<? extends FileStorage> getStorages();
 }

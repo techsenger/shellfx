@@ -34,5 +34,5 @@ public interface StorageIconResolver {
      * @param storage the storage to resolve the icon for
      * @return the icon, never {@code null}
      */
-    FontIcon<?> resolve(FileStorage<?> storage);
+    FontIcon<?> resolve(FileStorage storage);
 }

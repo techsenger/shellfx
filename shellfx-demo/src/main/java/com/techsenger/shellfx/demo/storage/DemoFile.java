@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.demo.dialogs;
+package com.techsenger.shellfx.demo.storage;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.storage.base.DefaultStorageFile;
@@ -28,7 +28,7 @@ import java.net.URI;
  *
  * @author Pavel Castornii
  */
-final class DemoFile extends DefaultStorageFile {
+public final class DemoFile extends DefaultStorageFile {
 
     private final @Nullable Long finalSize;
 
@@ -36,7 +36,7 @@ final class DemoFile extends DefaultStorageFile {
 
     private volatile boolean pending;
 
-    DemoFile(FileStorage<?> storage, URI uri, String name, boolean directory, @Nullable Long size,
+    DemoFile(FileStorage storage, URI uri, String name, boolean directory, @Nullable Long size,
             long modifiedTime, boolean pending) {
         setStorage(storage);
         setUri(uri);

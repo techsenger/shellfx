@@ -34,9 +34,8 @@ import javafx.scene.layout.HBox;
  * A cell of the location combo box that shows a directory of the hierarchy, indented by its depth.
  *
  * @author Pavel Castornii
- * @param <F> the type of files
  */
-public class LocationCell<F extends StorageFile> extends ListCell<F> {
+public class LocationCell extends ListCell<StorageFile> {
 
     private final Label label = new Label();
 
@@ -46,11 +45,11 @@ public class LocationCell<F extends StorageFile> extends ListCell<F> {
 
     private final boolean valueCell;
 
-    private final FileDecorator<F> fileDecorator;
+    private final FileDecorator fileDecorator;
 
     private final StorageDecorator storageDecorator;
 
-    private final FileCellUpdater<F> updater;
+    private final FileCellUpdater updater;
 
     /**
      * Creates a cell.
@@ -59,18 +58,18 @@ public class LocationCell<F extends StorageFile> extends ListCell<F> {
      * @param fileDecorator gives a location its decoration, which the cell shows while it is decorated
      * @param storageDecorator gives the decoration of a root, which is shown as its storage
      */
-    public LocationCell(boolean valueCell, FileDecorator<F> fileDecorator, StorageDecorator storageDecorator) {
+    public LocationCell(boolean valueCell, FileDecorator fileDecorator, StorageDecorator storageDecorator) {
         this.valueCell = valueCell;
         this.fileDecorator = fileDecorator;
         this.storageDecorator = storageDecorator;
-        this.updater = new FileCellUpdater<>(
+        this.updater = new FileCellUpdater(
                 file -> DecorationCellUtils.updateDecoration(label, iconView, fileDecorator.getDecoration(file)));
         this.box.setAlignment(Pos.CENTER_LEFT);
         this.box.getChildren().setAll(this.iconView, this.label);
     }
 
     @Override
-    protected void updateItem(F item, boolean empty) {
+    protected void updateItem(StorageFile item, boolean empty) {
         //many updates happening, resulting in visible flickering of the value cell's content
         if (valueCell && item == getItem()) {
             return;
@@ -92,7 +91,7 @@ public class LocationCell<F extends StorageFile> extends ListCell<F> {
         }
     }
 
-    private void showFile(F item) {
+    private void showFile(StorageFile item) {
         if (item.isRoot()) {
             updater.unobserve();
             DecorationCellUtils.updateDecoration(label, iconView, storageDecorator.decorate(item.getStorage()));
