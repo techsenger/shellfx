@@ -31,5 +31,6 @@ module com.techsenger.shellfx.shared {
     requires atlantafx.base;
 
     exports com.techsenger.shellfx.shared.find;
+    exports com.techsenger.shellfx.shared.navigation;
     exports com.techsenger.shellfx.shared.style;
 }

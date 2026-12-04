@@ -16,7 +16,7 @@
 
 package com.techsenger.shellfx.demo.storage;
 
-import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogComposer;
+import com.techsenger.shellfx.storage.ui.chooser.ChooserDialogComposer;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogViewModel;
 
@@ -26,7 +26,7 @@ import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogViewModel;
  *
  * @author Pavel Castornii
  */
-public final class DemoFileChooserDialogViewModel extends FileChooserDialogViewModel<FileChooserDialogComposer> {
+public final class DemoFileChooserDialogViewModel extends FileChooserDialogViewModel<ChooserDialogComposer> {
 
     private final DemoFileStorage demoStorage;
 

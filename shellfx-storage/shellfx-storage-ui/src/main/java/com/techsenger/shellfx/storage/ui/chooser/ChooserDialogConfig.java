@@ -25,10 +25,12 @@ import java.util.ArrayList;
 import javafx.scene.control.TableColumn;
 
 /**
+ * The config shared by the chooser dialogs: how the files are shown, the columns of the table and the position of the
+ * divider between the places and the files.
  *
  * @author Pavel Castornii
  */
-public class FileChooserDialogConfig extends DialogConfig {
+public class ChooserDialogConfig extends DialogConfig {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -37,9 +39,11 @@ public class FileChooserDialogConfig extends DialogConfig {
 
     private TableConfig table;
 
-    public FileChooserDialogConfig() {
-        setWidth(800);
-        setHeight(500);
+    private double dividerPosition = 0.26;
+
+    public ChooserDialogConfig() {
+        setWidth(900);
+        setHeight(550);
         var columns = new ArrayList<TableColumnInfo>();
         var nameColumn = new TableColumnInfo(FileColumns.NAME);
         nameColumn.setIndex(0);
@@ -71,5 +75,13 @@ public class FileChooserDialogConfig extends DialogConfig {
 
     public void setTable(TableConfig table) {
         this.table = table;
+    }
+
+    public double getDividerPosition() {
+        return dividerPosition;
+    }
+
+    public void setDividerPosition(double dividerPosition) {
+        this.dividerPosition = dividerPosition;
     }
 }

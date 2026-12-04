@@ -20,12 +20,14 @@ import com.techsenger.shellfx.material.button.DefaultResultButtonName;
 import com.techsenger.shellfx.material.button.ResultButtonName;
 
 /**
+ * The names of the result buttons of the file chooser dialog: its main buttons, of which the dialog has the one that
+ * matches its type, along with the buttons all the chooser dialogs have.
  *
  * @author Pavel Castornii
  */
-public interface FileChooserDialogButtons {
+public interface FileChooserDialogButtons extends ChooserDialogButtons {
 
-    ResultButtonName OK = new DefaultResultButtonName();
+    ResultButtonName OPEN = new DefaultResultButtonName();
 
-    ResultButtonName CANCEL = new DefaultResultButtonName();
+    ResultButtonName SAVE = new DefaultResultButtonName();
 }

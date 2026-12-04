@@ -152,8 +152,8 @@ public abstract class AbstractPageHostView<VM extends AbstractPageHostViewModel<
     protected void bind() {
         super.bind();
         var viewModel = getViewModel();
-        forwardButton.disableProperty().bind(viewModel.forwardDisabledProperty());
-        backButton.disableProperty().bind(viewModel.backDisabledProperty());
+        forwardButton.disableProperty().bind(viewModel.forwardAvailableProperty().not());
+        backButton.disableProperty().bind(viewModel.backAvailableProperty().not());
     }
 
     @Override

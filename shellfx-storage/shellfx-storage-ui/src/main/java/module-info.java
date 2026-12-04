@@ -24,12 +24,18 @@ module com.techsenger.shellfx.storage.ui {
     requires com.techsenger.shellfx.core;
     requires com.techsenger.shellfx.dialogs;
     requires com.techsenger.shellfx.material;
+    requires com.techsenger.shellfx.shared;
     requires com.techsenger.shellfx.storage.base;
     requires atlantafx.base;
     requires javafx.controls;
     requires org.slf4j;
+    requires com.google.errorprone.annotations;
 
     exports com.techsenger.shellfx.storage.ui;
     exports com.techsenger.shellfx.storage.ui.chooser;
+    exports com.techsenger.shellfx.storage.ui.location;
+    exports com.techsenger.shellfx.storage.ui.place;
+    exports com.techsenger.shellfx.storage.ui.slots;
     exports com.techsenger.shellfx.storage.ui.style;
+    exports com.techsenger.shellfx.storage.ui.view;
 }

@@ -18,8 +18,10 @@ package com.techsenger.shellfx.layout.pagehost;
 
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.core.area.AreaPort;
+import com.techsenger.shellfx.core.page.PageItem;
 import com.techsenger.shellfx.core.page.TreePageContainerPort;
 import com.techsenger.shellfx.core.page.TreePageItem;
+import com.techsenger.shellfx.shared.navigation.ReadOnlyNavigationHistory;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.ObservableList;
@@ -41,6 +43,12 @@ public interface TreePageHostPort extends AreaPort, TreePageContainerPort {
     boolean isFindMode();
 
     ReadOnlyBooleanProperty findModeProperty();
+
+    /**
+     * Returns the pages that have been shown, as a history that can only be read. Its back and forward availability
+     * ignores the find mode, unlike that of this host.
+     */
+    ReadOnlyNavigationHistory<PageItem> getPageHistory();
 
     /**
      * Returns an unmodifiable list of breadcrumbs.

@@ -18,6 +18,8 @@ package com.techsenger.shellfx.layout.pagehost;
 
 import com.techsenger.shellfx.core.area.AreaPort;
 import com.techsenger.shellfx.core.page.PageContainerPort;
+import com.techsenger.shellfx.core.page.PageItem;
+import com.techsenger.shellfx.shared.navigation.ReadOnlyNavigationHistory;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 
 /**
@@ -37,4 +39,10 @@ public interface PageHostPort extends AreaPort, PageContainerPort {
     boolean isFindMode();
 
     ReadOnlyBooleanProperty findModeProperty();
+
+    /**
+     * Returns the pages that have been shown, as a history that can only be read. Its back and forward availability
+     * ignores the find mode, unlike that of this host.
+     */
+    ReadOnlyNavigationHistory<PageItem> getPageHistory();
 }

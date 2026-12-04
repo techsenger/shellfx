@@ -14,17 +14,7 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.storage.ui.chooser;
+@NullMarked
+package com.techsenger.shellfx.storage.ui.slots;
 
-import com.techsenger.shellfx.core.dialog.DialogPort;
-import com.techsenger.shellfx.core.window.WindowComposer;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
-
-/**
- *
- * @author Pavel Castornii
- */
-public interface FileChooserDialogComposer extends WindowComposer {
-
-    DialogPort addAlertDialog(AlertDialogParams params, String message);
-}
+import com.techsenger.annotations.NullMarked;

@@ -16,95 +16,43 @@
 
 package com.techsenger.shellfx.storage.ui.chooser;
 
+import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
-import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.material.RequestSetter;
-import com.techsenger.shellfx.storage.base.StorageFile;
-import java.net.URI;
 import java.util.List;
-import javafx.beans.property.ReadOnlyIntegerProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.ObservableList;
 
 /**
- * Provides full access to the component's client API.
+ * Provides full access to the client API of the file chooser dialog.
  *
  * @author Pavel Castornii
  */
-public interface FileChooserDialogPort extends DialogPort {
-
-    StorageFile getResult();
+public interface FileChooserDialogPort extends ChooserDialogPort {
 
     FileChooserType getChooserType();
 
-    URI getInitialDirectory();
+    @Nullable String getFileName();
 
-    String getInitialFileName();
+    void setFileName(@Nullable String fileName);
 
-    String getLocationCaption();
-
-    void setLocationCaption(String value);
-
-    StringProperty locationCaptionProperty();
-
-    @Unmodifiable ObservableList<StorageFile> getLocations();
-
-    void setLocations(List<StorageFile> locations);
-
-    StorageFile getLocation();
-
-    /**
-     * Sets the current location. This is a request, not a guarantee — the underlying selection control may
-     * adjust or ignore it; observe {@link #locationProperty()} for the value actually applied.
-     *
-     * @param value the requested location
-     */
-    @RequestSetter
-    void setLocation(StorageFile value);
-
-    ReadOnlyObjectProperty<StorageFile> locationProperty();
-
-    Mode getMode();
-
-    void setMode(Mode mode);
-
-    ReadOnlyObjectProperty<Mode> modeProperty();
-
-    StorageFile getDirectory();
-
-    ReadOnlyObjectProperty<StorageFile> directoryProperty();
-
-    @Unmodifiable ObservableList<StorageFile> getFiles();
-
-    StorageFile getFile();
-
-    ReadOnlyObjectProperty<StorageFile> fileProperty();
-
-    int getFileIndex();
-
-    ReadOnlyIntegerProperty fileIndexProperty();
+    StringProperty fileNameProperty();
 
     @Unmodifiable ObservableList<ExtensionFilter> getExtensionFilters();
 
     void setExtensionFilters(List<ExtensionFilter> filters);
 
-    ExtensionFilter getExtensionFilter();
+    @Nullable ExtensionFilter getExtensionFilter();
 
     /**
-     * Sets the current extension filter. This is a request, not a guarantee — the underlying selection control
-     * may adjust or ignore it; observe {@link #extensionFilterProperty()} for the value actually applied.
+     * Sets the current extension filter. This is a request, not a guarantee - the underlying selection control may
+     * adjust or ignore it; observe {@link #extensionFilterProperty()} for the value actually applied.
      *
      * @param filter the requested extension filter
      */
     @RequestSetter
     void setExtensionFilter(ExtensionFilter filter);
 
-    ReadOnlyObjectProperty<ExtensionFilter> extensionFilterProperty();
-
-    String getFileName();
-
-    void setFileName(String fileName);
-
-    StringProperty fileNameProperty();
+    ReadOnlyObjectProperty<@Nullable ExtensionFilter> extensionFilterProperty();
 }

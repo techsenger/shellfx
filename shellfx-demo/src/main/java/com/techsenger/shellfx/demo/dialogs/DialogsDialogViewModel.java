@@ -40,17 +40,19 @@ import com.techsenger.shellfx.dialogs.text.TextDialogConfig;
 import com.techsenger.shellfx.dialogs.text.TextDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogConfig;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
-import com.techsenger.shellfx.storage.base.DefaultStorageFile;
+import com.techsenger.shellfx.base.registry.Registration;
+import com.techsenger.shellfx.material.button.ResultButtonName;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
-import com.techsenger.shellfx.storage.system.UnixFileStorage;
-import com.techsenger.shellfx.storage.system.WindowsFileStorage;
+import com.techsenger.shellfx.storage.base.registries.DefaultFileStorageRegistry;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.chooser.ChooserDialogConfig;
+import com.techsenger.shellfx.storage.ui.chooser.ChooserDialogPort;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogButtons;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogButtons;
-import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogConfig;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
-import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserType;
-import com.techsenger.toolkit.core.os.OsUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -81,7 +83,16 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private final ConfigManager configManager;
 
-    private final List<? extends FileStorage> storages;
+    /**
+     * The storages the choosers show: the system ones and, while the slow chooser is open, the demo one.
+     */
+    private final FileStorageRegistry storageRegistry = new DefaultFileStorageRegistry();
+
+    /**
+     * The registration of the demo storage of the slow chooser, removed when the chooser is closed or another one is
+     * opened.
+     */
+    private Registration demoStorageRegistration;
 
     private final Map<DialogType, Runnable> dialogActionsByType = Map.ofEntries(
             Map.entry(DialogType.INFO, () -> {
@@ -177,6 +188,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
             Map.entry(DialogType.OPEN_FILE, () -> showFileChooserDialog(FileChooserType.OPEN)),
             Map.entry(DialogType.SAVE_FILE, () -> showFileChooserDialog(FileChooserType.SAVE_AS)),
             Map.entry(DialogType.SAVE_FILE_SLOW, () -> showDemoFileChooserDialog()),
+            Map.entry(DialogType.SELECT_FOLDER, () -> showDirectoryChooserDialog()),
             Map.entry(DialogType.PAGE, () -> showPagedDialog(PageMenuType.FLAT)),
             Map.entry(DialogType.TREE_PAGE, () -> showPagedDialog(PageMenuType.TREE))
     );
@@ -184,11 +196,6 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     public DialogsDialogViewModel(DialogsDialogParams params) {
         super(params);
         this.configManager = params.getManager();
-        if (OsUtils.isWindows()) {
-            this.storages = WindowsFileStorage.createSystemStorages(DefaultStorageFile::new);
-        } else {
-            this.storages = UnixFileStorage.createSystemStorages(DefaultStorageFile::new);
-        }
     }
 
     @Override
@@ -219,11 +226,21 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     }
 
     private void showFileChooserDialog(FileChooserType type) {
-        var config = configManager.getOrCreateConfig(FileChooserDialogConfig.class, FileChooserDialogConfig::new);
+        var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
         var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                type, () -> this.storages);
+                type, storageRegistry);
         var dialog = getComposer().openFileChooserDialog(params);
-        setFileChooserResultHandler(dialog);
+        var mainButton = type == FileChooserType.OPEN ? FileChooserDialogButtons.OPEN : FileChooserDialogButtons.SAVE;
+        setChooserResultHandler(dialog, mainButton, null);
+        dialog.setVisible(true);
+    }
+
+    private void showDirectoryChooserDialog() {
+        var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
+        var params = new DirectoryChooserDialogParams(config, selectedWindowType.get(), getSettings(),
+                storageRegistry);
+        var dialog = getComposer().openDirectoryChooserDialog(params);
+        setChooserResultHandler(dialog, DirectoryChooserDialogButtons.SELECT, null);
         dialog.setVisible(true);
     }
 
@@ -235,26 +252,36 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     private void showDemoFileChooserDialog() {
         var demoStorage = new DemoFileStorage();
         List<FileStorage> demoStorages = List.of(demoStorage);
-        var config = configManager.getOrCreateConfig(FileChooserDialogConfig.class, FileChooserDialogConfig::new);
+        var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
+        unregisterDemoStorage();
+        this.demoStorageRegistration = storageRegistry.registerCustomStorage(demoStorage);
         var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                FileChooserType.SAVE_AS, () -> demoStorages);
+                FileChooserType.SAVE_AS, storageRegistry);
         params.setFileRefiner(new DemoFileRefiner(demoStorages));
         params.setTwoPhaseSortPolicy(TwoPhaseSortPolicy.AFTER_EACH_PHASE);
         // the demo storage is a network one, so the dialog does not pick it as the local default
-        params.setInitialDirectory(demoStorage.getUri());
+        params.setDirectory(demoStorage.getUri());
         var dialog = getComposer().openDemoFileChooserDialog(params, demoStorage);
-        setFileChooserResultHandler(dialog);
+        setChooserResultHandler(dialog, FileChooserDialogButtons.SAVE, this::unregisterDemoStorage);
         dialog.setVisible(true);
     }
 
-    private void setFileChooserResultHandler(FileChooserDialogPort dialog) {
+    private void unregisterDemoStorage() {
+        if (this.demoStorageRegistration != null) {
+            this.demoStorageRegistration.unregister();
+            this.demoStorageRegistration = null;
+        }
+    }
+
+    private void setChooserResultHandler(ChooserDialogPort dialog, ResultButtonName mainButton, Runnable onClosed) {
         dialog.setOnResult((buttonName) -> {
-            if (buttonName == FileChooserDialogButtons.OK) {
+            if (buttonName == mainButton) {
                 var result = dialog.getResult();
-                System.out.println("Result: " + result.getUri());
-                dialog.closeSafely();
-            } else {
-                dialog.closeSafely();
+                System.out.println("Result: " + (result != null ? result.getUri() : null));
+            }
+            dialog.closeSafely();
+            if (onClosed != null) {
+                onClosed.run();
             }
         });
     }

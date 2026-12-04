@@ -56,6 +56,10 @@
         </dependency>
         <dependency>
             <groupId>com.techsenger.shellfx.storage</groupId>
+            <artifactId>shellfx-storage-recent</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.techsenger.shellfx.storage</groupId>
             <artifactId>shellfx-storage-ui</artifactId>
         </dependency>
         <dependency>

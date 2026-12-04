@@ -41,6 +41,11 @@ public class ColumnListCell<T> extends IndexedCell<T> {
     public ColumnListCell() {
         setFocusTraversable(true);
         addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
+            if (isSelected() && e.isShortcutDown()) {
+                listView.getSelectionModel().clearSelection();
+                NodeUtils.requestFocus(this);
+                return;
+            }
             if (isSelected() && e.getClickCount() == 1) {
                 if (!isEditing() && isEditable() && !manualEdit) {
                     listView.edit(getIndex());

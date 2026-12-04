@@ -17,128 +17,52 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
-import com.techsenger.shellfx.storage.base.StorageProvider;
-import com.techsenger.shellfx.storage.base.async.FileProvider;
-import com.techsenger.shellfx.storage.base.async.FileRefiner;
-import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
-import java.net.URI;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.util.Objects;
 
 /**
+ * The parameters of the file chooser dialog.
  *
  * @author Pavel Castornii
  */
-public class FileChooserDialogParams extends DialogParams {
+public class FileChooserDialogParams extends ChooserDialogParams {
 
     private final FileChooserType chooserType;
 
-    private final StorageProvider storageProvider;
-
-    private @Nullable FileProvider fileProvider;
-
-    private @Nullable FileRefiner fileRefiner;
-
-    private TwoPhaseSortPolicy twoPhaseSortPolicy = TwoPhaseSortPolicy.AFTER_FIRST_PHASE;
-
-    private URI initialDirectory;
-
-    private String initialFileName;
+    private @Nullable String fileName;
 
     /**
-     * Creates params.
+     * Creates the parameters.
      *
      * @param config the config of the dialog
      * @param windowType the type of the window
      * @param settings the settings
      * @param chooserType the type of the chooser
-     * @param storageProvider tells the storages the user can choose files from, each time they are needed
+     * @param storageRegistry the registry of the storages the user can choose files from and that the places list
      */
-    public FileChooserDialogParams(FileChooserDialogConfig config, WindowType windowType, ShellSettings settings,
-            FileChooserType chooserType, StorageProvider storageProvider) {
-        super(config, windowType, settings);
+    public FileChooserDialogParams(ChooserDialogConfig config, WindowType windowType, ShellSettings settings,
+            FileChooserType chooserType, FileStorageRegistry storageRegistry) {
+        super(config, windowType, settings, storageRegistry);
         this.chooserType = chooserType;
-        this.storageProvider = storageProvider;
     }
 
     public FileChooserType getChooserType() {
         return chooserType;
     }
 
-    public StorageProvider getStorageProvider() {
-        return storageProvider;
+    public @Nullable String getFileName() {
+        return fileName;
     }
 
-    public @Nullable FileProvider getFileProvider() {
-        return fileProvider;
-    }
-
-    /**
-     * Sets the provider that loads the files, for all the lists the dialog shows. It can't be changed once the dialog
-     * is opened.
-     *
-     * @param fileProvider the provider, or {@code null} for the default one over the storages
-     */
-    public void setFileProvider(@Nullable FileProvider fileProvider) {
-        this.fileProvider = fileProvider;
-    }
-
-    public @Nullable FileRefiner getFileRefiner() {
-        return fileRefiner;
-    }
-
-    /**
-     * Sets the refiner that does the second phase for the files that need it. It can't be changed once the dialog is
-     * opened.
-     *
-     * @param fileRefiner the refiner, or {@code null} for the default one over the storages
-     */
-    public void setFileRefiner(@Nullable FileRefiner fileRefiner) {
-        this.fileRefiner = fileRefiner;
-    }
-
-    public TwoPhaseSortPolicy getTwoPhaseSortPolicy() {
-        return twoPhaseSortPolicy;
-    }
-
-    /**
-     * Sets when the files are sorted automatically if a second phase refines them, which only some files have. It
-     * can't be changed once the dialog is opened.
-     *
-     * @param twoPhaseSortPolicy the policy, {@code AFTER_FIRST_PHASE} by default
-     */
-    public void setTwoPhaseSortPolicy(TwoPhaseSortPolicy twoPhaseSortPolicy) {
-        this.twoPhaseSortPolicy = twoPhaseSortPolicy;
-    }
-
-    public URI getInitialDirectory() {
-        return initialDirectory;
-    }
-
-    public void setInitialDirectory(URI initialDirectory) {
-        this.initialDirectory = initialDirectory;
-    }
-
-    public String getInitialFileName() {
-        return initialFileName;
-    }
-
-    public void setInitialFileName(String initialFileName) {
-        this.initialFileName = initialFileName;
-    }
-
-    @Override
-    public FileChooserDialogConfig getConfig() {
-        return (FileChooserDialogConfig) super.getConfig();
+    public void setFileName(@Nullable String fileName) {
+        this.fileName = fileName;
     }
 
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(getConfig());
         Objects.requireNonNull(chooserType);
-        Objects.requireNonNull(twoPhaseSortPolicy);
     }
 }

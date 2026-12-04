@@ -149,7 +149,6 @@ public class TreePageHostViewModel<C extends TreePageHostComposer> extends Abstr
             var breadcrumbs = getBreadcrumbs(item);
             selectPage(item, breadcrumbs);
             addPageHistory(item);
-            updateHistoryNavigation();
         }
     }
 
@@ -171,7 +170,6 @@ public class TreePageHostViewModel<C extends TreePageHostComposer> extends Abstr
     @Override
     public CompletableFuture<PageFindResult> onFind(String text) {
         setFindMode(true);
-        updateHistoryNavigation();
         var matcher = TextMatcherFactory.create(text, false);
         var counts = new MatchCounts();
         var matchedItem = match(rootItem.get(), matcher, counts);
@@ -191,7 +189,6 @@ public class TreePageHostViewModel<C extends TreePageHostComposer> extends Abstr
         setFindMode(false);
         var pageItem = (TreePageItem) getComposer().getSelectedPagePort().getItem();
         addPageHistory(pageItem);
-        updateHistoryNavigation();
 
         updateMenuSource.next(rootItem.get());
         selectPageSource.next(pageItem); // just to select item in the menu
@@ -221,7 +218,6 @@ public class TreePageHostViewModel<C extends TreePageHostComposer> extends Abstr
             var breadcrumbs = getBreadcrumbs(item);
             selectPage(item, breadcrumbs);
             addPageHistory(item);
-            updateHistoryNavigation();
         }
     }
 
@@ -231,7 +227,6 @@ public class TreePageHostViewModel<C extends TreePageHostComposer> extends Abstr
             var breadcrumbs = getBreadcrumbs(breadcrumb);
             selectPage(item, breadcrumbs);
             addPageHistory(item);
-            updateHistoryNavigation();
         }
     }
 
@@ -246,11 +241,11 @@ public class TreePageHostViewModel<C extends TreePageHostComposer> extends Abstr
 
     @Override
     void navigateHistory(int newIndex) {
-        TreePageItem page = (TreePageItem) getPageHistory().get(newIndex);
+        TreePageItem page = (TreePageItem) getPageHistory().getEntries().get(newIndex);
+        // the position is changed first, so a page the selection adds to the history is the current entry already
+        setPageHistoryIndex(newIndex);
         var breadcrumbs = getBreadcrumbs(page);
         selectPage(page, breadcrumbs);
-        setPageHistoryIndex(newIndex);
-        updateHistoryNavigation();
     }
 
     ObservableSource<TreePageItem> updateMenuSource() {

@@ -40,7 +40,7 @@ the UI-free foundation with no in-repo dependencies; `core` builds on both):
 base      (no UI: `base.registry`, `base.registrar`, `base.bundle`; no in-repo dependencies)
 material  (base UI elements, depends on base)
   ├── core      (depends on base; Shell, Window, Tab, Page, Dialog, Popup, registries, settings)
-  ├── shared    (depends on core; FindBase/FindPanel used by other modules)
+  ├── shared    (depends on core; FindBase/FindPanel, NavigationHistory used by other modules)
   ├── layout    (depends on core, shared; TabHost, DockHost, PageHost, TreePageHost)
   ├── dialogs   (depends on core, shared; AlertDialog, NameValueDialog, text and progress dialogs)
   ├── devtools  (depends on core, shared, dialogs, layout; component-tree/scene-graph inspectors)
@@ -50,8 +50,8 @@ material  (base UI elements, depends on base)
   │                   services that contribute storages, `registries`: the file storage registry that collects them)
   ├── storage-system (depends on storage-base, material; storages of the local machine and their `SystemStorageService`)
   ├── storage-recent (depends on storage-base, material; the storage of recently used files)
-  ├── storage-ui     (depends on storage-base, material, core, dialogs; icons, styles and table helpers for files,
-  │                   FileChooserDialog)
+  ├── storage-ui     (depends on storage-base, material, core, shared, dialogs; icons, styles and table helpers for
+  │                   files, LocationBar, PlacesArea, the file and directory choosers over `AbstractChooserDialog`)
   └── storage-icons  (depends on material, icons; stylesheets with the icons of files and storages, optional like
                      the rest of storage)
 ```
@@ -290,7 +290,7 @@ PatternFX — PatternFX has no persistence. Configs replaced the former `*Histor
   `@Serial private static final long serialVersionUID = 1L;` — it isn't inherited, and without it adding a field
   makes existing files unreadable. Defaults go into the config's constructor: a constructor doesn't run when a
   config is read from a file, and a field added after the file was written reads back as the Java zero value.
-  Name configs `[UniqueName][Role]Config` (`FileChooserDialogConfig`). A parent config creates its child configs
+  Name configs `[UniqueName][Role]Config` (`ChooserDialogConfig`). A parent config creates its child configs
   eagerly (`DockHostConfig` holds its `SideBarConfig`s, `DevToolsTabDockConfig` holds the tab configs).
 - **Persistence.** `ConfigManager` keeps configs by class or by component UUID; `DefaultConfigManager` takes a
   `ConfigData` and the code that created it saves that object back, for example with `FileStore` (`restore()`/`save()`,
@@ -386,7 +386,12 @@ Component classes follow: `[UniqueName][Role][Element]`, e.g. `AlertDialogView`,
 examples: `View`, `ViewModel`, `Params`, `Port`, `Config`.
 
 `Composer` methods split into two categories — keep this distinction when adding new component types:
-- Lifecycle-managing: `open*`/`close*` (create+add / remove+destroy) and `show*`/`hide*`.
+- Lifecycle-managing: `open*`/`close*` (create+add / remove+destroy) and `show*`/`hide*`. The two pairs differ by
+  what they manage. `open*`/`close*` manage instances, of which a parent may have several (windows, tabs, dialogs,
+  popups): `open*` returns the port of the new instance, `close*` takes the instance to remove. `show*`/`hide*`
+  manage the single child that has a fixed place in its parent and is either present or not (a location bar, a
+  report): `show*` returns nothing, the child is reached through a getter of the composer, and `hide*` takes no
+  argument.
 - Structural-only (no lifecycle): `add*`/`remove*`/`replace*`.
 
 | Component | Create + Add | Remove + Destroy | Add Only | Remove Only |

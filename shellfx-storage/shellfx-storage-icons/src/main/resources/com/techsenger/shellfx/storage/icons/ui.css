@@ -193,3 +193,66 @@
     -sfx-icon-code: 57353;
     -sfx-icon-family: 'Techsenger Icons MDI';
 }
+
+/*
+    Navigation over the directories: the buttons of a navigation and the segments of a location bar.
+*/
+.font-icon-view.back-icon {
+    -sfx-icon-code: 983117; /* arrow-left */
+}
+
+.font-icon-view.forward-icon {
+    -sfx-icon-code: 983124; /* arrow-right */
+}
+
+.font-icon-view.up-icon {
+    -sfx-icon-code: 983133; /* arrow-up */
+}
+
+.font-icon-view.refresh-icon {
+    -sfx-icon-code: 984144; /* refresh */
+}
+
+.font-icon-view.menu-right-icon {
+    -sfx-icon-code: 983903; /* menu-right */
+}
+
+.font-icon-view.menu-down-icon {
+    -sfx-icon-code: 983901; /* menu-down */
+}
+
+.font-icon-view.horizontal-dots-icon {
+    -sfx-icon-code: 983512; /* dots-horizontal */
+}
+
+/*
+    The places of the user: unlike the directory icons above, they are shown without a folder.
+*/
+.font-icon-view.home-place-icon {
+    -sfx-icon-code: 983772; /* home */
+}
+
+.font-icon-view.desktop-place-icon {
+    -sfx-icon-code: 57354;
+    -sfx-icon-family: 'Techsenger Icons MDI';
+}
+
+.font-icon-view.documents-place-icon {
+    -sfx-icon-code: 985514;
+}
+
+.font-icon-view.downloads-place-icon {
+    -sfx-icon-code: 983514; /* download */
+}
+
+.font-icon-view.music-place-icon {
+    -sfx-icon-code: 984922; /* music */
+}
+
+.font-icon-view.pictures-place-icon {
+    -sfx-icon-code: 983296; /* camera */
+}
+
+.font-icon-view.videos-place-icon {
+    -sfx-icon-code: 984423; /* video */
+}

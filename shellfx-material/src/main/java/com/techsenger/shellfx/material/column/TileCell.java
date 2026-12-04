@@ -44,6 +44,11 @@ public class TileCell<T> extends IndexedCell<T> {
     public TileCell() {
         setFocusTraversable(true);
         addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
+            if (isSelected() && e.isShortcutDown()) {
+                tileView.getSelectionModel().clearSelection();
+                NodeUtils.requestFocus(this);
+                return;
+            }
             if (isSelected() && e.getClickCount() == 1) {
                 if (!isEditing() && isEditable() && !manualEdit) {
                     tileView.edit(getIndex());

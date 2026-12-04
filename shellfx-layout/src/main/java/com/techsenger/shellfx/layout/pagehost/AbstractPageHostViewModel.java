@@ -16,17 +16,15 @@
 
 package com.techsenger.shellfx.layout.pagehost;
 
-import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
 import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.page.PageItem;
 import com.techsenger.shellfx.material.RequestSetter;
+import com.techsenger.shellfx.shared.navigation.NavigationHistory;
+import com.techsenger.shellfx.shared.navigation.ReadOnlyNavigationHistory;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.Objects;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
@@ -44,22 +42,23 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
 
     private final ObservableSource<Double> dividerPositionSource = new SimpleObservableSource<>();
 
-    private final ReadOnlyBooleanWrapper forwardDisabled = new ReadOnlyBooleanWrapper();
-
-    private final ReadOnlyBooleanWrapper backDisabled = new ReadOnlyBooleanWrapper();
-
     /**
-     * When {@link #findMode} is true history is disabled. We save items not indexes because dynamic menu will be
-     * supported.
+     * The pages the user has opened. Nothing is added to it in the find mode. Items are kept, not indexes, because a
+     * dynamic menu will be supported.
      */
-    private final List<PageItem> pageHistory = new ArrayList<>();
-
-    private int pageHistoryIndex;
+    private final NavigationHistory<PageItem> history = new NavigationHistory<>();
 
     private final ReadOnlyBooleanWrapper findMode = new ReadOnlyBooleanWrapper();
 
+    private final ReadOnlyBooleanWrapper backAvailable = new ReadOnlyBooleanWrapper();
+
+    private final ReadOnlyBooleanWrapper forwardAvailable = new ReadOnlyBooleanWrapper();
+
     public AbstractPageHostViewModel(AreaParams params) {
         super(params);
+        // the history can't be used in the find mode
+        backAvailable.bind(findMode.not().and(history.backAvailableProperty()));
+        forwardAvailable.bind(findMode.not().and(history.forwardAvailableProperty()));
     }
 
     public double getDividerPosition() {
@@ -82,32 +81,28 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
         return dividerPosition.getReadOnlyProperty();
     }
 
-    public boolean isForwardDisabled() {
-        return forwardDisabled.get();
+    public boolean isBackAvailable() {
+        return backAvailable.get();
     }
 
-    public ReadOnlyBooleanProperty forwardDisabledProperty() {
-        return forwardDisabled.getReadOnlyProperty();
+    public ReadOnlyBooleanProperty backAvailableProperty() {
+        return backAvailable.getReadOnlyProperty();
     }
 
-    public boolean isBackDisabled() {
-        return backDisabled.get();
+    public boolean isForwardAvailable() {
+        return forwardAvailable.get();
     }
 
-    public ReadOnlyBooleanProperty backDisabledProperty() {
-        return backDisabled.getReadOnlyProperty();
+    public ReadOnlyBooleanProperty forwardAvailableProperty() {
+        return forwardAvailable.getReadOnlyProperty();
     }
 
     /**
-     * Returns an unmodifiable list of history entries.
-     * @return
+     * Returns the pages that have been shown, as a history that can only be read. Its back and forward availability
+     * ignores the find mode, unlike that of this host.
      */
-    public @Unmodifiable List<? extends PageItem> getPageHistory() {
-        return Collections.unmodifiableList(pageHistory);
-    }
-
-    public int getPageHistoryIndex() {
-        return pageHistoryIndex;
+    public ReadOnlyNavigationHistory<PageItem> getPageHistory() {
+        return history;
     }
 
     public boolean isFindMode() {
@@ -118,25 +113,15 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
         return findMode.getReadOnlyProperty();
     }
 
-    protected void setForwardDisabled(boolean forwardDisabled) {
-        this.forwardDisabled.set(forwardDisabled);
-    }
-
-    protected void setBackDisabled(boolean backDisabled) {
-        this.backDisabled.set(backDisabled);
-    }
-
     protected void onBack() {
-        if (this.pageHistoryIndex > 0) {
-            var newIndex = pageHistoryIndex - 1;
-            navigateHistory(newIndex);
+        if (isBackAvailable()) {
+            navigateHistory(history.getIndex() - 1);
         }
     }
 
     protected void onForward() {
-        if (this.pageHistoryIndex + 1 < this.pageHistory.size()) {
-            var newIndex = pageHistoryIndex + 1;
-            navigateHistory(newIndex);
+        if (isForwardAvailable()) {
+            navigateHistory(history.getIndex() + 1);
         }
     }
 
@@ -163,13 +148,6 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
         return (BasePageHostConfig) super.getConfig();
     }
 
-    @Override
-    protected void postInitialize() {
-        super.postInitialize();
-        setBackDisabled(true);
-        setForwardDisabled(true);
-    }
-
     /**
      * Framework contract: written directly by the View to report the actual divider position, intended
      * exclusively for {@code AbstractPageHostFxView}. Direct invocation by user code results in undefined
@@ -188,32 +166,20 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
         return dividerPositionSource;
     }
 
+    /**
+     * Adds the page to the history as the current one, unless it is the current one already or the find mode is on.
+     */
     void addPageHistory(PageItem item) {
-        if (this.findMode.get()) {
-            return;
+        if (!this.findMode.get()) {
+            history.push(item);
         }
-        if (!this.pageHistory.isEmpty() && this.pageHistory.getLast().equals(item)) {
-            return;
-        }
-        if (this.pageHistoryIndex + 1 < this.pageHistory.size()) {
-            this.pageHistory.subList(this.pageHistoryIndex + 1, this.pageHistory.size()).clear();
-        }
-        this.pageHistory.add(item);
-        setPageHistoryIndex(this.pageHistory.size() - 1);
     }
 
+    /**
+     * Makes the entry of the history at the position the current one.
+     */
     void setPageHistoryIndex(int index) {
-        this.pageHistoryIndex = index;
-    }
-
-    void updateHistoryNavigation() {
-        if (findMode.get()) {
-            setBackDisabled(true);
-            setForwardDisabled(true);
-        } else {
-            setBackDisabled(this.pageHistoryIndex == 0);
-            setForwardDisabled(this.pageHistoryIndex + 1 == this.pageHistory.size());
-        }
+        history.setIndex(index);
     }
 
     void setFindMode(boolean findMode) {

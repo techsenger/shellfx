@@ -90,7 +90,6 @@ public class PageHostViewModel<C extends PageHostComposer> extends AbstractPageH
     @Override
     public CompletableFuture<PageFindResult> onFind(String text) {
         setFindMode(true);
-        updateHistoryNavigation();
         var matcher = TextMatcherFactory.create(text, false);
         this.matchedItems = match(items, matcher);
         modifiableMenu.setAll(matchedItems);
@@ -107,7 +106,6 @@ public class PageHostViewModel<C extends PageHostComposer> extends AbstractPageH
         setFindMode(false);
         var item = getComposer().getSelectedPagePort().getItem();
         addPageHistory(item);
-        updateHistoryNavigation();
 
         modifiableMenu.setAll(items);
         doSelectPage(this.items.indexOf(item)); // just to select item in the menu
@@ -125,7 +123,6 @@ public class PageHostViewModel<C extends PageHostComposer> extends AbstractPageH
         if (!isCurrentPage(item)) {
             doSelectPage(index);
             addPageHistory(item);
-            updateHistoryNavigation();
         }
     }
 
@@ -136,10 +133,11 @@ public class PageHostViewModel<C extends PageHostComposer> extends AbstractPageH
 
     @Override
     void navigateHistory(int newIndex) {
-        var pageIndex = getPageHistory().get(newIndex);
-        selectPage(pageIndex);
+        var item = getPageHistory().getEntries().get(newIndex);
+        // the position is changed first: selecting the page adds it to the history, which is then a no-op, as it is
+        // the current entry already
         setPageHistoryIndex(newIndex);
-        updateHistoryNavigation();
+        selectPage(item);
     }
 
     @Unmodifiable ObservableList<PageItem> getMenu() {
@@ -157,7 +155,6 @@ public class PageHostViewModel<C extends PageHostComposer> extends AbstractPageH
             } else {
                 doSelectPage(index);
                 addPageHistory(item);
-                updateHistoryNavigation();
             }
         }
     }

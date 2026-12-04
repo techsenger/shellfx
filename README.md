@@ -59,6 +59,9 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [TextChoiceDialog](#dialog-text-choice)
 * [Storage Components](#storage-components)
     * [FileChooserDialog](#storage-file-chooser)
+    * [DirectoryChooserDialog](#storage-directory-chooser)
+    * [LocationBar](#storage-location-bar)
+    * [PlacesArea](#storage-places-area)
 * [DevTools Components](#devtools)
     * [DevToolsTabDock](#devtools-tab-dock)
     * [ComponentTab](#devtools-component-tab)
@@ -715,9 +718,67 @@ common dialogs, and the components are added to an application separately, toget
 type is defined using the `FileChooserType` enumeration. It is a smart dialog (see [Dialog](#core-dialog)).
 
 It needs the special, non-standard model for working with files (`FileStorage`, `StorageFile`) and works with files
-provided by classes from the `storage` module. This makes it possible to use the dialog with virtually any file storage
+provided by classes from the `storage` modules. This makes it possible to use the dialog with virtually any file storage
 implementation, provided that an appropriate `FileStorage` implementation is supplied. For example, it can be FTP,
 Samba or even archives.
+
+The dialog extends `AbstractChooserDialog`, which it shares with [DirectoryChooserDialog](#storage-directory-chooser):
+the navigation buttons (back, forward, up, refresh), the [LocationBar](#storage-location-bar) with the path of the
+current directory, the [PlacesArea](#storage-places-area) with the personal directories and the storages, and the
+files as a list or as a table. The history of the visited directories is exposed through the port as a
+`ReadOnlyNavigationHistory`, so the client can observe it but only the dialog moves in it.
+
+The params set the state the dialog starts with: the directory it opens (`setDirectory`, the home directory if it is
+not set or can't be opened), the file name (`setFileName`) and the custom place groups shown after the storages. Once
+the dialog is open, its state, such as the file name or the extension filters, is changed through its port.
+
+### DirectoryChooserDialog <a name="storage-directory-chooser"></a>
+
+`DirectoryChooserDialog` (package `storage.ui.chooser`) is the counterpart of `FileChooserDialog` for selecting a
+directory. It is a smart dialog too and has the same navigation, location bar, places and history; it differs in what
+is shown and chosen:
+
+* Only the directories (and the links to directories) are listed.
+* The folder name field holds the name of the selected directory or, if none is selected, of the current one. The
+  user can type another name, which is looked up among the subdirectories of the current directory.
+* The `Select` button (`DirectoryChooserDialogButtons.SELECT`) chooses the directory named in the field: the selected
+  one, the current one if the field is empty or holds its name, or the typed subdirectory. If there is no such
+  subdirectory, the user is warned and the dialog stays open.
+
+The button names of both dialogs extend `ChooserDialogButtons`, so `CANCEL` is reachable from `FileChooserDialogButtons`
+and `DirectoryChooserDialogButtons` alike.
+
+### LocationBar <a name="storage-location-bar"></a>
+
+`LocationBar` (package `storage.ui.location`) is an area that shows the path of a directory as breadcrumbs, one
+segment per directory from the root of the storage down to the directory itself. It is used by the chooser dialogs,
+but it is an ordinary component and can be placed in any layout that browses a `FileStorage`.
+
+* Clicking a segment navigates to its directory; the arrow after a segment opens a popup with its subdirectories, and
+  choosing one navigates to it.
+* When the path does not fit, the leading segments are collapsed into an ellipsis button that lists them.
+* Clicking the free space after the segments switches the bar to the edit mode, where the path is typed as text;
+  `Enter` navigates to it and `Escape` returns to the breadcrumbs.
+* The context menu of a segment is declared in `LocationBarSlots` and filled by the application; the directory the
+  menu was requested for is the action file of the bar (`ActionFileOwnerPort`), so the handlers read it from there.
+
+The current directory is a property of the port (`directory`), so the owner sets it when it navigates and listens to
+it to learn where the user went through the bar.
+
+### PlacesArea <a name="storage-places-area"></a>
+
+`PlacesArea` (package `storage.ui.place`) is an area that lists places, the directories the user goes to often, in
+groups. Selecting a place navigates to its directory, and the place that matches the current directory is selected.
+
+* `Personal` — the personal directories of the user (home, documents, downloads and so on), found by the area itself.
+* `Storages` — the roots of the storages of the `FileStorageRegistry`: the system storages, the recent storage if it
+  is present, and the custom ones; the group follows the registry as storages are registered and unregistered.
+* Custom groups — any number of `CustomPlaceGroup`s added by the application after the storages, for example
+  bookmarks. Their places are a modifiable list, so the application changes them while the area is open, and the area
+  updates the rows and the selection.
+
+The two default groups are `DefaultPlaceGroup`s: their places are owned by the area and are read-only for the client.
+A place is a record of an icon, a label and a directory; the port exposes the selected place and its group.
 
 ## DevTools Components <a name="devtools"></a>
 
@@ -784,7 +845,7 @@ A config is optional. A component that has nothing to keep, or whose state must 
 ### Config Object <a name="config-object"></a>
 
 A config is a plain serializable object that extends `AbstractConfig` and contains no logic, only fields with
-getters and setters. Configs follow the same naming as the rest of the component (`FileChooserDialogConfig`,
+getters and setters. Configs follow the same naming as the rest of the component (`ChooserDialogConfig`,
 `DockHostConfig`). A config may contain other configs: for example, `DockHostConfig` holds the configs of its side
 bars, and the parent component passes the corresponding part to each child.
 
@@ -1567,6 +1628,12 @@ Such methods include: `open*`, `close*`, `show*`, and `hide*`.
 
 2. Methods that only compose/decompose a component. These methods are responsible solely for structural component
 composition and do not manage the component lifecycle. Such methods include: `add*`, `remove*`, and `replace*`.
+
+The two pairs of lifecycle methods differ by what they manage. `open*`/`close*` manage instances of a component, of
+which a parent may have several (windows, tabs, dialogs, popups): `open*` returns the port of the new instance and
+`close*` takes the instance to remove. `show*`/`hide*` manage the single child that has a fixed place in its parent
+and is either present or not (a location bar, a report): `show*` returns nothing, the child is reached through a
+getter of the composer, and `hide*` takes no argument.
 
 Examples of `Composer` methods using `open*` and `close*`:
 

@@ -14,22 +14,21 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.storage.ui.chooser;
+package com.techsenger.shellfx.storage.ui.place;
 
-import com.techsenger.shellfx.material.column.ColumnListView;
+import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.icon.FontIcon;
 import com.techsenger.shellfx.storage.base.StorageFile;
-import javafx.collections.ObservableList;
-import javafx.scene.control.ContextMenu;
 
 /**
+ * A place of the places area: a directory the user goes to in one click, shown with its own label and icon.
  *
+ * @param icon the icon shown next to {@link #label}, or {@code null} for a place whose icon comes from its storage.
+ * @param label the display text, independent of {@link StorageFile#getName()} since the label of a personal place
+ *     (e.g. &quot;Home&quot;) need not match the actual name of the directory.
+ * @param directory the directory the place leads to.
  * @author Pavel Castornii
  */
-class FileListView extends ColumnListView<StorageFile> {
+public record Place(@Nullable FontIcon<?> icon, String label, StorageFile directory) {
 
-    FileListView(ObservableList<StorageFile> files, ContextMenu cellContextMenu) {
-        setItems(files);
-        setManualRefresh(true);
-        setEditable(true);
-    }
 }

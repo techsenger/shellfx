@@ -1,0 +1,322 @@
+/*
+ * Copyright 2024-2026 Pavel Castornii.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.techsenger.shellfx.storage.ui.place;
+
+import com.google.errorprone.annotations.concurrent.LazyInit;
+import com.techsenger.annotations.Nullable;
+import com.techsenger.patternfx.mvvm.ChildComposer;
+import com.techsenger.shellfx.base.icon.FontIcon;
+import com.techsenger.shellfx.base.registry.ItemRegistryListener;
+import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
+import com.techsenger.shellfx.core.settings.SettingsListener;
+import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.material.UiExecutor;
+import com.techsenger.shellfx.material.theme.Theme;
+import com.techsenger.shellfx.storage.base.FileStorage;
+import com.techsenger.shellfx.storage.base.OperationType;
+import com.techsenger.shellfx.storage.base.PersonalDirectories;
+import com.techsenger.shellfx.storage.base.PersonalDirectory;
+import com.techsenger.shellfx.storage.base.PersonalDirectoryType;
+import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.style.StorageIcons;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.SequencedSet;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ *
+ * @author Pavel Castornii
+ */
+public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildComposer> implements PlacesAreaPort {
+
+    /**
+     * A place shown with the group it is shown in.
+     */
+    private record IndexedPlace(PlaceGroup group, Place place) { }
+
+    private static final Logger logger = LoggerFactory.getLogger(PlacesAreaViewModel.class);
+
+    private @Nullable PlacesAreaParams params;
+
+    private final ShellSettings settings;
+
+    @LazyInit
+    private FileStorageRegistry storageRegistry;
+
+    private final ObjectProperty<@Nullable StorageFile> directory = new SimpleObjectProperty<>();
+
+    private final ReadOnlyObjectWrapper<@Nullable PlaceGroup> group = new ReadOnlyObjectWrapper<>();
+
+    private final DefaultPlaceGroup personalGroup = new DefaultPlaceGroup("Personal");
+
+    private final DefaultPlaceGroup storageGroup = new DefaultPlaceGroup("Storages");
+
+    private final ObservableList<CustomPlaceGroup> customGroups = FXCollections.observableArrayList();
+
+    private final ListChangeListener<Place> placesListener = change -> {
+        indexPlaces();
+        updatePlace();
+    };
+
+    private final ListChangeListener<CustomPlaceGroup> customGroupsListener = change -> {
+        while (change.next()) {
+            change.getRemoved().forEach(g -> g.getPlaces().removeListener(placesListener));
+            change.getAddedSubList().forEach(g -> g.getPlaces().addListener(placesListener));
+        }
+        indexPlaces();
+        updatePlace();
+    };
+
+    private final ReadOnlyObjectWrapper<@Nullable Place> place = new ReadOnlyObjectWrapper<>();
+
+    /**
+     * The places shown, with their groups, by directory. A directory of several groups belongs to the group shown
+     * first.
+     */
+    private final Map<StorageFile, IndexedPlace> indexedPlacesByDirectory = new HashMap<>();
+
+    /**
+     * Brings the storage places up to date whenever the registry reports that its storages have changed.
+     */
+    private final ItemRegistryListener<FileStorage> storageListener =
+            (added, removed) -> UiExecutor.execute(this::refreshStoragePlaces);
+
+    private final ReadOnlyObjectWrapper<Theme> theme = new ReadOnlyObjectWrapper<>();
+
+    private final SettingsListener settingsListener = this::applySettings;
+
+    public PlacesAreaViewModel(PlacesAreaParams params) {
+        super(params);
+        this.params = params;
+        this.settings = params.getSettings();
+    }
+
+    @Override
+    public @Nullable StorageFile getDirectory() {
+        return directory.get();
+    }
+
+    @Override
+    public void setDirectory(StorageFile directory) {
+        this.directory.set(directory);
+    }
+
+    @Override
+    public ObjectProperty<@Nullable StorageFile> directoryProperty() {
+        return directory;
+    }
+
+    @Override
+    public @Nullable PlaceGroup getGroup() {
+        return group.get();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<@Nullable PlaceGroup> groupProperty() {
+        return group.getReadOnlyProperty();
+    }
+
+    @Override
+    public DefaultPlaceGroup getPersonalGroup() {
+        return personalGroup;
+    }
+
+    @Override
+    public DefaultPlaceGroup getStorageGroup() {
+        return storageGroup;
+    }
+
+    @Override
+    public ObservableList<CustomPlaceGroup> getCustomGroups() {
+        return customGroups;
+    }
+
+    @Override
+    public @Nullable Place getPlace() {
+        return place.get();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<@Nullable Place> placeProperty() {
+        return place.getReadOnlyProperty();
+    }
+
+    @Override
+    protected void preInitialize() {
+        super.preInitialize();
+        applySettings();
+    }
+
+    @Override
+    protected void postInitialize() {
+        super.postInitialize();
+        var params = Objects.requireNonNull(this.params);
+        this.storageRegistry = params.getStorageRegistry();
+        this.params = null;
+        personalGroup.getPlaces().addListener(placesListener);
+        storageGroup.getPlaces().addListener(placesListener);
+        customGroups.forEach(g -> g.getPlaces().addListener(placesListener));
+        customGroups.addListener(customGroupsListener);
+        indexPlaces();
+        updatePlace();
+        storageRegistry.addListener(storageListener);
+        settings.addListener(settingsListener);
+        refreshStoragePlaces();
+        directory.addListener((ov, oldV, newV) -> updatePlace());
+        Thread.startVirtualThread(() -> {
+            var places = buildPersonalPlaces();
+            UiExecutor.execute(() -> personalGroup.getModifiablePlaces().setAll(places));
+        });
+    }
+
+    @Override
+    protected void preDeinitialize() {
+        super.preDeinitialize();
+        storageRegistry.removeListener(storageListener);
+        settings.removeListener(settingsListener);
+        customGroups.removeListener(customGroupsListener);
+        personalGroup.getPlaces().removeListener(placesListener);
+        storageGroup.getPlaces().removeListener(placesListener);
+        customGroups.forEach(g -> g.getPlaces().removeListener(placesListener));
+    }
+
+    /**
+     * Returns the groups shown, in the order they are shown, each once.
+     */
+    SequencedSet<PlaceGroup> getShownGroups() {
+        var groups = new LinkedHashSet<PlaceGroup>();
+        groups.add(personalGroup);
+        groups.add(storageGroup);
+        groups.addAll(customGroups);
+        return groups;
+    }
+
+    Theme getTheme() {
+        return theme.get();
+    }
+
+    ReadOnlyObjectProperty<Theme> themeProperty() {
+        return theme.getReadOnlyProperty();
+    }
+
+    private void refreshStoragePlaces() {
+        var places = new ArrayList<Place>();
+        var storages = new ArrayList<>(storageRegistry.getSystemStorages());
+        storages.addAll(storageRegistry.getCustomStorages());
+        storageRegistry.getRecentStorage().ifPresent(storages::add);
+        for (var storage : storages) {
+            places.add(new Place(null, storage.getName(), storage.getRoot()));
+        }
+        storageGroup.getModifiablePlaces().setAll(places);
+    }
+
+    /**
+     * Fills {@link #indexedPlacesByDirectory} again from the groups shown, in the order they are shown.
+     */
+    private void indexPlaces() {
+        indexedPlacesByDirectory.clear();
+        for (var group : getShownGroups()) {
+            for (var p : group.getPlaces()) {
+                indexedPlacesByDirectory.putIfAbsent(p.directory(), new IndexedPlace(group, p));
+            }
+        }
+    }
+
+    private List<Place> buildPersonalPlaces() {
+        var places = new ArrayList<Place>();
+        for (var personalDirectory : PersonalDirectories.getAll()) {
+            addPersonalPlace(places, personalDirectory);
+        }
+        return places;
+    }
+
+    private void addPersonalPlace(List<Place> places, PersonalDirectory personalDirectory) {
+        var uri = personalDirectory.uri();
+        var storage = storageRegistry.getStorage(uri).orElse(null);
+        if (storage == null) {
+            logger.debug("{} No storage claims personal directory '{}' ({})", getDescriptor().getLogPrefix(),
+                    personalDirectory.type(), uri);
+            return;
+        }
+        try {
+            var file = storage.getFile(uri, OperationType.SECONDARY);
+            places.add(new Place(iconForPersonalPlace(personalDirectory.type()),
+                    labelForPersonalPlace(personalDirectory.type()), file));
+        } catch (IOException ex) {
+            logger.debug("{} Couldn't resolve personal directory '{}' ({})", getDescriptor().getLogPrefix(),
+                    personalDirectory.type(), uri, ex);
+        }
+    }
+
+    private String labelForPersonalPlace(PersonalDirectoryType type) {
+        return switch (type) {
+            case HOME -> "Home";
+            case DESKTOP -> "Desktop";
+            case DOCUMENTS -> "Documents";
+            case DOWNLOADS -> "Downloads";
+            case MUSIC -> "Music";
+            case PICTURES -> "Pictures";
+            case VIDEOS -> "Videos";
+        };
+    }
+
+    /**
+     * Returns the icon of a personal directory in this list: a plain symbol of the place rather than a folder, since
+     * every row here is a place, unlike in a listing of folders and files, where the entry's own icon is used.
+     */
+    private FontIcon<?> iconForPersonalPlace(PersonalDirectoryType type) {
+        return switch (type) {
+            case HOME -> StorageIcons.HOME_PLACE;
+            case DESKTOP -> StorageIcons.DESKTOP_PLACE;
+            case DOCUMENTS -> StorageIcons.DOCUMENTS_PLACE;
+            case DOWNLOADS -> StorageIcons.DOWNLOADS_PLACE;
+            case MUSIC -> StorageIcons.MUSIC_PLACE;
+            case PICTURES -> StorageIcons.PICTURES_PLACE;
+            case VIDEOS -> StorageIcons.VIDEOS_PLACE;
+        };
+    }
+
+    /**
+     * Re-resolves {@link #place} for the current directory against the places shown now. Works on the UI thread over
+     * an in-memory map only, so it does no I/O.
+     */
+    private void updatePlace() {
+        var dir = directory.get();
+        var indexed = dir == null ? null : indexedPlacesByDirectory.get(dir);
+        group.set(indexed == null ? null : indexed.group());
+        place.set(indexed == null ? null : indexed.place());
+    }
+
+    private void applySettings() {
+        theme.set(settings.getAppearance().getTheme());
+    }
+}

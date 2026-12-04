@@ -34,6 +34,8 @@ import com.techsenger.shellfx.dialogs.text.TextDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextDialogPort;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 
@@ -60,6 +62,8 @@ public interface DialogsDialogComposer extends WindowComposer {
     FileChooserDialogPort openFileChooserDialog(FileChooserDialogParams params);
 
     FileChooserDialogPort openDemoFileChooserDialog(FileChooserDialogParams params, DemoFileStorage demoStorage);
+
+    DirectoryChooserDialogPort openDirectoryChooserDialog(DirectoryChooserDialogParams params);
 
     DialogPort openPagedDialog(PageDialogParams params);
 }

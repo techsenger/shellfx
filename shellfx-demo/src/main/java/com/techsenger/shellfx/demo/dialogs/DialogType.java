@@ -22,6 +22,37 @@ package com.techsenger.shellfx.demo.dialogs;
  */
 enum DialogType {
 
-    INFO, INFO_LONG, WARNING, ERROR, CONFIRMATION, NAME_VALUE, TEXT, TEXTS, TEXT_CHOICE, LONG_TEXT, PROGRESS, OPEN_FILE,
-    SAVE_FILE, SAVE_FILE_SLOW, PAGE, TREE_PAGE
+    INFO,
+
+    INFO_LONG,
+
+    WARNING,
+
+    ERROR,
+
+    CONFIRMATION,
+
+    NAME_VALUE,
+
+    TEXT,
+
+    TEXTS,
+
+    TEXT_CHOICE,
+
+    LONG_TEXT,
+
+    PROGRESS,
+
+    OPEN_FILE,
+
+    SAVE_FILE,
+
+    SAVE_FILE_SLOW,
+
+    SELECT_FOLDER,
+
+    PAGE,
+
+    TREE_PAGE
 }

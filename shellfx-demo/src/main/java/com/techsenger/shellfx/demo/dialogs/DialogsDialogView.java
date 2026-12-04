@@ -58,6 +58,10 @@ import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
 import com.techsenger.shellfx.dialogs.text.TextsDialogView;
 import com.techsenger.shellfx.dialogs.text.TextsDialogViewModel;
 import com.techsenger.shellfx.material.button.ResultButton;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogPort;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogView;
+import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogViewModel;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
@@ -155,6 +159,15 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
                 FileChooserDialogParams params, DemoFileStorage demoStorage) {
             var viewModel = new DemoFileChooserDialogViewModel(params, demoStorage);
             var dialogView = new DemoFileChooserDialogView(viewModel, getStylesheetRegistry());
+            dialogView.initialize();
+            addDialog(dialogView);
+            return viewModel;
+        }
+
+        @Override
+        public DirectoryChooserDialogPort openDirectoryChooserDialog(DirectoryChooserDialogParams params) {
+            var viewModel = new DirectoryChooserDialogViewModel<>(params);
+            var dialogView = new DirectoryChooserDialogView<>(viewModel, getStylesheetRegistry());
             dialogView.initialize();
             addDialog(dialogView);
             return viewModel;
