@@ -185,15 +185,15 @@ JavaFX Application Thread. It is used by the tests of other modules and is not p
 * Demo — showcases ShellFX's core functionality, provides examples for building custom components, and
 presents ready-made components.
 
-* Storage — an optional, complete API for working with file storages, which an application may extend with its own
+Storage — an optional, complete API for working with file storages, which an application may extend with its own
 storages (see [FileStorage](#storage)). Storages for other disks (FTP, cloud drives and similar) are planned to be
 added to ShellFX as well. It is split into the following modules:
-    * Storage base — the API, the services that contribute storages and the storage registry.
-    * Storage system — the storages of the local file system.
-    * Storage recent — the storage of recently used files.
-    * Storage UI — icons, styles, table helpers, the file and directory choosers.
-    * Storage icons — the stylesheets with the icons of the files and storages, by entry type, file type and personal
-    directory. To use custom icons instead, create your own stylesheets.
+* Storage base — the API, the services that contribute storages and the storage registry.
+* Storage system — the storages of the local file system.
+* Storage recent — the storage of recently used files.
+* Storage UI — icons, styles, table helpers, the file and directory choosers.
+* Storage icons — the stylesheets with the icons of the files and storages, by entry type, file type and personal
+directory. To use custom icons instead, create your own stylesheets.
 
 ## Component Overview <a name="component-overview"></a>
 
