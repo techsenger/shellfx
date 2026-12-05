@@ -26,3 +26,10 @@
 .location-bar:edit-mode {
     -fx-background-color: transparent;
 }
+
+.location-bar > .location-bar-arrow {
+    -fx-padding: 0;
+    -fx-min-width: 1.25em;
+    -fx-pref-width: 1.25em;
+    -fx-max-width: 1.25em;
+}

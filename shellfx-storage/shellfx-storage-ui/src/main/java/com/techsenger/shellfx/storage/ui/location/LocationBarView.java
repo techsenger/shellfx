@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.TextField;
@@ -47,7 +48,6 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.Node;
 import javafx.stage.Window;
 
 /**
@@ -408,8 +408,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
 
     private Node createArrowNode(StorageFile precedingSegment) {
         var button = new Button(null, new FontIconView(StorageIcons.MENU_RIGHT));
-        button.getStyleClass().addAll("location-bar-arrow", StyleClasses.SQUARE, StyleClasses.SIZE_S,
-                Styles.FLAT);
+        button.getStyleClass().addAll("location-bar-arrow", StyleClasses.SIZE_S, Styles.FLAT);
         button.setOnMouseClicked(e -> {
             clickedButton = button;
             getViewModel().onArrowClicked(precedingSegment);
