@@ -557,7 +557,7 @@ public class ColumnTileView<T> extends AbstractColumnView<T> {
         if (getItems() != null && getWidth() >= 0.1) {
             if (rowHeight < 0) {
                 prepareRowHeightResolving();
-                virtualFlow.resizeRelocate(0, 0, getWidth(), getHeight());
+                layoutVirtualFlow();
                 virtualFlow.applyCss();
                 virtualFlow.layout();
             }
@@ -580,9 +580,7 @@ public class ColumnTileView<T> extends AbstractColumnView<T> {
                 consumeFirstVisibleCellIndexReset();
             }
         }
-        double width = getWidth();
-        double height = getHeight();
-        virtualFlow.resizeRelocate(0, 0, width, height);
+        layoutVirtualFlow();
         // resizeRelocate() only triggers the flow's own layout when its size actually changes, so a scroll
         // (a position/state change with no size change, e.g. from VirtualFlowUtils#scrollTo) would otherwise
         // never get processed here at all - explicitly laying it out unconditionally covers that case too.
@@ -947,7 +945,8 @@ public class ColumnTileView<T> extends AbstractColumnView<T> {
 
     private boolean isRowFullyVisible(IndexedCell<?> row) {
         var bounds = sceneToLocal(row.localToScene(row.getBoundsInLocal()));
-        return bounds != null && bounds.getMinY() >= -0.5 && bounds.getMaxY() <= getHeight() + 0.5;
+        return bounds != null && bounds.getMinY() >= snappedTopInset() - 0.5
+                && bounds.getMaxY() <= getHeight() - snappedBottomInset() + 0.5;
     }
 
     private int lastItemIndexInRow(int rowIndex) {

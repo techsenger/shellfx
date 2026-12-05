@@ -641,7 +641,7 @@ public class ColumnListView<T> extends AbstractColumnView<T> {
         if (getItems() != null && getHeight() >= 0.1) {
             if (rowHeight < 0) {
                 prepareRowHeightResolving();
-                virtualFlow.resizeRelocate(0, 0, getWidth(), getHeight());
+                layoutVirtualFlow();
                 virtualFlow.applyCss();
                 virtualFlow.layout();
             }
@@ -665,14 +665,14 @@ public class ColumnListView<T> extends AbstractColumnView<T> {
                 } else if (triggers.contains(RequestLayoutTrigger.WIDTH)) {
                     // only the column widths changed, so the offsets stay and the columns are only aligned again,
                     // but on the geometry of the flow that already has the new width, not on the old one
-                    virtualFlow.resizeRelocate(0, 0, getWidth(), getHeight());
+                    layoutVirtualFlow();
                     virtualFlow.layout();
                     scrollToFirstColumn(getFirstVisibleCellIndex());
                 }
                 consumeFirstVisibleCellIndexReset();
             }
         }
-        virtualFlow.resizeRelocate(0, 0, getWidth(), getHeight());
+        layoutVirtualFlow();
     }
 
     @Override
@@ -1054,7 +1054,8 @@ public class ColumnListView<T> extends AbstractColumnView<T> {
 
     private boolean isColumnFullyVisible(IndexedCell<?> column) {
         var bounds = sceneToLocal(column.localToScene(column.getBoundsInLocal()));
-        return bounds != null && bounds.getMinX() >= -0.5 && bounds.getMaxX() <= getWidth() + 0.5;
+        return bounds != null && bounds.getMinX() >= snappedLeftInset() - 0.5
+                && bounds.getMaxX() <= getWidth() - snappedRightInset() + 0.5;
     }
 
     private int lastItemIndexInColumn(int columnIndex) {
@@ -1113,8 +1114,8 @@ public class ColumnListView<T> extends AbstractColumnView<T> {
         if (columnIndex < 0) {
             return -1;
         }
-        var base = Math.floor(getWidth() / desiredCount);
-        var remainder = (int) (getWidth() - base * desiredCount);
+        var base = Math.floor(getContentWidth() / desiredCount);
+        var remainder = (int) (getContentWidth() - base * desiredCount);
         return base + (columnIndex % desiredCount < remainder ? 1 : 0);
     }
 

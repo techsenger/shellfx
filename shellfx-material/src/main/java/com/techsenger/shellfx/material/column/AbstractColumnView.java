@@ -267,12 +267,14 @@ public abstract class AbstractColumnView<T> extends Region {
         // them, and updateItem() on a recycled cell can itself trigger a requestLayout() (e.g. a Labeled's
         // text metrics changing) - re-dirtying layout on every single pulse forever with nothing to show for
         // it, since the resulting preferred width doesn't actually change.
-        return getWidth() > 0 ? getWidth() : getVirtualFlow().prefWidth(height);
+        return getWidth() > 0 ? getWidth()
+                : snappedLeftInset() + getVirtualFlow().prefWidth(height) + snappedRightInset();
     }
 
     @Override
     protected double computePrefHeight(double width) {
-        return getHeight() > 0 ? getHeight() : getVirtualFlow().prefHeight(width);
+        return getHeight() > 0 ? getHeight()
+                : snappedTopInset() + getVirtualFlow().prefHeight(width) + snappedBottomInset();
     }
 
     void resolveGeometry() {
@@ -306,6 +308,31 @@ public abstract class AbstractColumnView<T> extends Region {
 
     void setEditingCellIndex(int editingCellIndex) {
         this.editingCellIndex = editingCellIndex;
+    }
+
+    /**
+     * Returns the width of the area inside the insets (the border and the padding) of the view, where the virtual
+     * flow is laid out.
+     */
+    double getContentWidth() {
+        return Math.max(0, getWidth() - snappedLeftInset() - snappedRightInset());
+    }
+
+    /**
+     * Returns the height of the area inside the insets (the border and the padding) of the view, where the virtual
+     * flow is laid out.
+     */
+    double getContentHeight() {
+        return Math.max(0, getHeight() - snappedTopInset() - snappedBottomInset());
+    }
+
+    /**
+     * Lays the virtual flow out inside the insets of the view, so its content is clipped by them and never covers
+     * the border of the view.
+     */
+    void layoutVirtualFlow() {
+        getVirtualFlow().resizeRelocate(snappedLeftInset(), snappedTopInset(), getContentWidth(),
+                getContentHeight());
     }
 
     int resolveFirstVisibleCellIndex() {

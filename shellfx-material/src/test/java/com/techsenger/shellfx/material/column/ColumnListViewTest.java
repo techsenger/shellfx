@@ -395,8 +395,9 @@ class ColumnListViewTest {
     }
 
     /**
-     * Asserts exactly {@code expectedCount} columns are fully visible and that they fill {@code view}'s width
-     * edge to edge, with no gap or partial column at either side - the core invariant
+     * Asserts exactly {@code expectedCount} columns are fully visible and that they fill the width of
+     * {@code view}'s virtual flow (the view inside its border) edge to edge, with no gap or partial column at either
+     * side - the core invariant
      * {@link ColumnListView#visibleColumnCount} exists to guarantee, regardless of scroll position. Must only
      * be called on the FX Application Thread.
      */
@@ -406,7 +407,7 @@ class ColumnListViewTest {
         var last = flow.getLastVisibleCell();
         assertThat(last.getIndex() - first.getIndex() + 1).isEqualTo(expectedCount);
         assertThat(first.getBoundsInParent().getMinX()).isZero();
-        assertThat(last.getBoundsInParent().getMaxX()).isEqualTo(view.getWidth());
+        assertThat(last.getBoundsInParent().getMaxX()).isEqualTo(flow.getWidth());
     }
 
     @Test
@@ -506,7 +507,7 @@ class ColumnListViewTest {
                 assertThat(cell.getIndex()).isEqualTo(i);
                 totalWidth += ((VBox) cell.getGraphic()).getWidth();
             }
-            assertThat(totalWidth).isEqualTo(listView.getWidth());
+            assertThat(totalWidth).isEqualTo(flow.getWidth());
             return null;
         });
     }
