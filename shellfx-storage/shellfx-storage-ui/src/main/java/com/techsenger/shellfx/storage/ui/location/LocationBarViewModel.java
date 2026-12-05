@@ -235,7 +235,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
             var uri = storage.getUri().resolve(path.startsWith("/") ? path.substring(1) : path);
             try {
                 var file = storage.getFile(uri, OperationType.SECONDARY);
-                setDirectory(file);
+                UiExecutor.execute(() -> setDirectory(file));
             } catch (IOException ex) {
                 logger.error("{} Failed to navigate to entered path {}", getDescriptor().getLogPrefix(), path, ex);
                 // Once error-feedback UX is defined, notify the view so it can show an error; edit mode is
