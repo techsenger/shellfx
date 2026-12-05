@@ -248,7 +248,7 @@ public abstract class AbstractFrameWindowView<VM extends AbstractFrameWindowView
             stage.maximizedProperty().addListener((ov, oldV, newV) -> this.maximized.set(newV));
             ValueUtils.callAndAddListener(viewModel.visibleProperty(), (ov, oldV, newV) -> {
                 if (newV) {
-                    stage.show();
+                    showAtStageSize(stage);
                 } else {
                     stage.hide();
                 }
@@ -434,6 +434,38 @@ public abstract class AbstractFrameWindowView<VM extends AbstractFrameWindowView
             }
         }
         this.minimized.set(minimized);
+    }
+
+    /**
+     * Shows the stage so that its content is laid out at the size of the window from the start. Inside show() a stage
+     * lays the content out at its preferred size first, so for the time of the call the preferred size of the content
+     * is the size of the window: the set size, or the preferred size within the limits of the window, with the height
+     * computed for the width.
+     */
+    private void showAtStageSize(Stage stage) {
+        var root = getNode();
+        var prefWidth = root.getPrefWidth();
+        var prefHeight = root.getPrefHeight();
+        root.applyCss();
+        var width = stage.getWidth();
+        if (Double.isNaN(width)) {
+            width = limit(root.prefWidth(-1), stage.getMinWidth(), stage.getMaxWidth());
+        }
+        var height = stage.getHeight();
+        if (Double.isNaN(height)) {
+            height = limit(root.prefHeight(width), stage.getMinHeight(), stage.getMaxHeight());
+        }
+        root.setPrefSize(width, height);
+        try {
+            stage.show();
+        } finally {
+            root.setPrefWidth(prefWidth);
+            root.setPrefHeight(prefHeight);
+        }
+    }
+
+    private double limit(double value, double min, double max) {
+        return Math.min(Math.max(value, min), max);
     }
 
     private void updateMinimizable(boolean minimizable) {

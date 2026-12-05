@@ -427,6 +427,22 @@ A `TOP_LEVEL` window gets its `Stage` from the `Composer`, and the stage is not 
 and `hide()` of the stage. The stage is sized when it becomes visible, so the content has to be there before. A
 minimized window is still visible. The platform gives the focus to the window when it becomes visible.
 
+Inside `show()`, JavaFX always lays the content out at its preferred size first, and only then at the size of the
+window, even when the size of the window is set or limited by its minimum and maximum size. Content that keeps the
+result of its first layout is then built for a size the window never has: for example, a `SplitPane` turns the
+positions of its dividers into the sizes of its items in pixels, and an item that is not resizable with the parent
+keeps that size afterwards, so the divider ends up in the wrong place. Other content visibly jumps from one size to the
+other, and the height of wrapped text is computed for a width the window does not have. To prevent this, the platform
+computes the size the window will have and sets it as the preferred size of the content for the time of `show()`,
+restoring it afterwards, so the content is laid out at the size of the window from the start. The size depends on
+which dimensions of the window are set:
+
+* No size is set. The width is the preferred width of the content within the minimum and maximum width of the window,
+and the height is the preferred height of the content for this width within the minimum and maximum height.
+* Only the width is set. The height is computed for the width as above.
+* Only the height is set. The width is computed as above, and the height is the set one.
+* Both dimensions are set. They are used as they are.
+
 Every `TOP_LEVEL` window has one scene, and the scene has one map of the accelerators, a key combination for each
 action, shared by all the content of the window, including its `NESTED` windows. A menu item with an accelerator puts
 itself into this map. This works while there is one item per key. When a component is opened in several instances, for

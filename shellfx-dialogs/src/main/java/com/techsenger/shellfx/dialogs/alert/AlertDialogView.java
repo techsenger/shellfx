@@ -64,9 +64,6 @@ public class AlertDialogView<VM extends AlertDialogViewModel<?>> extends Abstrac
 
     private final ResultButton noButton = new ResultButton(AlertDialogButtons.NO, "No");
 
-    // Whether the message has changed since the height of the stage was fitted to it last time.
-    private boolean resizeRequired;
-
     public AlertDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
     }
@@ -119,11 +116,7 @@ public class AlertDialogView<VM extends AlertDialogViewModel<?>> extends Abstrac
     protected void addListeners() {
         super.addListeners();
         if (getViewModel().getWindowType() == WindowType.TOP_LEVEL) {
-            getViewModel().messageProperty().addListener((ov, oldV, newV) -> {
-                resizeRequired = true;
-                fitStageHeight();
-            });
-            getViewModel().visibleProperty().addListener((ov, oldV, newV) -> fitStageHeight());
+            getViewModel().messageProperty().addListener((ov, oldV, newV) -> fitStageHeight());
         }
     }
 
@@ -140,17 +133,15 @@ public class AlertDialogView<VM extends AlertDialogViewModel<?>> extends Abstrac
     }
 
     /**
-     * A stage is sized synchronously inside show() without regard to the wrapped message, so the height has to be
-     * fitted to the message once the stage is showing and whenever the message changes, but not on every showing, so
-     * a height set by the user is kept; a nested dialog follows its content by itself.
+     * A showing stage keeps its size when the message changes, so its height is fitted to the new message; the first
+     * showing is sized by the window itself, and a nested dialog follows its content by itself.
      */
     private void fitStageHeight() {
         var stage = getWindow();
         var scene = stage.getScene();
-        if (!resizeRequired || !stage.isShowing()) {
+        if (!stage.isShowing()) {
             return;
         }
-        resizeRequired = false;
         var root = getNode();
         root.applyCss();
         // Stage#sizeToScene() is not used: it changes the width too, setting it to the width of the unwrapped message
