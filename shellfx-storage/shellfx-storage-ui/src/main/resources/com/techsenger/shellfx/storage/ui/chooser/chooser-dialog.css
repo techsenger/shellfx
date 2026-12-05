@@ -67,3 +67,10 @@
     -fx-background-insets: 0, 1;
     -fx-background-radius: 4px, 3px;
 }
+
+/* the border of the location bar is drawn by its background, which does not inset the children, so the text field,
+   which takes the whole height of the bar, must be transparent not to cover it */
+.chooser-dialog .location-box > .location-bar > .text-field,
+.chooser-dialog .location-box > .location-bar > .text-field:focused {
+    -fx-background-color: transparent;
+}
