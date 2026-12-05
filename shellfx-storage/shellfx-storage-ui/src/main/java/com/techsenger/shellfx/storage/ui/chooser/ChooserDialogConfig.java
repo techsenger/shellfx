@@ -39,7 +39,7 @@ public class ChooserDialogConfig extends DialogConfig {
 
     private TableConfig table;
 
-    private double dividerPosition = 0.26;
+    private double dividerPosition = 0.24;
 
     public ChooserDialogConfig() {
         setWidth(900);
