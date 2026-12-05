@@ -44,6 +44,10 @@
     -fx-text-fill: -color-fg-default;
 }
 
+.column-list-view .column > .cell:selected:editing {
+    -fx-background-color: transparent;
+}
+
 .column-list-view .column > .cell > .box {
     -fx-spacing: 0.25em;
     -fx-alignment: center_left;

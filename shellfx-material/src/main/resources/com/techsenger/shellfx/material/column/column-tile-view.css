@@ -45,6 +45,10 @@
     -fx-text-fill: -color-fg-default;
 }
 
+.column-tile-view .row > .cell:selected:editing {
+    -fx-background-color: transparent;
+}
+
 .density-s .column-tile-view .row > .cell {
     -fx-cell-size: 1.8em;
     -fx-pref-height: 1.8em;

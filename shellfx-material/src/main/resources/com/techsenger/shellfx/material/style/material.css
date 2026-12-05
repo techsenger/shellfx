@@ -910,6 +910,17 @@
     -fx-font-weight: normal;
 }
 
+.table-view .table-row-cell:selected:editing,
+.tree-table-view .tree-table-row-cell:selected:editing {
+    -fx-background-color: -color-cell-border, -color-cell-bg;
+    -fx-text-fill: -color-cell-fg;
+}
+
+.table-view .text-field-table-cell:editing,
+.tree-table-view .text-field-tree-table-cell:editing {
+    -fx-background-color: transparent;
+}
+
 /* the alignment of the text in the first column in rows under tree-disclosure-node */
 .tree-table-view .tree-table-row-cell > .tree-table-cell > HBox {
   -fx-alignment: CENTER_LEFT;
@@ -946,7 +957,6 @@
 
 .density-s .table-view .text-field-table-cell:editing {
     -fx-padding: 0 0.7em 0 0.7em;
-    -fx-background-color: -color-cell-border, -color-cell-bg-selected-focused;
 }
 
 .density-s .table-view .text-field-table-cell > .text-field {

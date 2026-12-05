@@ -79,7 +79,7 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
         setText(null);
         textField.selectAll();
         textField.requestFocus();
-        pseudoClassStateChanged(EDITING, true);
+        updateEditing(true);
     }
 
     /**
@@ -88,7 +88,7 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
     @Override
     public void cancelEdit() {
         super.cancelEdit();
-        pseudoClassStateChanged(EDITING, false);
+        updateEditing(false);
         this.textField = null;
         updateDisplay();
     }
@@ -99,7 +99,7 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
     @Override
     public void commitEdit(T t) {
         super.commitEdit(t);
-        pseudoClassStateChanged(EDITING, false);
+        updateEditing(false);
         this.textField = null;
         updateDisplay();
     }
@@ -151,5 +151,17 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
     protected void updateDisplay() {
         setText(converter.toString(getItem()));
         setGraphic(null);
+    }
+
+    /**
+     * Marks both the cell and its row with the {@code editing} pseudo-class, so the row can be styled while one of
+     * its values is edited (for example, without the selection color around the text field).
+     */
+    private void updateEditing(boolean editing) {
+        pseudoClassStateChanged(EDITING, editing);
+        var row = getTableRow();
+        if (row != null) {
+            row.pseudoClassStateChanged(EDITING, editing);
+        }
     }
 }
