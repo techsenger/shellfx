@@ -20,6 +20,7 @@ import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.core.popup.AbstractPopupView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.material.icon.FontIconView;
+import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.ui.style.DefaultStorageIconResolver;
 import com.techsenger.shellfx.storage.ui.style.DefaultStorageStyleResolver;
@@ -61,6 +62,7 @@ public class FolderPopupView<VM extends FolderPopupViewModel<?>> extends Abstrac
         super.build();
         var css = FolderPopupView.class.getResource("folder-popup.css").toExternalForm();
         listView.getStylesheets().add(css);
+        listView.getStyleClass().add(StyleClasses.NO_BORDER);
         listView.setCellFactory(lv -> new ListCell<>() {
             @Override
             protected void updateItem(StorageFile item, boolean empty) {
