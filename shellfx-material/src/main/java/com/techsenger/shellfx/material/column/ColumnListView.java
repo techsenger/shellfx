@@ -252,7 +252,7 @@ public class ColumnListView<T> extends AbstractColumnView<T> {
 
         private void createCell() {
             var cell = this.listView.getCellFactory().call((ColumnListView) this.listView);
-            cell.setListView((ColumnListView) this.listView);
+            cell.setView(this.listView);
             var width = listView.getColumnWidth();
             if (width >= 0) {
                 updateCellWidth(cell, width);
@@ -604,6 +604,7 @@ public class ColumnListView<T> extends AbstractColumnView<T> {
         this.virtualFlow.scrollTo(columnIndex);
     }
 
+    @Override
     public void edit(int cellIndex) {
         if (!isEditable() || getEditingCellIndex() != -1) {
             return;
@@ -717,9 +718,7 @@ public class ColumnListView<T> extends AbstractColumnView<T> {
         }
     }
 
-    /**
-     * This method makes entire cell visible and is called when user clicks mouse, so, the cell exists and visible.
-     */
+    @Override
     void scrollToSelected() {
         var selectedIndex = getSelectionModel().getSelectedIndex();
         var columnIndex = resolveColumnIndex(selectedIndex);

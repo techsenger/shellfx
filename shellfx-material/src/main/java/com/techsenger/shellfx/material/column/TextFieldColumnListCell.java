@@ -16,12 +16,7 @@
 
 package com.techsenger.shellfx.material.column;
 
-import com.techsenger.toolkit.fx.utils.NodeUtils;
 import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.util.StringConverter;
 
 /**
@@ -34,110 +29,53 @@ import javafx.util.StringConverter;
  */
 public class TextFieldColumnListCell<T> extends ColumnListCell<T> {
 
-    private HBox box;
-
-    private TextField textField;
-
-    private final StringConverter<T> converter;
+    private final TextFieldCellEditor<T> editor;
 
     public TextFieldColumnListCell() {
         this(null);
     }
 
     public TextFieldColumnListCell(StringConverter<T> converter) {
-        this.converter = converter;
+        this.editor = new TextFieldCellEditor<>(this, converter);
         setEditable(true);
     }
 
     @Override
     public void startEdit() {
         super.startEdit();
-        createBox();
-        updateBox();
+        editor.startEdit();
     }
 
     @Override
     public void commitEdit(T newValue) {
         super.commitEdit(newValue);
-        removeBox();
+        stopEdit();
     }
 
     @Override
     public void cancelEdit() {
         super.cancelEdit();
-        removeBox();
+        stopEdit();
     }
 
     public TextField getTextField() {
-        return textField;
+        return editor.getTextField();
     }
 
     @Override
     protected void updateItem(T item, boolean empty) {
         super.updateItem(item, empty);
-        if (isEmpty()) {
-            setGraphic(null);
-            setText(null);
-        } else {
-            if (isEditing()) {
-                if (this.box == null) {
-                    createBox();
-                }
-                updateBox();
-            }
-        }
+        editor.updateItem();
     }
 
-    private void createBox() {
-        this.box = new HBox();
-        this.box.getStyleClass().add("box");
-        //box must have the same width
-        this.box.setPrefWidth(getWidth());
-        this.box.setMinWidth(getWidth());
-        this.box.setMaxWidth(getWidth());
-        this.textField = new TextField();
-        HBox.setHgrow(textField, Priority.ALWAYS);
-        this.textField.setMaxHeight(Double.MAX_VALUE);
-        if (this.converter != null) {
-            textField.setText(this.converter.toString(getItem()));
-        } else {
-            textField.setText(getText());
-        }
-        textField.selectAll();
-        NodeUtils.requestFocus(textField);
-        textField.setOnKeyPressed((KeyEvent event) -> {
-            if (event.getCode() == KeyCode.ENTER) {
-                commitEdit(this.converter.fromString(textField.getText()));
-                event.consume();
-                NodeUtils.requestFocus(this);
-            } else if (event.getCode() == KeyCode.ESCAPE) {
-                cancelEdit();
-                event.consume();
-                NodeUtils.requestFocus(this);
-            }
-        });
-        textField.focusedProperty().addListener((ov, oldV, newV) -> {
-            if (!newV && oldV && isEditing()) {
-                cancelEdit();
-            }
-        });
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        editor.layoutChildren();
     }
 
-    private void updateBox() {
-        setText(null);
-        this.box.getChildren().clear();
-        var graphic = getGraphic();
-        setGraphic(null); //otherwise it is not possible to reuse graphic
-        if (graphic != null) {
-            this.box.getChildren().add(graphic);
-        }
-        this.box.getChildren().add(this.textField);
-        setGraphic(this.box);
-    }
-
-    private void removeBox() {
-        this.box = null;
-        this.textField = null;
+    private void stopEdit() {
+        editor.stopEdit();
         updateSelected(false);
         updateItem(getItem(), isEmpty());
     }

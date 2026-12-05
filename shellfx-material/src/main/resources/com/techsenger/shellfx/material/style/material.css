@@ -916,9 +916,25 @@
     -fx-text-fill: -color-cell-fg;
 }
 
+/* the cell draws the border of the text field, so the text does not move when the editing starts or ends */
 .table-view .text-field-table-cell:editing,
 .tree-table-view .text-field-tree-table-cell:editing {
+    -fx-background-color: -color-accent-emphasis, -color-bg-default;
+    -fx-background-insets: 0, 1;
+}
+
+.table-view .text-field-table-cell .text-field,
+.table-view .text-field-table-cell .text-field:focused,
+.tree-table-view .text-field-tree-table-cell .text-field,
+.tree-table-view .text-field-tree-table-cell .text-field:focused {
     -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-min-height: 0;
+    -fx-pref-height: -1;
+    -fx-max-height: 100000;
 }
 
 /* the alignment of the text in the first column in rows under tree-disclosure-node */
@@ -953,14 +969,6 @@
 
 .density-s .table-view .table-cell {
     -fx-padding: 0.2em 0.7em 0.2em 0.7em;
-}
-
-.density-s .table-view .text-field-table-cell:editing {
-    -fx-padding: 0 0.7em 0 0.7em;
-}
-
-.density-s .table-view .text-field-table-cell > .text-field {
-    -fx-max-height: 1.8em;
 }
 
 .density-s .tree-table-view .tree-table-cell {
@@ -1000,14 +1008,6 @@
 .density-xs .table-view .table-cell {
     -fx-padding: 0.15em 0.6em 0.15em 0.6em;
 }
-
-/*.density-xs .table-view .text-field-table-cell:editing {
-    -fx-padding: 0 0.6em 0 0.6em;
-}
-
-.density-xs .table-view .text-field-table-cell > .text-field {
-    -fx-max-height: 1.65em;
-}*/
 
 .density-xs .tree-table-view .tree-table-cell {
     -fx-padding: 0.15em 0.6em 0.15em 0;

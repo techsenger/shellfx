@@ -240,6 +240,13 @@ public abstract class AbstractColumnView<T> extends Region {
         return rowCount.get();
     }
 
+    /**
+     * Starts editing the cell with the given index if the view is editable and no other cell is being edited.
+     *
+     * @param cellIndex the index of the item whose cell is edited.
+     */
+    public abstract void edit(int cellIndex);
+
     public void onResizeStarted() {
         this.resizing = true;
         this.firstVisibleCellIndex = resolveFirstVisibleCellIndex();
@@ -362,4 +369,10 @@ public abstract class AbstractColumnView<T> extends Region {
     abstract void selectPageUp();
 
     abstract void selectPageDown();
+
+    /**
+     * Makes the selected cell entirely visible. It is called when the user clicks a cell, so the cell exists and is
+     * visible.
+     */
+    abstract void scrollToSelected();
 }

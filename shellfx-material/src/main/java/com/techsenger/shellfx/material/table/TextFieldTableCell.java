@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.material.table;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.material.textfield.TextFieldUtils;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.control.TableCell;
@@ -43,6 +44,11 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
     private final StringConverter<T> converter;
 
     private TextField textField;
+
+    /**
+     * The graphic the cell shows to the left of the text when it is not edited.
+     */
+    private @Nullable Node displayGraphic;
 
     /**
      * Creates a cell that converts its value to/from text via {@code converter}.
@@ -75,6 +81,7 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
         }
         textField.setText(converter.toString(getItem()));
         HBox.setHgrow(textField, Priority.ALWAYS);
+        this.displayGraphic = getGraphic();
         setGraphic(buildEditGraphic());
         setText(null);
         textField.selectAll();
@@ -90,6 +97,7 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
         super.cancelEdit();
         updateEditing(false);
         this.textField = null;
+        this.displayGraphic = null;
         updateDisplay();
     }
 
@@ -101,6 +109,7 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
         super.commitEdit(t);
         updateEditing(false);
         this.textField = null;
+        this.displayGraphic = null;
         updateDisplay();
     }
 
@@ -151,6 +160,14 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
     protected void updateDisplay() {
         setText(converter.toString(getItem()));
         setGraphic(null);
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        if (isEditing() && this.textField != null) {
+            TextFieldUtils.alignWithCellText(this, this.displayGraphic, this.textField);
+        }
     }
 
     /**

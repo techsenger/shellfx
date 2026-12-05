@@ -260,16 +260,7 @@ public final class ColumnViewUtils {
      * receives from {@code listView}/{@code tileView}) so the compiler can see {@code cell.getItem()}'s result
      * is exactly the type {@code cell.updateItem} expects.
      */
-    private static <T> void forceUpdate(@Nullable ColumnListCell<T> cell) {
-        if (cell != null && !cell.isEmpty()) {
-            cell.updateItem(cell.getItem(), false);
-        }
-    }
-
-    /**
-     * The {@link TileCell} counterpart of {@link #forceUpdate(ColumnListCell)}.
-     */
-    private static <T> void forceUpdate(@Nullable TileCell<T> cell) {
+    private static <T> void forceUpdate(@Nullable AbstractColumnCell<T> cell) {
         if (cell != null && !cell.isEmpty()) {
             cell.updateItem(cell.getItem(), false);
         }

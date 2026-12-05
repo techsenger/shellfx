@@ -80,6 +80,8 @@ public class FileColumnBuilder {
             @Override
             protected HBox buildEditGraphic() {
                 var box = new HBox(iconView, getTextField());
+                // the same gap as between the icon and the text, so the text does not move when the editing starts
+                box.setSpacing(getGraphicTextGap());
                 return box;
             }
 

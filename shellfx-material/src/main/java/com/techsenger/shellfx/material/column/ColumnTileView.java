@@ -259,7 +259,7 @@ public class ColumnTileView<T> extends AbstractColumnView<T> {
 
         private void createCell() {
             var cell = this.tileView.getCellFactory().call((ColumnTileView) this.tileView);
-            cell.setTileView((ColumnTileView) this.tileView);
+            cell.setView(this.tileView);
             var width = tileView.computeCellWidth();
             if (width >= 0) {
                 updateCellWidth(cell, width);
@@ -520,6 +520,7 @@ public class ColumnTileView<T> extends AbstractColumnView<T> {
         this.virtualFlow.scrollTo(rowIndex);
     }
 
+    @Override
     public void edit(int cellIndex) {
         if (!isEditable() || getEditingCellIndex() != -1) {
             return;
@@ -731,9 +732,7 @@ public class ColumnTileView<T> extends AbstractColumnView<T> {
         }
     }
 
-    /**
-     * This method makes entire cell visible and is called when user clicks mouse, so, the cell exists and visible.
-     */
+    @Override
     void scrollToSelected() {
         var selectedIndex = getSelectionModel().getSelectedIndex();
         var rowIndex = resolveRowIndex(selectedIndex);

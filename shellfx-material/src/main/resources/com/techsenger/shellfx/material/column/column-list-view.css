@@ -44,20 +44,27 @@
     -fx-text-fill: -color-fg-default;
 }
 
+/* the cell draws the border of the text field, so the text does not move when the editing starts or ends */
+.column-list-view .column > .cell:editing,
 .column-list-view .column > .cell:selected:editing {
-    -fx-background-color: transparent;
+    -fx-background-color: -color-accent-emphasis, -color-bg-default;
+    -fx-background-insets: 0, 1;
 }
 
 .column-list-view .column > .cell > .box {
-    -fx-spacing: 0.25em;
     -fx-alignment: center_left;
-/*    -fx-background-color: -color-bg-default;*/
 }
 
-.column-list-view .column > .cell > .box > .text-field {
-    -fx-background-insets: 0, 1, 2;
-    -fx-background-color: -color-bg-default, -color-accent-emphasis, -color-bg-default;
-    -fx-padding: 1px 4px 1px 4px;
+.column-list-view .column > .cell > .box > .text-field,
+.column-list-view .column > .cell > .box > .text-field:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-min-height: 0;
+    -fx-pref-height: -1;
+    -fx-max-height: 100000;
 }
 
 .density-s .column-list-view .column > .cell {
