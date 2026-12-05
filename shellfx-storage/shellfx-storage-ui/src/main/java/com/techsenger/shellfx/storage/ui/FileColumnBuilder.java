@@ -26,6 +26,7 @@ import java.time.Year;
 import java.util.Comparator;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.text.Font;
 
@@ -58,8 +59,15 @@ public class FileColumnBuilder {
 
             private final FontIconView iconView = new FontIconView();
 
+            private final Tooltip tooltip = new Tooltip();
+
             private final FileCellUpdater updater = new FileCellUpdater(file ->
                     DecorationCellUtils.updateDecoration(this, iconView, decorator.getDecoration(file)));
+
+            {
+                // the full name is shown only when the width of the column cuts it
+                tooltipProperty().bind(textTruncatedProperty().map(truncated -> truncated ? tooltip : null));
+            }
 
             @Override
             public void updateItem(StorageFile file, boolean empty) {
@@ -74,6 +82,7 @@ public class FileColumnBuilder {
                     updater.observe(file, decorator::decorationValue);
                     setGraphic(iconView);
                     setText(file.getName());
+                    tooltip.setText(file.getName());
                 }
             }
 

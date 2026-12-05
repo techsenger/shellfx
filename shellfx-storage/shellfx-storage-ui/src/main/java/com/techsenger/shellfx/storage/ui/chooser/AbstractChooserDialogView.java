@@ -192,6 +192,8 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
         private final FontIconView iconView = new FontIconView();
 
+        private final Tooltip tooltip = new Tooltip();
+
         private final FileCellUpdater updater = new FileCellUpdater(file ->
                 DecorationCellUtils.updateDecoration(this, iconView, fileDecorator.getDecoration(file)));
 
@@ -204,6 +206,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             });
             setManualEdit(true);
             setContextMenu(itemContextMenu);
+            tooltipProperty().bind(textTruncatedProperty().map(truncated -> truncated ? tooltip : null));
         }
 
         @Override
@@ -230,6 +233,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
                 updater.observe(item, fileDecorator::decorationValue);
                 setGraphic(iconView);
                 setText(item.getName());
+                tooltip.setText(item.getName());
             }
             super.updateItem(item, empty);
         }

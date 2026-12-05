@@ -21,14 +21,14 @@
 .chooser-dialog .column-list-view .column {
     -fx-min-width: 15em;
     -fx-pref-width: -1;
-    -fx-max-width: 100000;
+    -fx-max-width: 20em;
 }
 
 .chooser-dialog .column-list-view .column > .cell {
     -fx-graphic-text-gap: 0.4em;
     -fx-min-width: 15em;
     -fx-pref-width: -1;
-    -fx-max-width: 100000;
+    -fx-max-width: 20em;
 }
 
 .chooser-dialog .table-view .table-row-cell {
