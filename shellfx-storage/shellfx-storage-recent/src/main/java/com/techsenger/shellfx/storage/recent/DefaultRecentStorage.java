@@ -193,8 +193,12 @@ public final class DefaultRecentStorage implements RecentStorage {
     @Override
     public List<StorageFile> getDirectories(URI uri, OperationType operationType) throws NoSuchFileException {
         requireRoot(uri);
+        var result = snapshot().stream()
+                .filter(entry -> entry.entryType() == FileEntryType.DIRECTORY)
+                .map(this::buildEntryFile)
+                .collect(Collectors.toCollection(ArrayList::new));
         listenerSupport.notifyListeners(uri, FileOperations.LIST, operationType);
-        return new ArrayList<>();
+        return result;
     }
 
     @Override
@@ -210,8 +214,7 @@ public final class DefaultRecentStorage implements RecentStorage {
             throws NoSuchFileException {
         // Recorded entries (files and directories alike) are terminal rows in this flat facade - none of them
         // expand into further children within the Recent listing itself, so a recursive listing is always
-        // identical to the flat one; getDirectories() above returning empty is the other half of that
-        // invariant.
+        // identical to the flat one.
         return getFiles(uri, operationType);
     }
 

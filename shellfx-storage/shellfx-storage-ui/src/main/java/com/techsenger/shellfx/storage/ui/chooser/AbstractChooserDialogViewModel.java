@@ -740,10 +740,11 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      */
     private void navigateTo(FileStorage storage, URI uri, @Nullable StorageFile selectedFile,
             Consumer<StorageFile> historyChange) {
+        var target = resolveStorage(storage, uri);
         var previous = this.directory.get();
         var previousSelection = computeFile();
         var token = startLoading();
-        this.navigationStorage = storage;
+        this.navigationStorage = target;
         this.navigationUri = uri;
         this.navigationHistoryChange = historyChange;
         Consumer<@Nullable Exception> onFailed = cause ->
@@ -765,11 +766,24 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
                 });
             }
         };
-        if (uri.equals(storage.getUri())) {
-            tasks.add(fileProvider.provideRootAsync(storage, onLoaded, onFinished));
+        if (uri.equals(target.getUri())) {
+            tasks.add(fileProvider.provideRootAsync(target, onLoaded, onFinished));
         } else {
-            tasks.add(fileProvider.provideFileAsync(storage, uri, OperationType.PRIMARY, onLoaded, onFinished));
+            tasks.add(fileProvider.provideFileAsync(target, uri, OperationType.PRIMARY, onLoaded, onFinished));
         }
+    }
+
+    /**
+     * Returns the storage to open the URI in. An entry of the recent storage is opened in the storage that holds its
+     * file; if there is none, the recent storage is kept, so the opening fails and the user is told so.
+     */
+    private FileStorage resolveStorage(FileStorage storage, URI uri) {
+        if (storage.getCategory() != StorageCategory.RECENT || uri.equals(storage.getUri())) {
+            return storage;
+        }
+        return FileStorageUtils.findByUri(storageProvider.getStorages(), uri)
+                .filter(found -> found != storage)
+                .orElse(storage);
     }
 
     /**
