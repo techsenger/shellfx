@@ -232,7 +232,6 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
         var places = new ArrayList<Place>();
         var storages = new ArrayList<>(storageRegistry.getSystemStorages());
         storages.addAll(storageRegistry.getCustomStorages());
-        storageRegistry.getRecentStorage().ifPresent(storages::add);
         for (var storage : storages) {
             places.add(new Place(null, storage.getName(), storage.getRoot()));
         }
@@ -256,6 +255,10 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
         for (var personalDirectory : PersonalDirectories.getAll()) {
             addPersonalPlace(places, personalDirectory);
         }
+        storageRegistry.getRecentStorage().ifPresent(storage -> {
+            var place = new Place(storage.getIconProvider().getBaseIcon(), storage.getName(), storage.getRoot());
+            places.add(place);
+        });
         return places;
     }
 
