@@ -862,9 +862,14 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         clearNavigation();
         this.directory.set(newDirectory);
         showDirectoryInChildren(newDirectory);
+        // all the files of the directory are counted, as the popup of the location bar shows them all
+        var hasDirectories = new AtomicBoolean();
         tasks.add(fileProvider.provideFilesAsync(newDirectory.getStorage(), newDirectory.getUri(),
                 OperationType.PRIMARY,
                 storageFiles -> {
+                    if (storageFiles.stream().anyMatch(f -> f.isDirectory() || f.isDirectoryLink())) {
+                        hasDirectories.set(true);
+                    }
                     prepareToShow(storageFiles);
                     UiExecutor.execute(() -> {
                         if (isCurrent(token)) {
@@ -877,6 +882,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
                         return;
                     }
                     if (result.getStatus() == AsyncStatus.SUCCESS) {
+                        getComposer().getLocationBarPort().setLeafDirectory(!hasDirectories.get());
                         if (historyChange != null) {
                             historyChange.accept(newDirectory);
                         }

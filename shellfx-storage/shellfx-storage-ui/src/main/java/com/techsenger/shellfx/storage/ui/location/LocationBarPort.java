@@ -57,4 +57,16 @@ public interface LocationBarPort extends AreaPort, ActionFileOwnerPort {
     void setDirectory(StorageFile directory);
 
     ObjectProperty<@Nullable StorageFile> directoryProperty();
+
+    /**
+     * Tells whether the directory has no directories in it, so that nothing is shown after its segment. It is
+     * {@code true} until the owner finds out otherwise, and becomes {@code true} again whenever the directory changes.
+     *
+     * @return {@code true} if the arrow after the last segment is hidden
+     */
+    boolean isLeafDirectory();
+
+    void setLeafDirectory(boolean leafDirectory);
+
+    BooleanProperty leafDirectoryProperty();
 }

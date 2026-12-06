@@ -124,8 +124,9 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
 
     /**
      * The trailing arrow for each segment, including the last, whose arrow lets the user browse its children
-     * without entering edit mode. When segments collapse starting at index {@code t}, {@code
-     * arrowNodes.get(t - 1)} connects the ellipsis to the first visible segment.
+     * without entering edit mode; the last one is visible only if its directory has directories, but its place is
+     * always reserved. When segments collapse starting at index {@code t}, {@code arrowNodes.get(t - 1)} connects
+     * the ellipsis to the first visible segment.
      */
     private final List<Node> arrowNodes = new ArrayList<>();
 
@@ -252,6 +253,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
                 applyFit();
             }
         });
+        viewModel.leafDirectoryProperty().addListener((obs, oldV, newV) -> updateLastArrowVisibility());
         ValueUtils.callAndAddListener(viewModel.showStorageIconProperty(), (ov, oldV, newV) ->
                 applyShowStorageIcon(newV));
         viewModel.themeProperty().addListener((ov, oldV, newV) ->
@@ -303,7 +305,8 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
             segmentNodes.add(node);
             root.getChildren().add(insertionIndex++, node);
 
-            var arrow = createArrowNode(segment); // every segment gets a trailing arrow, including the last
+            // every segment gets a trailing arrow node; the last one may stay invisible
+            var arrow = createArrowNode(segment);
             arrow.setManaged(false);
             arrow.setVisible(false);
             arrowNodes.add(arrow);
@@ -325,8 +328,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         var fullWidth = widthFor(0, n, SPACING);
         var t = 0;
         if (fullWidth > availableWidth) {
-            t = n - 1; // fallback: always show at least the last segment (and its trailing arrow), even if
-                       // it still overflows
+            t = n - 1; // fallback: always show at least the last segment, even if it still overflows
             for (int candidate = 1; candidate < n; candidate++) {
                 var candidateWidth = widthFor(candidate, n, SPACING);
                 if (candidateWidth <= availableWidth) {
@@ -358,6 +360,24 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         return width + spacing * (nodeCount - 1);
     }
 
+    /**
+     * Tells whether the arrow is invisible: the one after the last segment, when its directory has no directories. It
+     * still takes its place, so that showing it later does not move anything.
+     */
+    private boolean isArrowHidden(int index) {
+        return index == arrowNodes.size() - 1 && getViewModel().isLeafDirectory();
+    }
+
+    /**
+     * Shows or hides the last arrow only, as its place is reserved and the other nodes stay where they are.
+     */
+    private void updateLastArrowVisibility() {
+        if (!arrowNodes.isEmpty()) {
+            var last = arrowNodes.get(arrowNodes.size() - 1);
+            last.setVisible(last.isManaged() && !isArrowHidden(arrowNodes.size() - 1));
+        }
+    }
+
     private void setContentVisible(boolean visible) {
         ellipsisButton.setManaged(visible && firstVisibleIndex > 0);
         ellipsisButton.setVisible(visible && firstVisibleIndex > 0);
@@ -369,7 +389,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         for (int i = 0; i < arrowNodes.size(); i++) {
             var v = visible && i >= firstVisibleIndex - 1;
             arrowNodes.get(i).setManaged(v);
-            arrowNodes.get(i).setVisible(v);
+            arrowNodes.get(i).setVisible(v && !isArrowHidden(i));
         }
         trailingRegion.setManaged(visible);
         trailingRegion.setVisible(visible);

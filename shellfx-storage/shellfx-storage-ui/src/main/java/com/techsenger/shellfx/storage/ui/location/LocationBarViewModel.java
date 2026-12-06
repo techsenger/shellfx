@@ -73,6 +73,8 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
 
     private final ObjectProperty<@Nullable StorageFile> directory = new SimpleObjectProperty<>();
 
+    private final BooleanProperty leafDirectory = new SimpleBooleanProperty(true);
+
     private final ReadOnlyObjectWrapper<@Nullable StorageFile> actionFile = new ReadOnlyObjectWrapper<>();
 
     /**
@@ -163,6 +165,21 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     }
 
     @Override
+    public boolean isLeafDirectory() {
+        return leafDirectory.get();
+    }
+
+    @Override
+    public void setLeafDirectory(boolean leafDirectory) {
+        this.leafDirectory.set(leafDirectory);
+    }
+
+    @Override
+    public BooleanProperty leafDirectoryProperty() {
+        return leafDirectory;
+    }
+
+    @Override
     public @Nullable StorageFile getActionFile() {
         return actionFile.get();
     }
@@ -182,6 +199,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     protected void postInitialize() {
         super.postInitialize();
         settings.addListener(settingsListener);
+        directory.addListener((ov, oldV, newV) -> leafDirectory.set(true));
     }
 
     @Override
