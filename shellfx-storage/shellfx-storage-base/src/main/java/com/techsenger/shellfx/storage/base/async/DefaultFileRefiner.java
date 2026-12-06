@@ -16,13 +16,19 @@
 
 package com.techsenger.shellfx.storage.base.async;
 
+import com.techsenger.shellfx.storage.base.DefaultStorageFile;
 import com.techsenger.shellfx.storage.base.FileStorage;
+import com.techsenger.shellfx.storage.base.FileStorageType;
+import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.FileType;
 import com.techsenger.shellfx.storage.base.FileTypeResolver;
 import com.techsenger.shellfx.storage.base.OperationType;
+import com.techsenger.shellfx.storage.base.RecentStorage;
+import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageProvider;
 import java.io.IOException;
+import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,7 +42,10 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The default refiner: gives the regular files whose name is not enough their type by the start of the content, and
- * finds the targets of the links of a network storage, which are not resolved in the first phase. A subclass refines
+ * finds the targets of the links of a network storage, which are not resolved in the first phase. It also checks the
+ * entries of the recent storage against the storages that hold their files: an entry whose file exists is replaced
+ * with the real file, one whose file is gone is removed from the recent storage and from the list, and one whose
+ * storage can't be reached is left as it is, which is shown as unavailable. A subclass refines
  * more by overriding {@link #isRefinable} and {@link #refine}. It does not change a file in the background: what it
  * finds out is written by the refinement, on the UI thread.
  *
@@ -65,13 +74,13 @@ public class DefaultFileRefiner implements FileRefiner {
     /**
      * {@inheritDoc}
      *
-     * <p>The default accepts a regular file whose type is not known yet and a link of a network storage whose target
-     * is not known yet. A subclass that refines more overrides this together with {@link #refine} and keeps the answer
-     * of the superclass.
+     * <p>The default accepts a regular file whose type is not known yet, a link of a network storage whose target
+     * is not known yet and an entry of the recent storage. A subclass that refines more overrides this together with
+     * {@link #refine} and keeps the answer of the superclass.
      */
     @Override
     public boolean isRefinable(StorageFile file) {
-        return needsHeader(file) || LinkUtils.isDeferred(file);
+        return needsHeader(file) || LinkUtils.isDeferred(file) || isRecentEntry(file);
     }
 
     @Override
@@ -114,6 +123,9 @@ public class DefaultFileRefiner implements FileRefiner {
      */
     protected Runnable refine(StorageFile file) throws IOException {
         var actions = new ArrayList<Runnable>();
+        if (isRecentEntry(file)) {
+            actions.add(refineRecentEntry(file));
+        }
         if (needsHeader(file)) {
             var resolution = readType(file);
             actions.add(() -> FileTypeResolver.apply(file, resolution));
@@ -153,6 +165,10 @@ public class DefaultFileRefiner implements FileRefiner {
         }
     }
 
+    private boolean isRecentEntry(StorageFile file) {
+        return file.getStorage().getCategory() == StorageCategory.RECENT && !file.isRoot();
+    }
+
     private FileRefinement refineFile(StorageFile file) {
         try {
             return new FileRefinement(file, refine(file));
@@ -160,6 +176,45 @@ public class DefaultFileRefiner implements FileRefiner {
             logger.error("Couldn't refine the file {}", file.getUri(), ex);
             return new FileRefinement(file, () -> { });
         }
+    }
+
+    /**
+     * Checks an entry of the recent storage against the storage that holds its file, and returns the action that
+     * makes the entry that file. The action changes nothing for an entry whose storage is not found or can't be read,
+     * as the storage may be back, and for one whose file no longer exists, which is also forgotten by the recent
+     * storage; such an entry stays a file of the recent storage, which is shown as unavailable.
+     */
+    private Runnable refineRecentEntry(StorageFile entry) throws IOException {
+        if (!(entry.getStorage() instanceof RecentStorage recent)) {
+            throw new IllegalStateException("The storage of the recent entry is not a recent storage: " + entry);
+        }
+        var uri = entry.getUri();
+        var storage = FileStorageUtils.findByUri(storageProvider.getStorages(), uri);
+        if (storage.isEmpty() || storage.get() == recent) {
+            return () -> { };
+        }
+        try {
+            var real = storage.get().getFile(uri, OperationType.SECONDARY);
+            if (storage.get().getType() != FileStorageType.NETWORK && LinkUtils.isUnresolved(real)) {
+                LinkUtils.resolve(storageProvider.getStorages(), real);
+            }
+            return () -> copyValues(real, DefaultStorageFile.cast(entry));
+        } catch (NoSuchFileException ex) {
+            recent.remove(uri, OperationType.SECONDARY);
+            return () -> { };
+        }
+    }
+
+    private void copyValues(StorageFile source, DefaultStorageFile target) {
+        target.setStorage(source.getStorage());
+        target.setEntryType(source.getEntryType());
+        target.setSize(source.getSize());
+        target.setModifiedTime(source.getModifiedTime());
+        target.setCreatedTime(source.getCreatedTime());
+        target.setHidden(source.isHidden());
+        target.setVirtual(source.isVirtual());
+        target.setLink(source.getLink());
+        target.setExecutable(source.isExecutable());
     }
 
     private void refineQueue(Queue<StorageFile> queue, DefaultAsyncTask task, AtomicInteger remaining,

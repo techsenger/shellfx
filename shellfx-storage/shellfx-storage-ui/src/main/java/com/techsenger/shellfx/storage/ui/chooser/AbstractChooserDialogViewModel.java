@@ -40,6 +40,7 @@ import com.techsenger.shellfx.storage.base.FileEntryType;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.OperationType;
+import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageProvider;
 import com.techsenger.shellfx.storage.base.UriUtils;
@@ -479,7 +480,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      * @return {@code true} if the file was entered, {@code false} if it is not a directory or a link to one
      */
     protected boolean onNavigateDown(@Nullable StorageFile file) {
-        if (file == null) {
+        if (file == null || file.getStorage().getCategory() == StorageCategory.RECENT) {
+            // an entry of the recent storage is entered once it has become the real file of its own storage
             return false;
         }
         // a link is entered by going to the directory it points to, which may lie in another storage
