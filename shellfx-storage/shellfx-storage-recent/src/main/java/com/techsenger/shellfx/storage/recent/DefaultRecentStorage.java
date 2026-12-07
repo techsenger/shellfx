@@ -22,9 +22,11 @@ import com.techsenger.shellfx.storage.base.DefaultStorageFile;
 import com.techsenger.shellfx.storage.base.FileEntryType;
 import com.techsenger.shellfx.storage.base.FileOperation;
 import com.techsenger.shellfx.storage.base.FileOperations;
+import com.techsenger.shellfx.storage.base.FileState;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FormatException;
+import com.techsenger.shellfx.storage.base.LinkType;
 import com.techsenger.shellfx.storage.base.LocationConverter;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.PersonalDirectories;
@@ -52,6 +54,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.SequencedMap;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -274,6 +277,21 @@ public final class DefaultRecentStorage implements RecentStorage {
     }
 
     @Override
+    public Set<LinkType> getSupportedLinks() {
+        return Set.of();
+    }
+
+    @Override
+    public StorageFile createLink(URI uri, LinkType linkType, String name, URI target, OperationType operationType) {
+        throw new UnsupportedOperationException(READ_ONLY_MESSAGE);
+    }
+
+    @Override
+    public void updateLinkTarget(URI uri, URI target, OperationType operationType) {
+        throw new UnsupportedOperationException(READ_ONLY_MESSAGE);
+    }
+
+    @Override
     public void move(URI sourceUri, URI targetUri, OperationType operationType) throws NoSuchFileException,
             FileAlreadyExistsException, AccessDeniedException, IOException {
         throw new UnsupportedOperationException(READ_ONLY_MESSAGE);
@@ -383,12 +401,7 @@ public final class DefaultRecentStorage implements RecentStorage {
         listenerSupport.removeListener(listener);
     }
 
-    /**
-     * Replaces the recorded entries with the ones read from the data file.
-     *
-     * @param file the existing data file to read
-     * @throws Exception if the file cannot be read
-     */
+    @Override
     public void restore(Path file) throws Exception {
         var entries = new RecentEntriesReader().read(file);
         synchronized (entriesByUri) {
@@ -399,12 +412,7 @@ public final class DefaultRecentStorage implements RecentStorage {
         }
     }
 
-    /**
-     * Writes the recorded entries, in listing order, to the data file.
-     *
-     * @param file the data file to write, whose directory exists
-     * @throws Exception if the file cannot be written
-     */
+    @Override
     public void save(Path file) throws Exception {
         new RecentEntriesWriter().write(snapshot(), file);
     }
@@ -530,8 +538,8 @@ public final class DefaultRecentStorage implements RecentStorage {
 
     /**
      * Builds a file for {@code entry} from what was recorded about it: its name, type and URI. This storage knows no
-     * other storage, so the file provider finds the real file and lists it instead, or lists this one if the storage
-     * of the file can't be reached.
+     * other storage, so the file is pending, and the second phase makes it the real file, or failed if the file or its
+     * storage is gone.
      */
     private StorageFile buildEntryFile(RecentEntry entry) {
         var file = new DefaultStorageFile();
@@ -541,6 +549,7 @@ public final class DefaultRecentStorage implements RecentStorage {
         file.setUri(URI.create(entry.uri()));
         file.setType(entry.type());
         file.setVirtual(true);
+        file.setState(FileState.PENDING);
         return file;
     }
 

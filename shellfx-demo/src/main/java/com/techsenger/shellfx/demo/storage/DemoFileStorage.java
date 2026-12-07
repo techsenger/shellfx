@@ -23,6 +23,7 @@ import com.techsenger.shellfx.storage.base.FileOperations;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.FormatException;
+import com.techsenger.shellfx.storage.base.LinkType;
 import com.techsenger.shellfx.storage.base.LocationConverter;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageCategory;
@@ -35,6 +36,7 @@ import java.nio.charset.Charset;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -223,6 +225,21 @@ public final class DemoFileStorage extends AbstractFileStorage {
 
     @Override
     public void renameFile(URI uri, String newName, OperationType operationType) {
+        throw new UnsupportedOperationException("The demo storage is read-only");
+    }
+
+    @Override
+    public Set<LinkType> getSupportedLinks() {
+        return Set.of();
+    }
+
+    @Override
+    public StorageFile createLink(URI uri, LinkType linkType, String name, URI target, OperationType operationType) {
+        throw new UnsupportedOperationException("The demo storage is read-only");
+    }
+
+    @Override
+    public void updateLinkTarget(URI uri, URI target, OperationType operationType) {
         throw new UnsupportedOperationException("The demo storage is read-only");
     }
 

@@ -67,7 +67,8 @@ public class TextFieldTableCell<S, T> extends TableCell<S, T> {
     @Override
     public void startEdit() {
         super.startEdit();
-        if (getItem() == null) {
+        // the table may refuse to start the editing: then the cell must not look as if it were edited
+        if (!isEditing() || getItem() == null) {
             return;
         }
         if (textField == null) {

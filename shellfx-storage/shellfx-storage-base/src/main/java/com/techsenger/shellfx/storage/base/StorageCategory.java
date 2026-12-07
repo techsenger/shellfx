@@ -29,12 +29,18 @@ public enum StorageCategory {
     SYSTEM,
 
     /**
-     * A storage contributed once and kept for the lifetime of the application (e.g. an FTP or a cloud drive).
+     * The single storage that aggregates the recently used files of other storages; it is a {@link RecentStorage}.
      */
-    CUSTOM,
+    RECENT,
 
     /**
-     * The single storage that aggregates the recently used files of other storages.
+     * The single storage that holds the bookmarks of the user: groups of links to directories of other storages; it
+     * is a {@link BookmarkStorage}.
      */
-    RECENT
+    BOOKMARK,
+
+    /**
+     * A storage contributed once and kept for the lifetime of the application (e.g. an FTP or a cloud drive).
+     */
+    CUSTOM
 }

@@ -32,9 +32,11 @@ module com.techsenger.shellfx.storage.ui {
     requires com.google.errorprone.annotations;
 
     exports com.techsenger.shellfx.storage.ui;
+    exports com.techsenger.shellfx.storage.ui.bookmark;
     exports com.techsenger.shellfx.storage.ui.chooser;
     exports com.techsenger.shellfx.storage.ui.location;
     exports com.techsenger.shellfx.storage.ui.place;
+    exports com.techsenger.shellfx.storage.ui.registrars;
     exports com.techsenger.shellfx.storage.ui.slots;
     exports com.techsenger.shellfx.storage.ui.style;
     exports com.techsenger.shellfx.storage.ui.view;

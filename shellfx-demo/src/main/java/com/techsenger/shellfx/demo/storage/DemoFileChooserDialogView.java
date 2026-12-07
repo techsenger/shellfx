@@ -16,7 +16,7 @@
 
 package com.techsenger.shellfx.demo.storage;
 
-import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
 import javafx.scene.control.Button;
 
@@ -27,8 +27,8 @@ import javafx.scene.control.Button;
  */
 public final class DemoFileChooserDialogView extends FileChooserDialogView<DemoFileChooserDialogViewModel> {
 
-    public DemoFileChooserDialogView(DemoFileChooserDialogViewModel viewModel, StylesheetRegistry stylesheetRegistry) {
-        super(viewModel, stylesheetRegistry);
+    public DemoFileChooserDialogView(DemoFileChooserDialogViewModel viewModel, ShellContext context) {
+        super(viewModel, context);
     }
 
     @Override

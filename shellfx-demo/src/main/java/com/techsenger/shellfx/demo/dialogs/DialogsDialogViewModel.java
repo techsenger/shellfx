@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.demo.dialogs;
 
+import com.techsenger.shellfx.base.registry.Registration;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.config.ConfigManager;
@@ -40,12 +41,19 @@ import com.techsenger.shellfx.dialogs.text.TextDialogConfig;
 import com.techsenger.shellfx.dialogs.text.TextDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogConfig;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
-import com.techsenger.shellfx.base.registry.Registration;
 import com.techsenger.shellfx.material.button.ResultButtonName;
+import com.techsenger.shellfx.storage.base.BookmarkStorage;
 import com.techsenger.shellfx.storage.base.FileStorage;
+import com.techsenger.shellfx.storage.base.LinkType;
+import com.techsenger.shellfx.storage.base.OperationType;
+import com.techsenger.shellfx.storage.base.UriUtils;
 import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
-import com.techsenger.shellfx.storage.base.registries.DefaultFileStorageRegistry;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogButtons;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogConfig;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogConfig;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.ChooserDialogConfig;
 import com.techsenger.shellfx.storage.ui.chooser.ChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogButtons;
@@ -53,6 +61,8 @@ import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogButtons;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserType;
+import java.io.IOException;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -86,7 +96,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     /**
      * The storages the choosers show: the system ones and, while the slow chooser is open, the demo one.
      */
-    private final FileStorageRegistry storageRegistry = new DefaultFileStorageRegistry();
+    private final FileStorageRegistry storageRegistry;
 
     /**
      * The registration of the demo storage of the slow chooser, removed when the chooser is closed or another one is
@@ -189,6 +199,9 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
             Map.entry(DialogType.SAVE_FILE, () -> showFileChooserDialog(FileChooserType.SAVE_AS)),
             Map.entry(DialogType.SAVE_FILE_SLOW, () -> showDemoFileChooserDialog()),
             Map.entry(DialogType.SELECT_FOLDER, () -> showDirectoryChooserDialog()),
+            Map.entry(DialogType.ADD_BOOKMARK, () -> showAddBookmarkDialog()),
+            Map.entry(DialogType.EDIT_BOOKMARK, () -> showEditBookmarkDialog()),
+            Map.entry(DialogType.BOOKMARKS, () -> showBookmarksDialog()),
             Map.entry(DialogType.PAGE, () -> showPagedDialog(PageMenuType.FLAT)),
             Map.entry(DialogType.TREE_PAGE, () -> showPagedDialog(PageMenuType.TREE))
     );
@@ -196,6 +209,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     public DialogsDialogViewModel(DialogsDialogParams params) {
         super(params);
         this.configManager = params.getManager();
+        this.storageRegistry = params.getStorageRegistry();
     }
 
     @Override
@@ -228,7 +242,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     private void showFileChooserDialog(FileChooserType type) {
         var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
         var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                type, storageRegistry);
+                storageRegistry, configManager, type);
         var dialog = getComposer().openFileChooserDialog(params);
         var mainButton = type == FileChooserType.OPEN ? FileChooserDialogButtons.OPEN : FileChooserDialogButtons.SAVE;
         setChooserResultHandler(dialog, mainButton, null);
@@ -238,7 +252,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     private void showDirectoryChooserDialog() {
         var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
         var params = new DirectoryChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                storageRegistry);
+                storageRegistry, configManager);
         var dialog = getComposer().openDirectoryChooserDialog(params);
         setChooserResultHandler(dialog, DirectoryChooserDialogButtons.SELECT, null);
         dialog.setVisible(true);
@@ -256,7 +270,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
         unregisterDemoStorage();
         this.demoStorageRegistration = storageRegistry.registerCustomStorage(demoStorage);
         var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                FileChooserType.SAVE_AS, storageRegistry);
+                storageRegistry, configManager, FileChooserType.SAVE_AS);
         params.setFileRefiner(new DemoFileRefiner(demoStorages));
         params.setTwoPhaseSortPolicy(TwoPhaseSortPolicy.AFTER_EACH_PHASE);
         // the demo storage is a network one, so the dialog does not pick it as the local default
@@ -284,6 +298,67 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
                 onClosed.run();
             }
         });
+    }
+
+    /**
+     * Shows the dialog for the root of the primary storage: the one that adds a bookmark of it, created on Add, or,
+     * if it has bookmarks, the one that edits them.
+     */
+    private void showAddBookmarkDialog() {
+        var dialog = getComposer().openAddBookmarkDialog(createBookmarkDialogParams());
+        dialog.setOnResult((buttonName) -> {
+            if (buttonName == AddBookmarkDialogButtons.ADD) {
+                var group = dialog.getGroup();
+                if (group != null) {
+                    try {
+                        var name = dialog.getName().trim();
+                        getBookmarkStorage().createLink(UriUtils.resolvePath(group.getUri(), name, false),
+                                LinkType.SOFT, name, URI.create(dialog.getUri().trim()), OperationType.PRIMARY);
+                    } catch (IOException ex) {
+                        System.out.println("The bookmark couldn't be added: " + ex);
+                    }
+                }
+            }
+            dialog.closeSafely();
+        });
+        dialog.setVisible(true);
+    }
+
+    private void showEditBookmarkDialog() {
+        var params = createBookmarkDialogParams();
+        if (getBookmarkStorage().getLinks(params.getDirectory().getUri()).isEmpty()) {
+            var alertParams = new AlertDialogParams(selectedWindowType.get(), getSettings(), AlertDialogType.WARNING);
+            var alert = getComposer().openAlertDialog(alertParams);
+            alert.setMessage("The directory has no bookmarks yet. Add one first.");
+            alert.setVisible(true);
+            return;
+        }
+        var dialog = getComposer().openEditBookmarkDialog(params);
+        dialog.setOnResult((buttonName) -> dialog.closeSafely());
+        dialog.setVisible(true);
+    }
+
+    /**
+     * Creates the params of the bookmark dialogs for the root of the primary storage, the directory they show.
+     */
+    private BookmarkDialogParams createBookmarkDialogParams() {
+        var directory = storageRegistry.getPrimaryStorage().orElseThrow().getRoot();
+        var config = configManager.getOrCreateConfig(BookmarkDialogConfig.class, BookmarkDialogConfig::new);
+        return new BookmarkDialogParams(config, selectedWindowType.get(), getSettings(), getBookmarkStorage(),
+                directory);
+    }
+
+    private BookmarkStorage getBookmarkStorage() {
+        return storageRegistry.getBookmarkStorage().orElseThrow();
+    }
+
+    private void showBookmarksDialog() {
+        var config = configManager.getOrCreateConfig(BookmarksDialogConfig.class, BookmarksDialogConfig::new);
+        var params = new BookmarksDialogParams(config, selectedWindowType.get(), getSettings(), storageRegistry,
+                configManager);
+        var dialog = getComposer().openBookmarksDialog(params);
+        dialog.setOnResult((buttonName) -> dialog.closeSafely());
+        dialog.setVisible(true);
     }
 
     private void showPagedDialog(PageMenuType menuType) {

@@ -17,13 +17,31 @@
 /*
     Author     : Pavel Castornii
 */
+/* the bar has a border like a text field, drawn by its background */
 .location-bar {
     -fx-spacing: 0;
-    -fx-padding: 0 2 0 2; /* TextField has the greatest height */
+    -fx-padding: 0; /* TextField has the greatest height */
     -fx-alignment: CENTER_LEFT;
+    -fx-background-color: -color-border-default, -color-bg-default;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4px, 3px;
 }
 
+/* the buttons are as tall as the bar, so their background is inset by the width of the border of the bar: a hovered
+   button does not cover the border */
+.location-bar > .button {
+    -fx-background-insets: 1 0 1 0, 1;
+}
+
+/* while the path is edited, the bar shows that it has the focus by an accent border, as a text field does */
 .location-bar:edit-mode {
+    -fx-background-color: -color-accent-emphasis, -color-bg-default;
+}
+
+/* the background of the bar does not inset the children, so the text field, which takes the whole height of the bar,
+   must be transparent not to cover the border */
+.location-bar > .text-field,
+.location-bar > .text-field:focused {
     -fx-background-color: transparent;
 }
 

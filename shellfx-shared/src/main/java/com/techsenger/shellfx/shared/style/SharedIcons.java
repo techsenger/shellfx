@@ -36,4 +36,8 @@ public interface SharedIcons {
     FontIcon<?> REG_EXP = new StyleFontIcon("reg-exp-icon");
 
     FontIcon<?> HIGHLIGHT = new StyleFontIcon("highlight-icon");
+
+    FontIcon<?> ADD = new StyleFontIcon("add-icon");
+
+    FontIcon<?> REMOVE = new StyleFontIcon("remove-icon");
 }

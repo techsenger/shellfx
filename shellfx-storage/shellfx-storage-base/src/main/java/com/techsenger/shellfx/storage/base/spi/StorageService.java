@@ -21,14 +21,15 @@ import com.techsenger.shellfx.storage.base.FileStorage;
 import java.util.List;
 
 /**
- * SPI for contributing the system storages, those discovered from the operating system, to the file storage registry.
+ * SPI for contributing storages to the file storage registry, which tells the role of a storage by its category. The
+ * storages of the system category are asked for again whenever the drives change, the others are taken once.
  *
  * @author Pavel Castornii
  */
-public interface SystemStorageService {
+public interface StorageService {
 
     /**
-     * Returns the latest system storages, asked again whenever the registry learns that the drives have changed.
+     * Returns the latest storages of this provider.
      *
      * <p>A storage that is equal to one given before must be that very instance, as the registry follows storages
      * by their listeners; a new instance is given only if something of the storage has changed. The identifiers

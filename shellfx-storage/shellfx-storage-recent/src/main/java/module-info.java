@@ -22,8 +22,6 @@ module com.techsenger.shellfx.storage.recent {
     requires com.techsenger.shellfx.storage.base;
     requires java.xml;
 
-    exports com.techsenger.shellfx.storage.recent;
-
-    provides com.techsenger.shellfx.storage.base.spi.RecentStorageService
+    provides com.techsenger.shellfx.storage.base.spi.StorageService
             with com.techsenger.shellfx.storage.recent.RecentStorageProvider;
 }

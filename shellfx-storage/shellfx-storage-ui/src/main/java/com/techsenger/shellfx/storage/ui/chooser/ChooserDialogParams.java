@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
@@ -39,6 +40,8 @@ public class ChooserDialogParams extends DialogParams {
 
     private final FileStorageRegistry storageRegistry;
 
+    private final ConfigManager configManager;
+
     private @Nullable FileProvider fileProvider;
 
     private @Nullable FileRefiner fileRefiner;
@@ -56,15 +59,21 @@ public class ChooserDialogParams extends DialogParams {
      * @param windowType the type of the window
      * @param settings the settings
      * @param storageRegistry the registry of the storages the user can choose from and that the places list
+     * @param configManager the manager that gives the configs of the dialogs the dialog opens
      */
     public ChooserDialogParams(ChooserDialogConfig config, WindowType windowType,
-            ShellSettings settings, FileStorageRegistry storageRegistry) {
+            ShellSettings settings, FileStorageRegistry storageRegistry, ConfigManager configManager) {
         super(config, windowType, settings);
         this.storageRegistry = storageRegistry;
+        this.configManager = configManager;
     }
 
     public FileStorageRegistry getStorageRegistry() {
         return storageRegistry;
+    }
+
+    public ConfigManager getConfigManager() {
+        return configManager;
     }
 
     public @Nullable FileProvider getFileProvider() {
@@ -146,6 +155,7 @@ public class ChooserDialogParams extends DialogParams {
         super.validate();
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(storageRegistry);
+        Objects.requireNonNull(configManager);
         Objects.requireNonNull(twoPhaseSortPolicy);
         Objects.requireNonNull(customGroups);
     }

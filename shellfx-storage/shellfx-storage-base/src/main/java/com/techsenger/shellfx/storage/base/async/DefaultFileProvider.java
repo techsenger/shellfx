@@ -16,6 +16,8 @@
 
 package com.techsenger.shellfx.storage.base.async;
 
+import com.techsenger.shellfx.storage.base.DefaultStorageFile;
+import com.techsenger.shellfx.storage.base.FileState;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileTypeResolver;
@@ -32,10 +34,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The default provider: lists the files and completes what is quick to find out. A regular file gets its type by
- * the name, and a file whose name is not enough is left to the refiner. The links of a storage that is not a network
- * one are resolved here, which may lead to another storage, while those of a network storage are left to the refiner.
- * A subclass completes more by overriding {@link #prepare}, and loads in its own way with {@link #provideAsync}. A
- * file that can't be completed is logged and given as it is.
+ * the name, and a file whose name is not enough is made pending, for the refiner. The links of a storage that is not
+ * a network one are resolved here, which may lead to another storage, and a link whose target can't be got is made
+ * failed; the links of a network storage are made pending. A file the storage itself made pending or failed is left as
+ * it is. A subclass completes more by overriding {@link #prepare}, and loads in its own way with
+ * {@link #provideAsync}. A file that can't be completed is logged and given as it is.
  *
  * @author Pavel Castornii
  */
@@ -130,20 +133,40 @@ public class DefaultFileProvider implements FileProvider {
     }
 
     /**
-     * Completes a file listed by a storage, on the calling thread, before it is given to the client. The default gives
-     * a regular file its type by the name and finds the target of a link of a storage that is not a network one. A
-     * subclass completes whatever else it can tell at once in the same way, and keeps what the superclass does.
+     * Completes a file listed by a storage, on the calling thread, before it is given to the client, and makes pending
+     * what is left to the second phase. The default gives a regular file its type by the name and finds the target of
+     * a link of a storage that is not a network one. A subclass completes whatever else it can tell at once in the
+     * same way, and keeps what the superclass does.
      *
      * @param storage the storage that holds the file
      * @param file the file listed by the storage
-     * @throws IOException if the file can't be completed, which makes the file failed
+     * @throws IOException if the file can't be completed, which is logged
      */
     protected void prepare(FileStorage storage, StorageFile file) throws IOException {
-        if (file.isFile()) {
-            FileTypeResolver.apply(file, FileTypeResolver.resolveByName(file.getName()));
+        if (file.getState() != FileState.READY) {
+            // the storage has already told that the file is to be completed later, or that it can't be
+            return;
         }
-        if (storage.getType() != FileStorageType.NETWORK && LinkUtils.isUnresolved(file)) {
-            LinkUtils.resolve(storageProvider.getStorages(), file);
+        var defaultFile = DefaultStorageFile.cast(file);
+        if (file.isFile()) {
+            var resolution = FileTypeResolver.resolveByName(file.getName());
+            FileTypeResolver.apply(file, resolution);
+            if (resolution == null && !file.isVirtual()) {
+                // the name is not enough, so the type is read from the start of the content in the second phase
+                defaultFile.setState(FileState.PENDING);
+            }
+        }
+        if (LinkUtils.isUnresolved(file)) {
+            if (storage.getType() == FileStorageType.NETWORK) {
+                // finding the target may be slow, so it is left to the second phase
+                defaultFile.setState(FileState.PENDING);
+            } else {
+                try {
+                    LinkUtils.setTarget(file, LinkUtils.getTarget(storageProvider.getStorages(), file));
+                } catch (IOException ex) {
+                    defaultFile.setFailed(ex.getClass());
+                }
+            }
         }
     }
 

@@ -19,6 +19,7 @@ package com.techsenger.shellfx.demo.storage;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.storage.base.DefaultStorageFile;
 import com.techsenger.shellfx.storage.base.FileEntryType;
+import com.techsenger.shellfx.storage.base.FileState;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import java.net.URI;
 
@@ -34,8 +35,6 @@ public final class DemoFile extends DefaultStorageFile {
 
     private final long finalModifiedTime;
 
-    private volatile boolean pending;
-
     DemoFile(FileStorage storage, URI uri, String name, boolean directory, @Nullable Long size,
             long modifiedTime, boolean pending) {
         setStorage(storage);
@@ -44,15 +43,12 @@ public final class DemoFile extends DefaultStorageFile {
         setEntryType(directory ? FileEntryType.DIRECTORY : FileEntryType.FILE);
         this.finalSize = size;
         this.finalModifiedTime = modifiedTime;
-        this.pending = pending;
-        if (!pending) {
+        if (pending) {
+            setState(FileState.PENDING);
+        } else {
             setSize(size);
             setModifiedTime(modifiedTime);
         }
-    }
-
-    boolean isPending() {
-        return pending;
     }
 
     /**
@@ -61,6 +57,5 @@ public final class DemoFile extends DefaultStorageFile {
     void complete() {
         setSize(finalSize);
         setModifiedTime(finalModifiedTime);
-        this.pending = false;
     }
 }

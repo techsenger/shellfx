@@ -14,24 +14,26 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.storage.base.spi;
+package com.techsenger.shellfx.storage.bookmark;
 
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.storage.base.FileStorage;
+import com.techsenger.shellfx.storage.base.spi.StorageService;
 import java.util.List;
 
 /**
- * SPI for contributing custom storages, those that are neither system nor recent, to the file storage registry once,
- * at its creation. A storage that appears later is registered with the registry directly.
+ * Contributes the single {@link DefaultBookmarkStorage} instance to the file storage registry. The instance is static,
+ * not per provider instance (the service loader creates a new one at every load), so every load gives the same
+ * storage. The static state is per class loader, which is what a module layer is.
  *
  * @author Pavel Castornii
  */
-public interface CustomStorageService {
+public final class BookmarkStorageProvider implements StorageService {
 
-    /**
-     * Returns the custom storages of this provider.
-     *
-     * @return the storages, never {@code null}, may be empty
-     */
-    @Unmodifiable List<FileStorage> getStorages();
+    private static final DefaultBookmarkStorage INSTANCE = new DefaultBookmarkStorage();
+
+    @Override
+    public @Unmodifiable List<FileStorage> getStorages() {
+        return List.of(INSTANCE);
+    }
 }

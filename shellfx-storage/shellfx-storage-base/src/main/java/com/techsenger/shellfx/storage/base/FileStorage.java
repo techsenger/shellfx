@@ -25,7 +25,9 @@ import java.nio.charset.Charset;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.NoSuchFileException;
+import java.nio.file.NotLinkException;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Represents a storage backend that provides access to a hierarchical file system.
@@ -67,7 +69,7 @@ import java.util.List;
  * <p><b>Listeners.</b> Every method that reaches the storage takes an {@link OperationType} and, once the operation
  * has succeeded, reports it to the {@link StorageListener}s of the storage: {@link FileOperations#LIST} for the
  * listing methods and for looking up an entry (for the requested URI), {@link FileOperations#CREATE},
- * {@link FileOperations#RENAME} (for the new URI), {@link FileOperations#READ}, {@link FileOperations#WRITE} and
+ * {@link FileOperations#UPDATE} (for the new URI), {@link FileOperations#READ}, {@link FileOperations#WRITE} and
  * {@link FileOperations#DELETE}. A failed operation is not reported.
  *
  * <p><b>Appearance.</b> A storage is loaded dynamically, so only it knows what its icon is, given by
@@ -294,6 +296,53 @@ public interface FileStorage {
             throws NoSuchFileException, FileAlreadyExistsException, AccessDeniedException, IOException;
 
     /**
+     * Returns the kinds of links this storage can create with {@link #createLink}. A kind in the set may still fail
+     * to be created when the system refuses it, for instance for the lack of a privilege.
+     *
+     * @return the kinds of links, empty if the storage creates no links
+     */
+    Set<LinkType> getSupportedLinks();
+
+    /**
+     * Creates a link that leads to the target. A soft link may lead to a target that does not exist; a hard link
+     * needs an existing regular file of this storage.
+     *
+     * @param uri the URI of the link to create
+     * @param linkType the kind of the link, one of the supported links
+     * @param name the name of the link to create
+     * @param target the URI of the entry the link leads to
+     * @param operationType whether this call is a directly user-initiated action or a step of bulk/internal
+     *     machinery.
+     * @return the created link, never {@code null}
+     * @throws NoSuchFileException if the parent directory does not exist
+     * @throws FileAlreadyExistsException if an entry already exists at {@code uri}
+     * @throws AccessDeniedException if the caller lacks write permission for the parent
+     * @throws IOException if an I/O error occurs
+     * @throws UnsupportedOperationException if the storage doesn't support the kind of the link
+     * @throws IllegalArgumentException if the storage can't link to the target
+     */
+    StorageFile createLink(URI uri, LinkType linkType, String name, URI target, OperationType operationType)
+            throws NoSuchFileException, FileAlreadyExistsException, AccessDeniedException, IOException;
+
+    /**
+     * Makes a soft link lead to another target, keeping its name and its place. Reported as
+     * {@link FileOperations#UPDATE}.
+     *
+     * @param uri the URI of the soft link
+     * @param target the URI of the entry the link leads to after the change
+     * @param operationType whether this call is a directly user-initiated action or a step of bulk/internal
+     *     machinery.
+     * @throws NoSuchFileException if no entry exists at {@code uri}
+     * @throws NotLinkException if the entry at {@code uri} is not a soft link
+     * @throws AccessDeniedException if the caller lacks write permission
+     * @throws IOException if an I/O error occurs
+     * @throws UnsupportedOperationException if the storage creates no soft links
+     * @throws IllegalArgumentException if the storage can't link to the target
+     */
+    void updateLinkTarget(URI uri, URI target, OperationType operationType)
+            throws NoSuchFileException, NotLinkException, AccessDeniedException, IOException;
+
+    /**
      * Creates a virtual entry that has no real backing on this storage.
      *
      * <p>Virtual entries are used as lightweight placeholders — for example, a parent directory
@@ -307,10 +356,8 @@ public interface FileStorage {
     StorageFile createVirtual(@Nullable URI uri, FileEntryType entryType, String name);
 
     /**
-     * Renames the file or directory at {@code uri} to {@code newName}.
-     *
-     * <p>The entry is renamed within its current parent directory; moving to a different
-     * directory is not supported by this method.
+     * Renames the entry at {@code uri} to {@code newName}: a file, a directory or a link, which keeps its target.
+     * The entry stays in its parent directory, and is reported as {@link FileOperations#UPDATE} for its new URI.
      *
      * @param uri     the URI of the entry to rename
      * @param newName the new name (not a full path, just the file name)

@@ -35,11 +35,6 @@ public final class DemoFileRefiner extends DefaultFileRefiner {
     }
 
     @Override
-    public boolean isRefinable(StorageFile file) {
-        return super.isRefinable(file) || (file instanceof DemoFile demoFile && demoFile.isPending());
-    }
-
-    @Override
     protected Runnable refine(StorageFile file) throws IOException {
         if (file instanceof DemoFile demoFile && file.getStorage() instanceof DemoFileStorage storage) {
             storage.awaitRelease();

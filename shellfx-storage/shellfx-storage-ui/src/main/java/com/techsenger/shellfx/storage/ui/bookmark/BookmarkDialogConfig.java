@@ -14,24 +14,22 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.storage.ui.style;
+package com.techsenger.shellfx.storage.ui.bookmark;
+
+import com.techsenger.shellfx.core.dialog.DialogConfig;
+import java.io.Serial;
 
 /**
- * Tells whether the decoration a client asks for is the last one the file will get, or the second loading phase is
- * still to refine the file and decorate it again.
+ * The config shared by the dialogs that add a bookmark and edit the bookmarks of a directory.
  *
  * @author Pavel Castornii
  */
-public enum FileDecorationType {
+public class BookmarkDialogConfig extends DialogConfig {
 
-    /**
-     * The file is still to be refined, so it is decorated provisionally: it is shown with a pending icon instead of
-     * its own.
-     */
-    TEMP,
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-    /**
-     * The file needs no refining, or it has been refined, so what it is decorated with is final.
-     */
-    FINAL
+    public BookmarkDialogConfig() {
+        setWidth(450);
+    }
 }

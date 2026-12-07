@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
@@ -39,12 +40,13 @@ public class FileChooserDialogParams extends ChooserDialogParams {
      * @param config the config of the dialog
      * @param windowType the type of the window
      * @param settings the settings
-     * @param chooserType the type of the chooser
      * @param storageRegistry the registry of the storages the user can choose files from and that the places list
+     * @param configManager the manager that gives the configs of the dialogs the dialog opens
+     * @param chooserType the type of the chooser
      */
     public FileChooserDialogParams(ChooserDialogConfig config, WindowType windowType, ShellSettings settings,
-            FileChooserType chooserType, FileStorageRegistry storageRegistry) {
-        super(config, windowType, settings, storageRegistry);
+            FileStorageRegistry storageRegistry, ConfigManager configManager, FileChooserType chooserType) {
+        super(config, windowType, settings, storageRegistry, configManager);
         this.chooserType = chooserType;
     }
 

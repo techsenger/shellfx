@@ -19,8 +19,8 @@ package com.techsenger.shellfx.storage.base.async;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.storage.base.DefaultEntryLink;
 import com.techsenger.shellfx.storage.base.FileStorage;
-import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
+import com.techsenger.shellfx.storage.base.NoSuchStorageException;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import java.io.IOException;
@@ -46,55 +46,35 @@ public final class LinkUtils {
     }
 
     /**
-     * Tells whether the file is a link of a network storage whose target is not known yet. Such a link is left to the
-     * refiner, as finding its target may be slow.
-     *
-     * @param file the file
-     * @return {@code true} if the target of the link is to be found in the second phase
-     */
-    public static boolean isDeferred(StorageFile file) {
-        return file.getStorage().getType() == FileStorageType.NETWORK && isUnresolved(file);
-    }
-
-    /**
-     * Gets the target of a link from the storage that holds the resolved URI.
+     * Gets the target of a link from the storage that holds its resolved URI. If the target can't be got, the exception
+     * tells why, which is what a failed link records.
      *
      * @param storages the storages the target may lie in
      * @param file the file that is a link
-     * @return the target, or {@code null}, and the link is broken, if no storage holds it or nothing exists there
+     * @return the target, never {@code null}
+     * @throws NoSuchFileException if nothing exists at the end of the chain of links
+     * @throws NoSuchStorageException if no storage holds the end of the chain
      * @throws IOException if the storage can't be read
      */
-    public static @Nullable StorageFile findTarget(List<? extends FileStorage> storages, StorageFile file)
-            throws IOException {
+    public static StorageFile getTarget(List<? extends FileStorage> storages, StorageFile file) throws IOException {
         var link = file.getLink();
         var resolvedUri = link == null ? null : link.getResolvedUri();
         if (resolvedUri == null) {
-            return null;
+            throw new NoSuchFileException(file.getUri().toString());
         }
-        var storage = FileStorageUtils.findByUri(storages, resolvedUri);
-        if (storage.isEmpty()) {
-            // no storage holds the end of the chain
-            return null;
+        var storage = FileStorageUtils.findByUri(storages, resolvedUri)
+                .orElseThrow(() -> new NoSuchStorageException(resolvedUri.toString()));
+        var target = storage.getFile(resolvedUri, OperationType.SECONDARY);
+        if (!target.isLink()) {
+            return target;
         }
-        try {
-            return storage.get().getFile(resolvedUri, OperationType.SECONDARY);
-        } catch (NoSuchFileException ex) {
-            // nothing exists at the end of the chain
-            return null;
+        // the target is never a link itself, so a link at the end is replaced with what it leads to
+        var targetLink = target.getLink();
+        var end = targetLink == null ? null : targetLink.getTarget();
+        if (end == null) {
+            throw new NoSuchFileException(resolvedUri.toString());
         }
-    }
-
-    /**
-     * Finds the target of a link and sets it, which must be done on a thread that owns the file, as it is not
-     * observable.
-     *
-     * @param storages the storages the target may lie in
-     * @param file the file that is a link
-     * @throws IOException if the storage can't be read
-     */
-    public static void resolve(List<? extends FileStorage> storages, StorageFile file)
-            throws IOException {
-        setTarget(file, findTarget(storages, file));
+        return end;
     }
 
     /**

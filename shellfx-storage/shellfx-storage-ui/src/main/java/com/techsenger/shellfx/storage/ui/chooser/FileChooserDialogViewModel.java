@@ -63,11 +63,10 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
         super(params);
         this.chooserType = params.getChooserType();
         this.fileName.set(params.getFileName());
+        // only a selected file gives its name: a directory, or no selection, keeps the name the user has
         fileProperty().addListener((obs, oldV, newV) -> {
             if (newV != null && !newV.isDirectory() && !newV.isDirectoryLink()) {
                 setFileName(newV.getName());
-            } else {
-                setFileName(null);
             }
         });
         extensionFilter.addListener((obs, oldV, newV) -> reload(getFile()));

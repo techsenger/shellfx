@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.demo.dialogs;
 
+import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.demo.storage.DemoFileChooserDialogView;
 import com.techsenger.shellfx.demo.storage.DemoFileChooserDialogViewModel;
 import com.techsenger.shellfx.demo.storage.DemoFileStorage;
@@ -24,7 +25,6 @@ import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.dialog.DialogView;
-import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
@@ -58,6 +58,17 @@ import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
 import com.techsenger.shellfx.dialogs.text.TextsDialogView;
 import com.techsenger.shellfx.dialogs.text.TextsDialogViewModel;
 import com.techsenger.shellfx.material.button.ResultButton;
+import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogView;
+import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogViewModel;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogParams;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogView;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogViewModel;
+import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogView;
+import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogViewModel;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogView;
@@ -148,7 +159,7 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         @Override
         public FileChooserDialogPort openFileChooserDialog(FileChooserDialogParams params) {
             var viewModel = new FileChooserDialogViewModel<>(params);
-            var dialogView = new FileChooserDialogView<>(viewModel, getStylesheetRegistry());
+            var dialogView = new FileChooserDialogView<>(viewModel, context);
             dialogView.initialize();
             addDialog(dialogView);
             return viewModel;
@@ -158,7 +169,7 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         public FileChooserDialogPort openDemoFileChooserDialog(
                 FileChooserDialogParams params, DemoFileStorage demoStorage) {
             var viewModel = new DemoFileChooserDialogViewModel(params, demoStorage);
-            var dialogView = new DemoFileChooserDialogView(viewModel, getStylesheetRegistry());
+            var dialogView = new DemoFileChooserDialogView(viewModel, context);
             dialogView.initialize();
             addDialog(dialogView);
             return viewModel;
@@ -167,7 +178,34 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         @Override
         public DirectoryChooserDialogPort openDirectoryChooserDialog(DirectoryChooserDialogParams params) {
             var viewModel = new DirectoryChooserDialogViewModel<>(params);
-            var dialogView = new DirectoryChooserDialogView<>(viewModel, getStylesheetRegistry());
+            var dialogView = new DirectoryChooserDialogView<>(viewModel, context);
+            dialogView.initialize();
+            addDialog(dialogView);
+            return viewModel;
+        }
+
+        @Override
+        public BookmarkDialogPort openAddBookmarkDialog(BookmarkDialogParams params) {
+            var viewModel = new AddBookmarkDialogViewModel<>(params);
+            var dialogView = new AddBookmarkDialogView<>(viewModel, getStylesheetRegistry());
+            dialogView.initialize();
+            addDialog(dialogView);
+            return viewModel;
+        }
+
+        @Override
+        public EditBookmarkDialogPort openEditBookmarkDialog(BookmarkDialogParams params) {
+            var viewModel = new EditBookmarkDialogViewModel<>(params);
+            var dialogView = new EditBookmarkDialogView<>(viewModel, getStylesheetRegistry());
+            dialogView.initialize();
+            addDialog(dialogView);
+            return viewModel;
+        }
+
+        @Override
+        public BookmarksDialogPort openBookmarksDialog(BookmarksDialogParams params) {
+            var viewModel = new BookmarksDialogViewModel<>(params);
+            var dialogView = new BookmarksDialogView<>(viewModel, context);
             dialogView.initialize();
             addDialog(dialogView);
             return viewModel;
@@ -200,8 +238,11 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
     private final ComboBox<WindowType> windowTypeComboBox =
             new ComboBox(FXCollections.observableArrayList(WindowType.values()));
 
-    public DialogsDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
-        super(viewModel, stylesheetRegistry);
+    private final ShellContext context;
+
+    public DialogsDialogView(VM viewModel, ShellContext context) {
+        super(viewModel, context.getStylesheetRegistry());
+        this.context = context;
     }
 
     @Override

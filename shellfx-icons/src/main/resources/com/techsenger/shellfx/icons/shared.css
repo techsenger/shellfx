@@ -41,3 +41,11 @@
 .font-icon-view.highlight-icon {
     -sfx-icon-code: 984658; /* marker */
 }
+
+.font-icon-view.add-icon {
+    -sfx-icon-code: 984085; /* plus */
+}
+
+.font-icon-view.remove-icon {
+    -sfx-icon-code: 983924; /* minus */
+}

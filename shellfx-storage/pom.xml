@@ -18,6 +18,7 @@
         <module>shellfx-storage-base</module>
         <module>shellfx-storage-system</module>
         <module>shellfx-storage-recent</module>
+        <module>shellfx-storage-bookmark</module>
         <module>shellfx-storage-ui</module>
         <module>shellfx-storage-icons</module>
     </modules>

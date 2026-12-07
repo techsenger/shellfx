@@ -22,6 +22,7 @@ import com.techsenger.shellfx.core.dialog.DialogConfig;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.util.Objects;
 
 /**
@@ -34,10 +35,14 @@ public class DialogsDialogParams extends DialogParams {
 
     private final ConfigManager manager;
 
-    public DialogsDialogParams(@Nullable DialogConfig config, ShellSettings settings, ConfigManager manager) {
+    private final FileStorageRegistry storageRegistry;
+
+    public DialogsDialogParams(@Nullable DialogConfig config, ShellSettings settings, ConfigManager manager,
+            FileStorageRegistry storageRegistry) {
         super(config, WindowType.NESTED, settings);
         this.settings = settings;
         this.manager = manager;
+        this.storageRegistry = storageRegistry;
     }
 
     public ShellSettings getSettings() {
@@ -48,10 +53,15 @@ public class DialogsDialogParams extends DialogParams {
         return manager;
     }
 
+    public FileStorageRegistry getStorageRegistry() {
+        return storageRegistry;
+    }
+
     @Override
     public void validate() {
         super.validate();
         Objects.requireNonNull(settings);
         Objects.requireNonNull(manager);
+        Objects.requireNonNull(storageRegistry);
     }
 }

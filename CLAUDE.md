@@ -48,10 +48,12 @@ material  (base UI elements, depends on base)
   ├── demo      (depends on everything; showcase app, not published — see publishing.plugin.exclusions)
   ├── storage-base   (depends on base; file-storage API, no UI: `FileStorage`, `StorageFile`, `async`, `spi`: the
   │                   services that contribute storages, `registries`: the file storage registry that collects them)
-  ├── storage-system (depends on storage-base, material; storages of the local machine and their `SystemStorageService`)
+  ├── storage-system (depends on storage-base, material; storages of the local machine and their `StorageService`)
   ├── storage-recent (depends on storage-base, material; the storage of recently used files)
+  ├── storage-bookmark (depends on storage-base, material; the storage of the bookmarks of the user)
   ├── storage-ui     (depends on storage-base, material, core, shared, dialogs; icons, styles and table helpers for
-  │                   files, LocationBar, PlacesArea, the file and directory choosers over `AbstractChooserDialog`)
+  │                   files, LocationBar, PlacesArea, the file and directory choosers over `AbstractChooserDialog`,
+  │                   the bookmark dialogs)
   └── storage-icons  (depends on material, icons; stylesheets with the icons of files and storages, optional like
                      the rest of storage)
 ```

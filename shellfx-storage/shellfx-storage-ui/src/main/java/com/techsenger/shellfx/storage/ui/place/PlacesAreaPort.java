@@ -62,6 +62,12 @@ public interface PlacesAreaPort extends AreaPort {
     DefaultPlaceGroup getStorageGroup();
 
     /**
+     * Returns the group of the bookmark groups of the user, which this area fills itself; it is shown only when the
+     * registry has a bookmark storage.
+     */
+    DefaultPlaceGroup getBookmarkGroup();
+
+    /**
      * Returns the groups of the application, shown after the storages in the order of the list. A group must be in the
      * list once; adding it twice is not supported.
      */
@@ -74,4 +80,20 @@ public interface PlacesAreaPort extends AreaPort {
     @Nullable Place getPlace();
 
     ReadOnlyObjectProperty<@Nullable Place> placeProperty();
+
+    /**
+     * Returns the group whose header the context menu was requested on, or {@code null} if it was requested on a
+     * place, so that the items of the menu know what to act on.
+     */
+    @Nullable PlaceGroup getActionGroup();
+
+    ReadOnlyObjectProperty<@Nullable PlaceGroup> actionGroupProperty();
+
+    /**
+     * Returns the place the context menu was requested on, or {@code null} if it was requested on the header of a
+     * group, so that the items of the menu know what to act on.
+     */
+    @Nullable Place getActionPlace();
+
+    ReadOnlyObjectProperty<@Nullable Place> actionPlaceProperty();
 }

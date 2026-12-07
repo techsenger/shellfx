@@ -21,7 +21,6 @@ import com.techsenger.shellfx.material.theme.Theme;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import java.util.Collection;
 import java.util.IdentityHashMap;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableValue;
@@ -44,8 +43,6 @@ public final class FileDecorator {
 
     private final FileStyleResolver styleResolver;
 
-    private final Function<? super StorageFile, FileDecorationType> typeResolver;
-
     private final Supplier<Theme> themeSupplier;
 
     private final ObservableMap<StorageFile, IconStyleDecoration> decorations =
@@ -56,14 +53,12 @@ public final class FileDecorator {
      *
      * @param iconResolver determines the icon of a file
      * @param styleResolver determines the style of a file
-     * @param typeResolver tells whether the decoration of a file is provisional or final at the moment it is decorated
      * @param themeSupplier supplies the theme the files are styled for
      */
     public FileDecorator(FileIconResolver iconResolver, FileStyleResolver styleResolver,
-            Function<? super StorageFile, FileDecorationType> typeResolver, Supplier<Theme> themeSupplier) {
+            Supplier<Theme> themeSupplier) {
         this.iconResolver = iconResolver;
         this.styleResolver = styleResolver;
-        this.typeResolver = typeResolver;
         this.themeSupplier = themeSupplier;
     }
 
@@ -99,9 +94,8 @@ public final class FileDecorator {
         if (decoration != null && decoration.style() != null) {
             return;
         }
-        var type = typeResolver.apply(file);
-        var icon = decoration != null ? decoration.icon() : iconResolver.resolve(file, type);
-        var style = styleResolver.resolve(file, type, themeSupplier.get());
+        var icon = decoration != null ? decoration.icon() : iconResolver.resolve(file);
+        var style = styleResolver.resolve(file, themeSupplier.get());
         decorations.put(file, new IconStyleDecoration(icon, style));
     }
 

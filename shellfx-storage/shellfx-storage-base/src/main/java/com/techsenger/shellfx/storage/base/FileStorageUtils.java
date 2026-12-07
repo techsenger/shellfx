@@ -23,6 +23,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -92,6 +93,18 @@ public final class FileStorageUtils {
             }
         }
         return local.stream().findFirst().orElseThrow(() -> new IllegalStateException("There is no local storage"));
+    }
+
+    /**
+     * Tells whether a listed directory has nothing to enter, which a location bar uses to hide the arrow of the last
+     * segment. A pending link may still turn out to lead to a directory, so it counts as one.
+     *
+     * @param children what the listing holds, without the entries that only stand for the parent directory
+     * @return {@code true} if there is no directory, no directory link and no pending link
+     */
+    public static boolean isLeaf(Collection<? extends StorageFile> children) {
+        return children.stream().noneMatch(f -> f.isDirectory() || f.isDirectoryLink()
+                || (f.isLink() && f.getState() == FileState.PENDING));
     }
 
     /**

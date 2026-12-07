@@ -17,8 +17,7 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.shellfx.core.window.WindowComposer;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogOpener;
 import com.techsenger.shellfx.storage.ui.location.LocationBarParams;
 import com.techsenger.shellfx.storage.ui.location.LocationBarPort;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
@@ -29,15 +28,7 @@ import com.techsenger.shellfx.storage.ui.place.PlacesAreaPort;
  *
  * @author Pavel Castornii
  */
-public interface ChooserDialogComposer extends WindowComposer {
-
-    /**
-     * Creates an alert dialog above the chooser.
-     *
-     * @param params the parameters of the alert dialog
-     * @return the port of the alert dialog, which is not visible yet
-     */
-    AlertDialogPort openAlertDialog(AlertDialogParams params);
+public interface ChooserDialogComposer extends WindowComposer, BookmarkDialogOpener {
 
     /**
      * Creates the location bar that shows the path of the current directory and puts it above the files; its port is

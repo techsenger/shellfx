@@ -36,6 +36,8 @@ import com.techsenger.shellfx.storage.ui.view.ActionFileOwnerView;
 import com.techsenger.toolkit.fx.value.ValueUtils;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 import javafx.collections.ListChangeListener;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
@@ -159,6 +161,8 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
 
     private @Nullable Controls<LocationBarView<VM>, ContextMenu> contextMenuControls;
 
+    private final StringProperty size = new SimpleStringProperty(StyleClasses.SIZE_M);
+
     /**
      * Creates the location bar whose segments have no context menu, for example in a modal dialog, where the items
      * that plugins contribute to the menu have nothing to act on.
@@ -203,6 +207,22 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         return root;
     }
 
+    /**
+     * Returns the size class of the bar and of its buttons, so the bar is as tall as the other controls of this size.
+     * One of {@code SIZE_L}, {@code SIZE_M} (the default), {@code SIZE_S} and {@code SIZE_XS}.
+     */
+    public String getSize() {
+        return size.get();
+    }
+
+    public void setSize(String size) {
+        this.size.set(size);
+    }
+
+    public StringProperty sizeProperty() {
+        return size;
+    }
+
     @Override
     protected Composer createComposer() {
         return new Composer();
@@ -213,7 +233,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         super.build();
         ellipsisButton.setManaged(false);
         ellipsisButton.setVisible(false);
-        ellipsisButton.getStyleClass().addAll(StyleClasses.SIZE_S, StyleClasses.SQUARE, Styles.FLAT);
+        ellipsisButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
         HBox.setHgrow(trailingRegion, Priority.ALWAYS);
         pathTextField.getStyleClass().add(StyleClasses.NO_BORDER);
         pathTextField.setManaged(true);
@@ -260,6 +280,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
                 applyShowStorageIcon(viewModel.isShowStorageIcon()));
         viewModel.getPathFiles().addListener((ListChangeListener<StorageFile>) change ->
                 applySegments(viewModel.getPathFiles()));
+        ValueUtils.callAndAddListener(size, (ov, oldV, newV) -> updateSize(oldV, newV));
         ValueUtils.callAndAddListener(viewModel.editModeProperty(), (ov, oldV, newV) -> {
             if (newV) {
                 applyEnterEditMode(viewModel.getEditText());
@@ -403,7 +424,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         var isStorage = segment.isRoot();
         var button = new Button(isStorage ? segment.getStorage().getName() : segment.getName());
         button.setMinWidth(Button.USE_PREF_SIZE);
-        button.getStyleClass().addAll("location-bar-segment", StyleClasses.SIZE_S, Styles.FLAT);
+        button.getStyleClass().addAll("location-bar-segment", getSize(), Styles.FLAT);
         if (isStorage) {
             button.getStyleClass().add("location-bar-storage");
             button.setGraphicTextGap(Spacing.getHorizontalThird());
@@ -428,7 +449,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
 
     private Node createArrowNode(StorageFile precedingSegment) {
         var button = new Button(null, new FontIconView(StorageIcons.MENU_RIGHT));
-        button.getStyleClass().addAll("location-bar-arrow", StyleClasses.SIZE_S, Styles.FLAT);
+        button.getStyleClass().addAll("location-bar-arrow", getSize(), Styles.FLAT);
         button.setOnMouseClicked(e -> {
             clickedButton = button;
             getViewModel().onArrowClicked(precedingSegment);
@@ -443,6 +464,26 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
                 button.setGraphic(createStorageIconView(segments.get(0)));
             } else {
                 button.setGraphic(null);
+            }
+        }
+    }
+
+    /**
+     * Gives the text field and the buttons the size of the bar. The buttons get new icons and the segments are
+     * recreated, as the size of an icon is fixed when the icon is first shown.
+     */
+    private void updateSize(@Nullable String oldSize, String newSize) {
+        if (oldSize != null) {
+            pathTextField.getStyleClass().remove(oldSize);
+            ellipsisButton.getStyleClass().remove(oldSize);
+        }
+        pathTextField.getStyleClass().add(newSize);
+        ellipsisButton.getStyleClass().add(newSize);
+        ellipsisButton.setGraphic(new FontIconView(StorageIcons.HORIZONTAL_DOTS));
+        if (!segments.isEmpty()) {
+            rebuildNodes();
+            if (!getViewModel().isEditMode()) {
+                applyFit();
             }
         }
     }

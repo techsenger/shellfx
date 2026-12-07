@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.storage.base;
 
 import com.techsenger.annotations.Nullable;
+import java.io.IOException;
 import java.net.URI;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
@@ -98,6 +99,29 @@ public interface StorageFile {
     ReadOnlyObjectProperty<@Nullable Long> modifiedTimeProperty();
 
     /**
+     * Returns how final the data of this entry is. A pending entry is completed by the second loading phase, which
+     * changes the state on the UI thread.
+     *
+     * @return the state, never {@code null}
+     */
+    FileState getState();
+
+    /**
+     * Returns the state as a property, which the second loading phase may change on the UI thread.
+     *
+     * @return the property of the state
+     */
+    ReadOnlyObjectProperty<FileState> stateProperty();
+
+    /**
+     * Returns the class of the exception this entry couldn't be completed with, which tells why, for instance that the
+     * target of a link is missing or that no storage holds it.
+     *
+     * @return the class, or {@code null} if the state is not {@link FileState#FAILED}
+     */
+    @Nullable Class<? extends IOException> getFailure();
+
+    /**
      * Returns the creation timestamp of this entry in milliseconds since the Unix epoch
      * (January 1, 1970, 00:00:00 UTC), or {@code null} if the value is unavailable.
      *
@@ -164,8 +188,8 @@ public interface StorageFile {
     @Nullable EntryLink getLink();
 
     /**
-     * Returns {@code true} if this entry is a link whose target exists and is a directory, which can be listed and
-     * opened like a directory although the link itself is not one. A broken link is not.
+     * Returns {@code true} if this entry is a link whose target is a directory, which can be listed and opened like a
+     * directory although the link itself is not one. The target of a pending link may only stand for the real one.
      *
      * @return {@code true} if this is a {@link #isLink() link} to a directory
      */

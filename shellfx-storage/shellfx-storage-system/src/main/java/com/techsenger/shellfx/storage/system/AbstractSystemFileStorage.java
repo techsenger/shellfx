@@ -26,6 +26,7 @@ import com.techsenger.shellfx.storage.base.FileOperations;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.InvalidFileException;
+import com.techsenger.shellfx.storage.base.LinkType;
 import com.techsenger.shellfx.storage.base.LocationConverter;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageCategory;
@@ -57,6 +58,7 @@ import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -69,6 +71,8 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
     private static final Logger logger = LoggerFactory.getLogger(AbstractSystemFileStorage.class);
 
     private static final int MAX_LINK_CHAIN = 40;
+
+    private static final Set<LinkType> supportedLinks = Set.of(LinkType.SOFT, LinkType.HARD);
 
     private final Factory<? extends DefaultStorageFile> fileFactory;
 
@@ -302,6 +306,58 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
     }
 
     @Override
+    public Set<LinkType> getSupportedLinks() {
+        return supportedLinks;
+    }
+
+    @Override
+    public StorageFile createLink(URI uri, LinkType linkType, String name, URI target, OperationType operationType)
+            throws NoSuchFileException, FileAlreadyExistsException, AccessDeniedException, IOException {
+        var entryPath = toPath(uri);
+        var targetPath = toTargetPath(target);
+        StorageFile result;
+        try {
+            if (linkType == LinkType.SOFT) {
+                Files.createSymbolicLink(entryPath, targetPath);
+            } else {
+                Files.createLink(entryPath, targetPath);
+            }
+            result = createFile(entryPath, uri);
+        } catch (InvalidFileException ex) {
+            // the link was created, only its entry could not be built, so "already exists" would be wrong
+            throw ex;
+        } catch (IOException ex) {
+            throw diagnoseCreateFailure(entryPath, ex);
+        }
+        notifyListeners(uri, FileOperations.CREATE, operationType);
+        return result;
+    }
+
+    @Override
+    public void updateLinkTarget(URI uri, URI target, OperationType operationType) throws NoSuchFileException,
+            NotLinkException, AccessDeniedException, IOException {
+        var entryPath = toPath(uri);
+        var targetPath = toTargetPath(target);
+        if (!Files.isSymbolicLink(entryPath)) {
+            if (!Files.exists(entryPath, LinkOption.NOFOLLOW_LINKS)) {
+                throw new NoSuchFileException(entryPath.toString());
+            }
+            throw new NotLinkException(entryPath.toString());
+        }
+        try {
+            Files.delete(entryPath);
+        } catch (IOException ex) {
+            throw diagnoseDeleteFailure(entryPath, ex);
+        }
+        try {
+            Files.createSymbolicLink(entryPath, targetPath);
+        } catch (IOException ex) {
+            throw diagnoseCreateFailure(entryPath, ex);
+        }
+        notifyListeners(uri, FileOperations.UPDATE, operationType);
+    }
+
+    @Override
     public StorageFile createVirtual(@Nullable URI uri, FileEntryType entryType, String name) {
         var file = fileFactory.create();
         file.setEntryType(entryType);
@@ -322,7 +378,7 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
         } catch (IOException ex) {
             throw diagnoseDeleteFailure(entryPath, ex);
         }
-        notifyListeners(newPath.toUri(), FileOperations.RENAME, operationType);
+        notifyListeners(newPath.toUri(), FileOperations.UPDATE, operationType);
     }
 
     @Override
@@ -474,7 +530,7 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
      *     find it or the link is broken
      * @return the link, never {@code null}
      */
-    protected EntryLink createLink(URI targetUri, @Nullable URI resolvedUri, @Nullable StorageFile target) {
+    protected EntryLink buildLink(URI targetUri, @Nullable URI resolvedUri, @Nullable StorageFile target) {
         var link = new DefaultEntryLink();
         link.setTargetUri(targetUri);
         link.setResolvedUri(resolvedUri);
@@ -644,9 +700,15 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
     }
 
     /**
-     * Finds out whether the parent directory of {@code entryPath} is missing or not writable, which is what a failed
-     * change of that directory usually comes down to.
+     * Returns the path of the target of a link, which must be an entry of this storage.
      */
+    private Path toTargetPath(URI target) {
+        if (!refersToStorage(target)) {
+            throw new IllegalArgumentException("The target is not in this storage: " + target);
+        }
+        return toPath(target);
+    }
+
     private IOException diagnoseParentFailure(Path entryPath, IOException cause) {
         var parent = entryPath.getParent();
         if (parent == null) {
@@ -682,7 +744,7 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
         file.setEntryType(entryType);
         if (entryType == FileEntryType.LINK) {
             file.setSize(attrs.size());
-            file.setLink(readLink(entryPath));
+            file.setLink(readLink(entryPath, file));
         } else if (entryType == FileEntryType.FILE) {
             file.setSize(attrs.size());
         }
@@ -698,11 +760,12 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
      * chain of links, as the file system resolves it. The file there is left to the second loading phase, except for
      * an end that exists but has no path of its own (e.g. the pipe behind {@code /dev/stderr}): the file system
      * cannot be asked about it again, so its attributes are read here and the file is given at once. If nothing
-     * exists at the end, or the chain is a cycle, the link is broken.
+     * exists at the end, or the chain is a cycle, the link is broken, and the file is made failed with the class of
+     * the exception that tells why.
      *
-     * @return the link, or {@code null} if the path can't be determined
+     * @return the link, or {@code null} if the path can't be determined, which also makes the file failed
      */
-    private @Nullable EntryLink readLink(Path link) {
+    private @Nullable EntryLink readLink(Path link, DefaultStorageFile file) {
         var folder = link.getParent();
         if (folder == null) {
             return null;
@@ -717,10 +780,12 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
                 targetPath = link.toRealPath();
             } catch (IOException ex2) {
                 logger.warn("Couldn't determine the target of the link {}", link, ex2);
+                file.setFailed(ex2.getClass());
                 return null;
             }
         } catch (IOException ex) {
             logger.warn("Couldn't determine the target of the link {}", link, ex);
+            file.setFailed(ex.getClass());
             return null;
         }
         URI resolvedUri = null;
@@ -729,8 +794,11 @@ public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
             resolvedUri = link.toRealPath().toUri();
         } catch (IOException ex) {
             target = readChainEnd(link);
+            if (target == null) {
+                file.setFailed(ex.getClass());
+            }
         }
-        return createLink(targetPath.toUri(), resolvedUri, target);
+        return buildLink(targetPath.toUri(), resolvedUri, target);
     }
 
     /**

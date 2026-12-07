@@ -16,15 +16,16 @@
 
 package com.techsenger.shellfx.storage.base.async;
 
+import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.storage.base.DefaultStorageFile;
+import com.techsenger.shellfx.storage.base.FileState;
 import com.techsenger.shellfx.storage.base.FileStorage;
-import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.FileType;
 import com.techsenger.shellfx.storage.base.FileTypeResolver;
+import com.techsenger.shellfx.storage.base.NoSuchStorageException;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.RecentStorage;
-import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageProvider;
 import java.io.IOException;
@@ -41,13 +42,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The default refiner: gives the regular files whose name is not enough their type by the start of the content, and
- * finds the targets of the links of a network storage, which are not resolved in the first phase. It also checks the
- * entries of the recent storage against the storages that hold their files: an entry whose file exists is replaced
- * with the real file, one whose file is gone is removed from the recent storage and from the list, and one whose
- * storage can't be reached is left as it is, which is shown as unavailable. A subclass refines
- * more by overriding {@link #isRefinable} and {@link #refine}. It does not change a file in the background: what it
- * finds out is written by the refinement, on the UI thread.
+ * The default refiner: completes the pending files and makes each of them ready or failed. A regular file whose name
+ * is not enough gets its type by the start of the content, and a link gets its target from the storage that holds it,
+ * also when its storage could only give something that stands for the target. An entry of the recent storage is
+ * checked against the storage that holds its file: an entry whose file exists becomes the real file, one whose file is
+ * gone is removed from the recent storage and fails, as does one whose storage can't be found. A subclass refines more
+ * by overriding {@link #refine}. It does not change a file in the background: what it finds out is written by the
+ * refinement, on the UI thread.
  *
  * @author Pavel Castornii
  */
@@ -69,18 +70,6 @@ public class DefaultFileRefiner implements FileRefiner {
      */
     public DefaultFileRefiner(StorageProvider storageProvider) {
         this.storageProvider = storageProvider;
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The default accepts a regular file whose type is not known yet, a link of a network storage whose target
-     * is not known yet and an entry of the recent storage. A subclass that refines more overrides this together with
-     * {@link #refine} and keeps the answer of the superclass.
-     */
-    @Override
-    public boolean isRefinable(StorageFile file) {
-        return needsHeader(file) || LinkUtils.isDeferred(file) || isRecentEntry(file);
     }
 
     @Override
@@ -112,26 +101,27 @@ public class DefaultFileRefiner implements FileRefiner {
     }
 
     /**
-     * Refines the file that {@link #isRefinable} accepted, on a background thread; it may be slow. It must not change
-     * the file, which is already shown: what it finds out is written by the action it returns, which is called on the
-     * UI thread. The default reads the type of a regular file from the start of its content and gets the target of a
-     * link.
+     * Completes a pending file, on a background thread; it may be slow. It must not change the file, which is already
+     * shown: what it finds out is written by the action it returns, which is called on the UI thread. A file the
+     * action leaves pending is made ready after it. The default reads the type of a regular file from the start of its
+     * content, gets the target of a link and makes an entry of the recent storage the real file.
      *
-     * @param file the file to refine
-     * @return the action that writes the found values to the file
-     * @throws IOException if the file can't be refined, which makes the file failed
+     * @param file the pending file
+     * @return the action that writes the found values to the file; it is called on the UI thread and must only write
+     *     values, never read a storage
+     * @throws IOException if the file can't be completed, which makes the file failed with the class of the exception
      */
     protected Runnable refine(StorageFile file) throws IOException {
-        var actions = new ArrayList<Runnable>();
-        if (isRecentEntry(file)) {
-            actions.add(refineRecentEntry(file));
+        if (file.getStorage() instanceof RecentStorage recent && !file.isRoot()) {
+            return refineRecentEntry(recent, file);
         }
-        if (needsHeader(file)) {
+        var actions = new ArrayList<Runnable>();
+        if (file.isFile() && file.getType() == null) {
             var resolution = readType(file);
             actions.add(() -> FileTypeResolver.apply(file, resolution));
         }
-        if (LinkUtils.isUnresolved(file)) {
-            var target = LinkUtils.findTarget(storageProvider.getStorages(), file);
+        if (file.isLink()) {
+            var target = LinkUtils.getTarget(storageProvider.getStorages(), file);
             actions.add(() -> LinkUtils.setTarget(file, target));
         }
         return () -> actions.forEach(Runnable::run);
@@ -146,14 +136,6 @@ public class DefaultFileRefiner implements FileRefiner {
         return storageProvider;
     }
 
-    /**
-     * Tells whether the type of the file is still unknown, as its name is not enough and the start of its content
-     * must be read. A virtual file has no content to read.
-     */
-    private boolean needsHeader(StorageFile file) {
-        return file.isFile() && !file.isVirtual() && file.getType() == null;
-    }
-
     private FileTypeResolver.Resolution readType(StorageFile file) {
         try {
             var header = file.getStorage().readFileHeader(file.getUri(), HEADER_SIZE, OperationType.SECONDARY);
@@ -165,44 +147,68 @@ public class DefaultFileRefiner implements FileRefiner {
         }
     }
 
-    private boolean isRecentEntry(StorageFile file) {
-        return file.getStorage().getCategory() == StorageCategory.RECENT && !file.isRoot();
-    }
-
     private FileRefinement refineFile(StorageFile file) {
+        var defaultFile = DefaultStorageFile.cast(file);
         try {
-            return new FileRefinement(file, refine(file));
-        } catch (IOException | RuntimeException ex) {
+            var action = refine(file);
+            return new FileRefinement(file, () -> {
+                action.run();
+                if (file.getState() == FileState.PENDING) {
+                    defaultFile.setState(FileState.READY);
+                }
+            });
+        } catch (IOException ex) {
+            if (!(ex instanceof NoSuchFileException) && !(ex instanceof NoSuchStorageException)) {
+                logger.warn("Couldn't refine the file {}", file.getUri(), ex);
+            }
+            var failure = ex.getClass();
+            return new FileRefinement(file, () -> defaultFile.setFailed(failure));
+        } catch (RuntimeException ex) {
             logger.error("Couldn't refine the file {}", file.getUri(), ex);
-            return new FileRefinement(file, () -> { });
+            return new FileRefinement(file, () -> defaultFile.setFailed(IOException.class));
         }
     }
 
     /**
-     * Checks an entry of the recent storage against the storage that holds its file, and returns the action that
-     * makes the entry that file. The action changes nothing for an entry whose storage is not found or can't be read,
-     * as the storage may be back, and for one whose file no longer exists, which is also forgotten by the recent
-     * storage; such an entry stays a file of the recent storage, which is shown as unavailable.
+     * Gets the real file of an entry of the recent storage and returns the action that makes the entry that file. An
+     * entry whose file no longer exists is also forgotten by the recent storage.
+     *
+     * @throws NoSuchStorageException if no storage holds the file of the entry, which may come back
+     * @throws NoSuchFileException if the file of the entry no longer exists
      */
-    private Runnable refineRecentEntry(StorageFile entry) throws IOException {
-        if (!(entry.getStorage() instanceof RecentStorage recent)) {
-            throw new IllegalStateException("The storage of the recent entry is not a recent storage: " + entry);
-        }
+    private Runnable refineRecentEntry(RecentStorage recent, StorageFile entry) throws IOException {
         var uri = entry.getUri();
-        var storage = FileStorageUtils.findByUri(storageProvider.getStorages(), uri);
-        if (storage.isEmpty() || storage.get() == recent) {
-            return () -> { };
-        }
+        var storage = FileStorageUtils.findByUri(storageProvider.getStorages(), uri)
+                .filter(found -> found != recent)
+                .orElseThrow(() -> new NoSuchStorageException(uri.toString()));
+        StorageFile real;
         try {
-            var real = storage.get().getFile(uri, OperationType.SECONDARY);
-            if (storage.get().getType() != FileStorageType.NETWORK && LinkUtils.isUnresolved(real)) {
-                LinkUtils.resolve(storageProvider.getStorages(), real);
-            }
-            return () -> copyValues(real, DefaultStorageFile.cast(entry));
+            real = storage.getFile(uri, OperationType.SECONDARY);
         } catch (NoSuchFileException ex) {
             recent.remove(uri, OperationType.SECONDARY);
-            return () -> { };
+            throw ex;
         }
+        @Nullable StorageFile target = null;
+        @Nullable Class<? extends IOException> linkFailure = null;
+        if (LinkUtils.isUnresolved(real)) {
+            try {
+                target = LinkUtils.getTarget(storageProvider.getStorages(), real);
+            } catch (IOException ex) {
+                linkFailure = ex.getClass();
+            }
+        }
+        var found = target;
+        var failure = linkFailure != null ? linkFailure : real.getFailure();
+        return () -> {
+            var defaultEntry = DefaultStorageFile.cast(entry);
+            copyValues(real, defaultEntry);
+            if (found != null) {
+                LinkUtils.setTarget(defaultEntry, found);
+            }
+            if (failure != null) {
+                defaultEntry.setFailed(failure);
+            }
+        };
     }
 
     private void copyValues(StorageFile source, DefaultStorageFile target) {

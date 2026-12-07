@@ -20,8 +20,8 @@ import com.techsenger.shellfx.base.icon.FontIcon;
 import com.techsenger.shellfx.storage.base.StorageFile;
 
 /**
- * Determines the icon of a file: a pending icon while the file is still to be refined, an error icon if it is
- * erroneous, its own icon otherwise. An application that knows more kinds of files gives its own resolver to the file
+ * Determines the icon of a file: a pending icon while the file is pending, an error icon if it failed, its own icon
+ * otherwise. An application that knows more kinds of files gives its own resolver to the file
  * provider; such a resolver can extend {@link DefaultFileIconResolver} and give the default icon for the rest.
  *
  * @author Pavel Castornii
@@ -33,8 +33,7 @@ public interface FileIconResolver {
      * Resolves the icon of the file.
      *
      * @param file the file to resolve the icon for
-     * @param type whether the decoration is provisional, as the file is still to be refined, or final
      * @return the icon, never {@code null}
      */
-    FontIcon<?> resolve(StorageFile file, FileDecorationType type);
+    FontIcon<?> resolve(StorageFile file);
 }

@@ -62,6 +62,9 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [DirectoryChooserDialog](#storage-directory-chooser)
     * [LocationBar](#storage-location-bar)
     * [PlacesArea](#storage-places-area)
+    * [BookmarksDialog](#storage-bookmarks-dialog)
+    * [AddBookmarkDialog](#storage-add-bookmark-dialog)
+    * [EditBookmarkDialog](#storage-edit-bookmark-dialog)
 * [DevTools Components](#devtools)
     * [DevToolsTabDock](#devtools-tab-dock)
     * [ComponentTab](#devtools-component-tab)
@@ -88,6 +91,8 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [Core Concepts](#storage-concepts)
     * [Two-Phase Loading](#storage-two-phase)
     * [Appearance](#storage-appearance)
+    * [Recent Storage](#storage-recent)
+    * [Bookmark Storage](#storage-bookmark)
     * [Custom Storage](#storage-custom)
 * [Naming Convention](#naming-convention)
 * [Quick Start](#quick-start)
@@ -194,7 +199,8 @@ added to ShellFX as well. It is split into the following modules:
 * Storage base — the API, the services that contribute storages and the storage registry.
 * Storage system — the storages of the local file system.
 * Storage recent — the storage of recently used files.
-* Storage UI — icons, styles, table helpers, the file and directory choosers.
+* Storage bookmark — the storage of the bookmarks of the user.
+* Storage UI — icons, styles, table helpers, the file and directory choosers, the bookmark dialogs.
 * Storage icons — the stylesheets with the icons of the files and storages, by entry type, file type and personal
 directory. To use custom icons instead, create your own stylesheets.
 
@@ -786,15 +792,60 @@ it to learn where the user went through the bar.
 `PlacesArea` (package `storage.ui.place`) is an area that lists places, the directories the user goes to often, in
 groups. Selecting a place navigates to its directory, and the place that matches the current directory is selected.
 
-* `Personal` — the personal directories of the user (home, documents, downloads and so on), found by the area itself.
-* `Storages` — the roots of the storages of the `FileStorageRegistry`: the system storages, the recent storage if it
-  is present, and the custom ones; the group follows the registry as storages are registered and unregistered.
+* `Personal` — the personal directories of the user (home, documents, downloads and so on), found by the area itself,
+  followed by the recent storage if the registry has one.
+* `Storages` — the roots of the system and custom storages of the `FileStorageRegistry`; the group follows the
+  registry as storages are registered and unregistered.
+* `Bookmarks` — the groups of the bookmark storage, if the registry has one; the group follows the storage. If the
+  owner gives an action with `setOnManageBookmarks`, the group offers to manage the bookmarks, which the chooser
+  dialogs do with the [BookmarksDialog](#storage-bookmarks-dialog).
 * Custom groups — any number of `CustomPlaceGroup`s added by the application after the storages, for example
   bookmarks. Their places are a modifiable list, so the application changes them while the area is open, and the area
   updates the rows and the selection.
 
-The two default groups are `DefaultPlaceGroup`s: their places are owned by the area and are read-only for the client.
+The default groups are `DefaultPlaceGroup`s: their places are owned by the area and are read-only for the client.
 A place is a record of an icon, a label and a directory; the port exposes the selected place and its group.
+
+### BookmarksDialog <a name="storage-bookmarks-dialog"></a>
+
+`BookmarksDialog` (package `storage.ui.bookmark`) manages the bookmarks of a `BookmarkStorage` (see
+[Bookmark Storage](#storage-bookmark)): the groups on the left, the bookmarks of the selected group on the right. Every
+change is made in the storage at once, so there is nothing to apply or cancel, and the dialog follows the changes made
+elsewhere through the listener of the storage.
+
+A directory may have bookmarks in several groups, with the same or different names, but a group holds at most one
+bookmark of a directory: a URI that another bookmark of the group already leads to turns the field red and is not saved,
+and a bookmark is not moved into a group that has a bookmark of its directory.
+
+* Groups and bookmarks are added, removed and renamed in place (`F2` or `Enter`); a name that is not valid or already
+  taken turns the field red and is not saved. The URI of a bookmark is edited the same way.
+* Groups and bookmarks are reordered by dragging; a bookmark dragged onto another group goes to its end.
+* Import replaces all the bookmarks with the ones of a file after the user confirms it, and export writes them to a
+  file; both choose a file of a local disk with the [FileChooserDialog](#storage-file-chooser), which needs the
+  `FileStorageRegistry` in the params.
+
+### AddBookmarkDialog <a name="storage-add-bookmark-dialog"></a>
+
+`AddBookmarkDialog` (package `storage.ui.bookmark`) adds a bookmark of a directory. It asks for the group, the name and
+the URI, filled in from the directory. The `Add` button (`AddBookmarkDialogButtons.ADD`) is enabled only when the fields
+are complete and valid; the dialog does not create the bookmark itself, the owner does it with `createLink` of the
+storage, so it decides what to do if that fails.
+
+The dialog extends `AbstractBookmarkDialog`, which it shares with [EditBookmarkDialog](#storage-edit-bookmark-dialog):
+the fields of the group, the name and the URI with their checks, the params (`BookmarkDialogParams`) and the config
+(`BookmarkDialogConfig`).
+
+### EditBookmarkDialog <a name="storage-edit-bookmark-dialog"></a>
+
+`EditBookmarkDialog` (package `storage.ui.bookmark`) edits the bookmarks a directory has, one at a time. The first field
+chooses the bookmark, shown as `group / name`; its list is read when it is opened. Every change is made in the storage
+at once: choosing another group moves the bookmark, and the name and the URI are changed on `Enter` or when the field
+loses focus; a bookmark that is led elsewhere stays in the list until the dialog is closed. `Remove` removes the
+bookmark and shows the next one, and `Close` closes the dialog; when no bookmark is left, the dialog closes itself.
+
+The dialog extends `AbstractBookmarkDialog`, which it shares with [AddBookmarkDialog](#storage-add-bookmark-dialog): the
+fields of the group, the name and the URI with their checks, the params (`BookmarkDialogParams`) and the config
+(`BookmarkDialogConfig`); it adds the field of the bookmark above them.
 
 ## DevTools Components <a name="devtools"></a>
 
@@ -1391,7 +1442,8 @@ depends on them.
 manager: listing, reading, writing, creating, renaming, deleting and moving entries, links, two-phase loading, the
 registry of the storages of the machine, recently used files, the personal directories of the user and the appearance
 of files and storages. Ready storages work out of the box: adding `storage-system` and `storage-recent` to an
-application is enough for the registry to find the local disks and the recent files.
+application is enough for the registry to find the local disks and the recent files, and adding `storage-bookmark`, the
+bookmarks.
 * **Extensible.** Every part is an interface with a default implementation, so an application can add its own storages
 (see [Custom Storage](#storage-custom)), replace the loading of files, or the icons and styles they are shown with.
 * **Growing.** Storages for other disks, such as FTP and cloud drives, are planned to be implemented in ShellFX as well.
@@ -1419,18 +1471,29 @@ target may lie in another storage.
 * **OperationType** — every operation says whether it is `PRIMARY`, initiated by the user (open, save, rename), or
 `SECONDARY`, a step of internal machinery (copying a tree, resolving a link). It lets a listener, for example a
 "recently used" tracker, react only to what the user did.
-* **StorageListener** — gets the successful operations of a storage: list, create, rename, read, write.
+* **StorageListener** — gets the successful operations of a storage: list, create, update (a new name, index or target
+of a link), read, write, delete.
 * **StorageProvider** — tells which storages there are at the moment. Storages come and go (a removable drive is
 plugged in or taken out), so the provider, the refiner and the file chooser do not keep a list of storages: they ask the
 `StorageProvider` each time they need one. A client that works with only some of the storages gives a provider that
 returns just those; the interface has one method, so a lambda is enough.
-* **FileStorageRegistry** — keeps all the storages of an application: the system storages, the recent storage and the
-custom ones. `DefaultFileStorageRegistry` finds them through the services of the `spi` package of the layer of its
-module, follows the drives of the machine, so the system storages come and go with them, and notifies its listeners of
-every change. A `StorageProvider` over it is a method reference: `registry::getAllStorages`.
-* **RecentStorage** — a virtual storage of the files the user worked with recently. It knows no storage itself: the
-registry reports the `PRIMARY` operations of the other storages to it. The owner of the application decides where its
-entries are kept, with `restore` and `save` of `DefaultRecentStorage`.
+* **FileStorageRegistry** — keeps all the storages of an application: the system storages, the recent storage, the
+bookmark storage and the custom ones. `DefaultFileStorageRegistry` finds them through the `StorageService`s of the layer
+of its module and tells their roles by `StorageCategory`: a storage of the `RECENT` category must be a `RecentStorage`,
+one of the `BOOKMARK` category a `BookmarkStorage`, and there may be one of each. It follows the drives of the machine,
+so the system storages come and go with them, and notifies its listeners of every change. A `StorageProvider` over it is
+a method reference: `registry::getAllStorages`.
+* **Links** — a storage tells which links it can create with `getSupportedLinks` (`LinkType.SOFT`, `HARD`), creates
+them with `createLink` and changes the target of a soft link with `updateLinkTarget`. A storage whose entries have an
+order of their own (`isReorderSupported`) gives each entry its index and moves it with `reorder`.
+* **FileState** — every file is `PENDING`, `READY` or `FAILED`; a failed file tells why with `getFailure`, the class of
+the exception, such as `NoSuchStorageException` when no storage holds it. See [Two-Phase Loading](#storage-two-phase).
+* **RecentStorage** — the storage of the files the user worked with recently, see
+[Recent Storage](#storage-recent).
+* **BookmarkStorage** — the storage of the bookmarks of the user, see [Bookmark Storage](#storage-bookmark).
+* **PersistentStorage** — a storage that keeps its content in memory, such as the recent and the bookmark storages.
+The owner of the application decides where the content is kept, with `restore` and `save`, taking the storages from
+the registry.
 * **Appearance of the storage itself** — a storage is loaded dynamically, so only it knows its own icon, which it
 gives through its `StorageIconProvider`. A view paints it with a `StorageDecorator` (icon and style resolvers), and it
 is the component that decides whether a root is shown as its storage, with the storage decorator, or as a file, with
@@ -1447,26 +1510,31 @@ That is why loading is split into two phases:
 
 1. **The first phase gets what is quick.** `FileProvider` lists the directory on a background thread and completes only
 what costs almost nothing, for example the targets of the links of a storage that is not a network one. The client gets
-the files at once, sorts them and shows them. A file that still needs the second phase is marked as *pending* and is
-shown provisionally, with a pending icon.
+the files at once, sorts them and shows them. A file that still needs the second phase is *pending*
+(`FileState.PENDING`) and is shown provisionally, with a pending icon.
 2. **The second phase gets the rest.** `FileRefiner` refines the pending files in the background, a few at a time for
 every storage, and gives each file to the client **as soon as it is refined**, not when all of them are. A refinement
 is a `FileRefinement`: the refiner only prepares the change and never touches a file itself. The client applies it on
-the UI thread (`FileRefinement.apply()`), after which the file is final, its icon and style are resolved again, and
-the cells that show it follow its observable properties. So a slow file never delays the others, and the list becomes
-complete little by little while the user already works with it.
+the UI thread (`FileRefinement.apply()`), after which the file is ready or failed, its icon and style are resolved
+again, and the cells that show it follow its observable properties. So a slow file never delays the others, and the
+list becomes complete little by little while the user already works with it.
 
 Details that make it safe:
 
-* **Who decides.** `FileRefiner.isRefinable(file)` says which files need the second phase. The client marks them, and
-only they are given to `refineFilesAsync`. The files that need nothing are final after the first phase.
+* **Who decides.** Every file has a state, `StorageFile.getState()`: `PENDING`, `READY` or `FAILED`. A storage that
+can't tell everything about a file at once lists it as pending (a bookmark, an entry of the recent storage), and the
+provider makes pending what it leaves to the second phase (a file whose name is not enough for its type, a link of a
+network storage). Only the pending files are given to `refineFilesAsync`, and each of them becomes ready or failed. The
+other files are final after the first phase.
 * **Threads.** Every callback of the provider and the refiner runs on a background thread, and the end callback runs
 once. All changes of a shown file are made on the UI thread, which is what `apply()` is for.
 * **Cancellation.** Both return an `AsyncTask`. When the user navigates elsewhere, the client cancels the tasks it no
 longer needs, and nothing is given after the cancellation. `AsyncResult` tells how the operation ended: its
 `AsyncStatus` is `SUCCESS`, `FAILED` or `CANCELLED`.
-* **Failures.** A file that can't be refined is logged and given a refinement that changes nothing, so one broken file
-does not break the list. The provider does the same for a file it can't complete. If the whole operation fails, for
+* **Failures.** A file that can't be completed is failed: `getFailure()` gives the class of the exception that tells
+why, such as `NoSuchFileException` for a broken link or `NoSuchStorageException` when no storage holds the file, so one
+broken file does not break the list and every view shows it the same way. A storage fails a file it already knows to
+be broken, and the provider and the refiner fail the files they can't complete. If the whole operation fails, for
 example the directory can't be listed, the `AsyncResult` of a failed operation carries the exception, so the client can
 tell the user the reason with `StorageErrors.describe`, which chooses the words by the type of the exception.
 * **Sorting.** Some sort keys are known only after the second phase, so `TwoPhaseSortPolicy` tells when to sort:
@@ -1501,14 +1569,13 @@ sequenceDiagram
     Note over VM,X: First phase
     VM->>P: provideFilesAsync
     Note right of P: background thread
+    Note right of P: what is left to the second phase is pending
     P-->>VM: onProvided with the files
-    VM->>R: isRefinable for every file
-    Note right of VM: refinable files become pending
     Note over VM,C: UI thread
     VM->>V: setFiles
     V->>C: the files are shown
     C->>D: decorate file
-    D->>X: resolve icon and style, TEMP for a pending file
+    D->>X: resolve icon and style, pending ones for a pending file
     D-->>C: the file has a decoration
     C->>S: observe the properties of the file
     S-->>C: the update sets the icon and the style
@@ -1518,7 +1585,7 @@ sequenceDiagram
     Note right of R: background thread, a few files at a time
     R-->>VM: onRefined with a FileRefinement
     Note over VM,C: UI thread
-    VM->>VM: refinement.apply and the file leaves pending
+    VM->>VM: refinement.apply makes the file ready or failed
     VM-->>S: the values of the file change, such as a size or a type
     S-->>C: the update sets the text
     VM->>V: decorateSource with the refined files
@@ -1527,7 +1594,7 @@ sequenceDiagram
     D-->>S: the decoration of the file changes
     Note right of S: the update ignores a decoration that is not complete
     V->>D: decorate the files of the cells that exist in the virtual flow
-    D->>X: resolve icon and style, FINAL
+    D->>X: resolve icon and style by the new state
     D-->>S: the decoration of the file becomes complete
     S-->>C: the update sets the icon and the style
 ```
@@ -1540,9 +1607,9 @@ decorations (`reset`, `clear`) when it stops showing the files. A decoration is 
 of the icon and of the texts) that are given to the file in one step, so a cell that shows it is told once. A root
 stands for its storage, so the decorator gives it the decoration of the storage instead of resolving it. They are
 resolved by two independent resolvers, `FileIconResolver` and `FileStyleResolver`, which are passed to the view and
-replaced when an application knows more kinds of files than the defaults. A resolver gets the `FileDecorationType` of
-the file, `TEMP` while the file is still to be refined and `FINAL` otherwise, which is how the pending icon becomes the
-real one.
+replaced when an application knows more kinds of files than the defaults. A resolver reads the state of the file: a
+pending file gets a pending icon, a failed one an error icon and a mask, which is how the pending icon becomes the real
+one.
 
 Decoration is lazy. A cell decorates a file only if its decoration is not complete (`FileDecorator`): it is absent, or
 it has no style, in which case the icon is kept and only the style is resolved again. So only the files that are shown
@@ -1607,18 +1674,62 @@ classDiagram
     FileCellUpdater ..> StorageFile : observes the properties of
 ```
 
+### Recent Storage <a name="storage-recent"></a>
+
+The recently used files are not a list kept by a component but a storage of its own, `RecentStorage`, which the registry
+gives with `getRecentStorage()`. Being a storage, it is shown and browsed with the same API and components as any other:
+the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it without
+knowing about recent files.
+
+* **Structure.** The root, `recent:///`, lists the recent directories and files as one flat list, the most recently used
+first; the storage holds no files of its own. It keeps up to 50 directories and 100 files; when there are more, the
+entry used least, by how often and how recently, is dropped, as its score decays within about 30 days unused.
+* **Following.** The storage knows no other storage: the registry reports the `PRIMARY` operations of the other storages
+to it with `onOperation`, so a visited file is recorded and a deleted one is dropped. The roots of the storages are not
+recorded. `remove` and `clear` take files off the list without deleting them; the other operations on the files go to
+the storages that hold them.
+* **Loading.** The storage lists its entries as pending; the second phase gets the real files, or fails an entry if the
+file or its storage is gone.
+* **Persistence.** It is a `PersistentStorage`: `restore` and `save` read and write an XML file.
+
+`DefaultRecentStorage` of the `storage-recent` module is contributed through a `StorageService`, so adding the module to
+an application is enough for the registry to find it, and the module exports nothing.
+
+### Bookmark Storage <a name="storage-bookmark"></a>
+
+The bookmarks are not a list kept by a component but a storage of its own, `BookmarkStorage`, which the registry gives
+with `getBookmarkStorage()`. Being a storage, it is shown, browsed and changed with the same API and components as any
+other: the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it
+without knowing about bookmarks, and every change reaches the listeners of the storage, so all the views follow it.
+
+* **Structure.** The root holds the groups as directories, and a group holds the bookmarks as soft links to directories
+of other storages: `bookmark:///Group/Name`. A directory may be bookmarked in several groups, but only once in a group.
+The groups and the bookmarks keep the order the user gives them, which is the index of the file.
+* **Operations.** A group is created with `createDirectory`, a bookmark with `createLink`; both are renamed with
+`renameFile` and deleted with `delete`, a bookmark is retargeted with `updateLinkTarget`, moved to another group with
+`move` (to its end) and reordered with `reorder`. The operations on the content of files are not supported.
+* **Loading.** The storage knows no other storage, so it lists a bookmark as pending, with a virtual directory standing
+for its target; the second phase gets the real directory, or fails the bookmark if the directory or its storage is
+gone. A bookmark is entered like any link to a directory, in the storage that holds the target.
+* **Persistence.** It is a `PersistentStorage`: `restore` and `save` read and write an XML file, which the
+[BookmarksDialog](#storage-bookmarks-dialog) also imports and exports. A new storage has one empty group, `Main`, so a
+bookmark can be added at once.
+
+`DefaultBookmarkStorage` of the `storage-bookmark` module is contributed through a `StorageService`, so adding the
+module to an application is enough for the registry to find it, and the module exports nothing.
+
 ### Custom Storage <a name="storage-custom"></a>
 
 To add a storage for another disk, extend `AbstractFileStorage` (the local storages extend `AbstractSystemFileStorage`),
 implement the listing and the operations, report them to the listeners, throw the specific exceptions
 (`NoSuchFileException`, `AccessDeniedException`), which `StorageErrors` turns into the words the user reads, and give
-the icon and style resolvers of the storage. Make slow things
-slow only where the client can wait for them: listing returns quickly, and what is expensive goes to the refiner.
-Then add the storage to the registry: either provide a `CustomStorageService` in `module-info.java`, which the registry
-finds when it is created, or call `registerCustomStorage` at the time of your own choosing and withdraw the storage
-with the `Registration` it returns. A storage of the `CUSTOM` category is accepted only if its root is not the root of
-another storage. A client that does not use the registry gives the storage to the file chooser dialog directly,
-through a `StorageProvider`.
+the icon and style resolvers of the storage. Make slow things slow only where the client can wait for them: listing
+returns quickly, and what is expensive goes to the refiner. Then add the storage to the registry: either provide a
+`StorageService` in `module-info.java`, which the registry finds when it is created and which gives storages of the
+`CUSTOM` category, or call `registerCustomStorage` at the time of your own choosing and withdraw the storage with the
+`Registration` it returns. A storage of the `CUSTOM` category is accepted only if its root is not the root of another
+storage. A client that does not use the registry gives the storage to the file chooser dialog directly, through a
+`StorageProvider`.
 
 ## Naming Convention <a name="naming-convention"></a>
 

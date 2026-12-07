@@ -69,6 +69,16 @@ public final class Spacing {
     }
 
     /**
+     * Returns one third of the base vertical spacing value, used for compact row gaps
+     * or minimal top/bottom padding.
+     *
+     * @return {@code vertical / 3.0} in pixels
+     */
+    public static double getVerticalThird() {
+        return vertical / 3.0;
+    }
+
+    /**
      * Returns the base horizontal spacing value, used as the primary gap between columns
      * or as left/right padding.
      *

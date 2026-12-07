@@ -28,6 +28,9 @@ import com.techsenger.shellfx.core.area.AreaView;
 import com.techsenger.shellfx.core.config.ConfigData;
 import com.techsenger.shellfx.core.config.DefaultConfigManager;
 import com.techsenger.shellfx.core.window.AbstractWindowView;
+import com.techsenger.shellfx.storage.base.registries.DefaultFileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.registrars.PlacesAreaControlRegistrar;
+import com.techsenger.shellfx.storage.ui.registrars.PlacesAreaSlotRegistrar;
 import static com.techsenger.shellfx.demo.ApplicationType.BROWSER;
 import static com.techsenger.shellfx.demo.ApplicationType.IDE;
 import static com.techsenger.shellfx.demo.ApplicationType.MDI;
@@ -151,9 +154,12 @@ public class Demo extends Application {
         }
 
         // adding menu; register() itself is a no-op for STYLES_ONLY, since no branch there matches it
+        var storageRegistry = new DefaultFileStorageRegistry();
         var registrarManager = new RegistrarManager(List.of(
                 new ShellSlotRegistrar(shellView),
-                new ShellControlRegistrar(appType, shellView)));
+                new PlacesAreaSlotRegistrar(context.getSlotRegistry()),
+                new ShellControlRegistrar(appType, shellView, storageRegistry),
+                new PlacesAreaControlRegistrar(context, storageRegistry)));
         registrarManager.registerAll();
 
         shellView.upgradeMenuBar();

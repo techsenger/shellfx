@@ -25,7 +25,7 @@ import java.net.URI;
  *
  * @author Pavel Castornii
  */
-public interface RecentStorage extends FileStorage {
+public interface RecentStorage extends FileStorage, PersistentStorage {
 
     /**
      * Records an operation performed on a file of another storage, so this list follows the files in use (a visit

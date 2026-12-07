@@ -19,7 +19,8 @@ package com.techsenger.shellfx.storage.ui.style;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.material.theme.Theme;
 import com.techsenger.shellfx.storage.base.FileEntryType;
-import com.techsenger.shellfx.storage.base.StorageCategory;
+import com.techsenger.shellfx.storage.base.FileState;
+import com.techsenger.shellfx.storage.base.NoSuchStorageException;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.toolkit.fx.color.ColorUtils;
 import java.util.function.Function;
@@ -50,10 +51,10 @@ public class DefaultFileStyleResolver<S extends FileStyleScheme> implements File
     }
 
     @Override
-    public IconTextStyle resolve(StorageFile file, FileDecorationType type, Theme theme) {
+    public IconTextStyle resolve(StorageFile file, Theme theme) {
         var scheme = schemeProvider.apply(theme);
         var foreground = theme.getPalette().getDefaultFgColor() & 0xFFFFFF;
-        var settings = applyMasks(selectSettings(getStyledFile(file), scheme), file, type, scheme);
+        var settings = applyMasks(selectSettings(getStyledFile(file), scheme), file, scheme);
         return toIconTextStyle(settings, foreground);
     }
 
@@ -63,20 +64,18 @@ public class DefaultFileStyleResolver<S extends FileStyleScheme> implements File
      *
      * @param style the style of the kind of the file
      * @param file the file
-     * @param type whether the decoration is provisional or final
      * @param scheme the scheme of the current theme
      * @return the style with the masks laid over it
      */
-    protected FileStyleSettings applyMasks(FileStyleSettings style, StorageFile file, FileDecorationType type,
-            S scheme) {
+    protected FileStyleSettings applyMasks(FileStyleSettings style, StorageFile file, S scheme) {
         var result = style;
         if (getStyledFile(file).isExecutable()) {
             result = overlay(result, scheme.getExecutable());
         }
-        if (isUnavailable(file, type)) {
+        if (isUnavailable(file)) {
             result = overlay(result, scheme.getUnavailable());
         }
-        if (isError(file, type)) {
+        if (isError(file)) {
             result = overlay(result, scheme.getError());
         }
         if (isHidden(file)) {
@@ -112,29 +111,25 @@ public class DefaultFileStyleResolver<S extends FileStyleScheme> implements File
     }
 
     /**
-     * Tells whether the file is shown as unavailable: the default says so of a file that is still in the recent
-     * storage once the file is final, as it is one whose own storage was not found.
+     * Tells whether the file is shown as unavailable: the default says so of a file that failed as no storage holds
+     * it, which may come back.
      *
      * @param file the file
-     * @param type whether the decoration is provisional or final
      * @return {@code true} if the mask of the unavailable file is laid over the file
      */
-    protected boolean isUnavailable(StorageFile file, FileDecorationType type) {
-        return type == FileDecorationType.FINAL && file.getStorage().getCategory() == StorageCategory.RECENT;
+    protected boolean isUnavailable(StorageFile file) {
+        return file.getState() == FileState.FAILED && file.getFailure() == NoSuchStorageException.class;
     }
 
     /**
-     * Tells whether the file is shown as erroneous: the default says so of a link that turned out to be broken, once
-     * the file is final. An application with more kinds of errors overrides it and keeps the answer of the
-     * superclass.
+     * Tells whether the file is shown as erroneous: the default says so of a failed file that is not unavailable. An
+     * application with more kinds of errors overrides it and keeps the answer of the superclass.
      *
      * @param file the file
-     * @param type whether the decoration is provisional or final
      * @return {@code true} if the mask of the error is laid over the file
      */
-    protected boolean isError(StorageFile file, FileDecorationType type) {
-        var link = file.getLink();
-        return type == FileDecorationType.FINAL && link != null && link.getTarget() == null;
+    protected boolean isError(StorageFile file) {
+        return file.getState() == FileState.FAILED && !isUnavailable(file);
     }
 
     /**

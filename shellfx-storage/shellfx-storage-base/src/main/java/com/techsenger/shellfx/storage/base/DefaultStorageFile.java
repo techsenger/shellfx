@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.storage.base;
 
 import com.techsenger.annotations.Nullable;
+import java.io.IOException;
 import java.net.URI;
 import java.util.Objects;
 import javafx.beans.property.BooleanProperty;
@@ -62,6 +63,10 @@ public class DefaultStorageFile implements StorageFile {
     private String name;
 
     private final ReadOnlyObjectWrapper<@Nullable Long> modifiedTime = new ReadOnlyObjectWrapper<>();
+
+    private final ReadOnlyObjectWrapper<FileState> state = new ReadOnlyObjectWrapper<>(FileState.READY);
+
+    private @Nullable Class<? extends IOException> failure;
 
     private @Nullable Long createdTime;
 
@@ -129,6 +134,21 @@ public class DefaultStorageFile implements StorageFile {
     @Override
     public ReadOnlyObjectProperty<@Nullable Long> modifiedTimeProperty() {
         return modifiedTime.getReadOnlyProperty();
+    }
+
+    @Override
+    public FileState getState() {
+        return state.get();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<FileState> stateProperty() {
+        return state.getReadOnlyProperty();
+    }
+
+    @Override
+    public @Nullable Class<? extends IOException> getFailure() {
+        return failure;
     }
 
     public @Nullable Long getCreatedTime() {
@@ -234,7 +254,8 @@ public class DefaultStorageFile implements StorageFile {
     public String toString() {
         return "DefaultStorageFile[" + "storage=" + storage + ", entryType=" + entryType + ", uri=" + uri
                 + ", size=" + getSize() + ", name=" + name + ", modifiedTime=" + getModifiedTime()
-                + ", createdTime=" + createdTime + ", hidden=" + hidden + ", virtual=" + virtual + ']';
+                + ", state=" + getState() + ", createdTime=" + createdTime + ", hidden=" + hidden
+                + ", virtual=" + virtual + ']';
     }
 
     /**
@@ -289,6 +310,31 @@ public class DefaultStorageFile implements StorageFile {
      */
     public void setModifiedTime(@Nullable Long modifiedTime) {
         this.modifiedTime.set(modifiedTime);
+    }
+
+    /**
+     * Makes the data of this entry pending or ready and forgets an earlier failure.
+     *
+     * @param state the new state
+     * @throws IllegalArgumentException if the state is {@link FileState#FAILED}, which is set with its failure
+     */
+    public void setState(FileState state) {
+        if (state == FileState.FAILED) {
+            throw new IllegalArgumentException("A failed state is set together with its failure");
+        }
+        this.failure = null;
+        this.state.set(state);
+    }
+
+    /**
+     * Marks this entry as one that couldn't be completed.
+     *
+     * @param failure the class of the exception the entry couldn't be completed with
+     */
+    public void setFailed(Class<? extends IOException> failure) {
+        // the failure is known before the listeners of the state are told
+        this.failure = failure;
+        this.state.set(FileState.FAILED);
     }
 
     /**

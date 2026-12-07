@@ -146,9 +146,11 @@ public class SystemFileStorageListingIT {
      */
     private static @Nullable FileEntryType targetEntryType(FileStorage storage, StorageFile link)
             throws IOException {
-        LinkUtils.resolve(List.of(storage), link);
-        var file = link.getLink().getTarget();
-        return file == null ? null : file.getEntryType();
+        try {
+            return LinkUtils.getTarget(List.of(storage), link).getEntryType();
+        } catch (NoSuchFileException ex) {
+            return null;
+        }
     }
 
     private static StorageFile find(List<StorageFile> files, String name) {

@@ -256,3 +256,27 @@
 .font-icon-view.videos-place-icon {
     -sfx-icon-code: 984423; /* video */
 }
+
+.font-icon-view.bookmark-icon {
+    -sfx-icon-code: 984274; /* star-outline */
+}
+
+.font-icon-view.bookmarks-icon {
+    -sfx-icon-code: 988779; /* star-settings-outline */
+}
+
+.font-icon-view.bookmark-group-icon {
+    -sfx-icon-code: 986015; /* folder-star-outline */
+}
+
+.font-icon-view.bookmark-directory-icon {
+    -sfx-icon-code: 984733; /* folder-star */
+}
+
+.font-icon-view.bookmarks-import-icon {
+    -sfx-icon-code: 987183; /* file-import-outline */
+}
+
+.font-icon-view.bookmarks-export-icon {
+    -sfx-icon-code: 987182; /* file-export-outline */
+}

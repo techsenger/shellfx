@@ -26,12 +26,14 @@ import com.techsenger.shellfx.core.settings.SettingsListener;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.material.UiExecutor;
 import com.techsenger.shellfx.material.theme.Theme;
+import com.techsenger.shellfx.storage.base.FileOperations;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.PersonalDirectories;
 import com.techsenger.shellfx.storage.base.PersonalDirectory;
 import com.techsenger.shellfx.storage.base.PersonalDirectoryType;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.base.StorageListener;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import java.io.IOException;
@@ -56,7 +58,8 @@ import org.slf4j.LoggerFactory;
  *
  * @author Pavel Castornii
  */
-public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildComposer> implements PlacesAreaPort {
+public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaViewModel<C>
+        implements PlacesAreaPort {
 
     /**
      * A place shown with the group it is shown in.
@@ -78,7 +81,20 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
 
     private final DefaultPlaceGroup personalGroup = new DefaultPlaceGroup("Personal");
 
+    private final DefaultPlaceGroup bookmarkGroup = new DefaultPlaceGroup("Bookmarks");
+
     private final DefaultPlaceGroup storageGroup = new DefaultPlaceGroup("Storages");
+
+    private final @Nullable FileStorage bookmarkStorage;
+
+    /**
+     * Brings the bookmark places up to date after a change of the bookmark storage; its listings are not changes.
+     */
+    private final StorageListener bookmarkListener = (uri, operation, operationType) -> {
+        if (operation != FileOperations.LIST) {
+            UiExecutor.execute(this::refreshBookmarkPlaces);
+        }
+    };
 
     private final ObservableList<CustomPlaceGroup> customGroups = FXCollections.observableArrayList();
 
@@ -97,6 +113,10 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
     };
 
     private final ReadOnlyObjectWrapper<@Nullable Place> place = new ReadOnlyObjectWrapper<>();
+
+    private final ReadOnlyObjectWrapper<@Nullable PlaceGroup> actionGroup = new ReadOnlyObjectWrapper<>();
+
+    private final ReadOnlyObjectWrapper<@Nullable Place> actionPlace = new ReadOnlyObjectWrapper<>();
 
     /**
      * The places shown, with their groups, by directory. A directory of several groups belongs to the group shown
@@ -118,6 +138,7 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
         super(params);
         this.params = params;
         this.settings = params.getSettings();
+        this.bookmarkStorage = params.getStorageRegistry().getBookmarkStorage().orElse(null);
     }
 
     @Override
@@ -151,6 +172,11 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
     }
 
     @Override
+    public DefaultPlaceGroup getBookmarkGroup() {
+        return bookmarkGroup;
+    }
+
+    @Override
     public DefaultPlaceGroup getStorageGroup() {
         return storageGroup;
     }
@@ -171,6 +197,26 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
     }
 
     @Override
+    public @Nullable PlaceGroup getActionGroup() {
+        return actionGroup.get();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<@Nullable PlaceGroup> actionGroupProperty() {
+        return actionGroup.getReadOnlyProperty();
+    }
+
+    @Override
+    public @Nullable Place getActionPlace() {
+        return actionPlace.get();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<@Nullable Place> actionPlaceProperty() {
+        return actionPlace.getReadOnlyProperty();
+    }
+
+    @Override
     protected void preInitialize() {
         super.preInitialize();
         applySettings();
@@ -183,9 +229,14 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
         this.storageRegistry = params.getStorageRegistry();
         this.params = null;
         personalGroup.getPlaces().addListener(placesListener);
+        bookmarkGroup.getPlaces().addListener(placesListener);
         storageGroup.getPlaces().addListener(placesListener);
         customGroups.forEach(g -> g.getPlaces().addListener(placesListener));
         customGroups.addListener(customGroupsListener);
+        if (bookmarkStorage != null) {
+            bookmarkStorage.addListener(bookmarkListener);
+            refreshBookmarkPlaces();
+        }
         indexPlaces();
         updatePlace();
         storageRegistry.addListener(storageListener);
@@ -204,7 +255,11 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
         storageRegistry.removeListener(storageListener);
         settings.removeListener(settingsListener);
         customGroups.removeListener(customGroupsListener);
+        if (bookmarkStorage != null) {
+            bookmarkStorage.removeListener(bookmarkListener);
+        }
         personalGroup.getPlaces().removeListener(placesListener);
+        bookmarkGroup.getPlaces().removeListener(placesListener);
         storageGroup.getPlaces().removeListener(placesListener);
         customGroups.forEach(g -> g.getPlaces().removeListener(placesListener));
     }
@@ -213,11 +268,42 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
      * Returns the groups shown, in the order they are shown, each once.
      */
     SequencedSet<PlaceGroup> getShownGroups() {
-        var groups = new LinkedHashSet<PlaceGroup>();
-        groups.add(personalGroup);
-        groups.add(storageGroup);
+        var groups = new LinkedHashSet<PlaceGroup>(getDefaultGroups());
         groups.addAll(customGroups);
         return groups;
+    }
+
+    /**
+     * Returns the groups this area fills itself, in the order they are shown before the custom groups.
+     */
+    List<DefaultPlaceGroup> getDefaultGroups() {
+        var groups = new ArrayList<DefaultPlaceGroup>();
+        groups.add(personalGroup);
+        groups.add(storageGroup);
+        if (bookmarkStorage != null) {
+            groups.add(bookmarkGroup);
+        }
+        return groups;
+    }
+
+    /**
+     * Called by the view when the context menu is requested on the header of a group.
+     *
+     * @param group the group of the header
+     */
+    void onGroupContextRequested(PlaceGroup group) {
+        actionPlace.set(null);
+        actionGroup.set(group);
+    }
+
+    /**
+     * Called by the view when the context menu is requested on a place.
+     *
+     * @param place the place
+     */
+    void onPlaceContextRequested(Place place) {
+        actionGroup.set(null);
+        actionPlace.set(place);
     }
 
     Theme getTheme() {
@@ -226,6 +312,22 @@ public final class PlacesAreaViewModel extends AbstractAreaViewModel<ChildCompos
 
     ReadOnlyObjectProperty<Theme> themeProperty() {
         return theme.getReadOnlyProperty();
+    }
+
+    private void refreshBookmarkPlaces() {
+        var storage = bookmarkStorage;
+        if (storage == null) {
+            return;
+        }
+        var places = new ArrayList<Place>();
+        try {
+            for (var directory : storage.getDirectories(storage.getUri(), OperationType.SECONDARY)) {
+                places.add(new Place(StorageIcons.BOOKMARK_GROUP, directory.getName(), directory));
+            }
+        } catch (IOException ex) {
+            logger.debug("{} Couldn't list the bookmark groups", getDescriptor().getLogPrefix(), ex);
+        }
+        bookmarkGroup.getModifiablePlaces().setAll(places);
     }
 
     private void refreshStoragePlaces() {

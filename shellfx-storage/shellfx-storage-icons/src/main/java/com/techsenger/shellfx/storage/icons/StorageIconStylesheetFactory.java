@@ -43,6 +43,13 @@ public final class StorageIconStylesheetFactory {
     }
 
     /**
+     * Creates and returns the stylesheet with icons for the 'storage-bookmark' module.
+     */
+    public static Stylesheet forBookmarkModule() {
+        return create("bookmark.css");
+    }
+
+    /**
      * Creates and returns the stylesheet with icons for the 'storage-ui' module.
      */
     public static Stylesheet forUiModule() {
@@ -56,6 +63,7 @@ public final class StorageIconStylesheetFactory {
         return List.of(
                 forSystemModule(),
                 forRecentModule(),
+                forBookmarkModule(),
                 forUiModule());
     }
 

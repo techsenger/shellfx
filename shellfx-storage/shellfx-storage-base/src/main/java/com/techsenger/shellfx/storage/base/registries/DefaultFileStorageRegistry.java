@@ -18,12 +18,11 @@ package com.techsenger.shellfx.storage.base.registries;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.storage.base.BookmarkStorage;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.RecentStorage;
 import com.techsenger.shellfx.storage.base.StorageCategory;
-import com.techsenger.shellfx.storage.base.spi.CustomStorageService;
-import com.techsenger.shellfx.storage.base.spi.RecentStorageService;
-import com.techsenger.shellfx.storage.base.spi.SystemStorageService;
+import com.techsenger.shellfx.storage.base.spi.StorageService;
 import com.techsenger.drivekit.core.DriveMonitor;
 import com.techsenger.drivekit.core.MonitorMode;
 import com.techsenger.shellfx.base.registry.AbstractItemRegistry;
@@ -42,16 +41,13 @@ import java.util.Optional;
 import java.util.SequencedSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Discovers the system, recent and custom storage services via {@link java.util.ServiceLoader} and registers their
- * storages with itself through its own public API - a plugin registering its own storage directly (rather than
- * through a discovered provider) calls the very same methods, at a time of its own choosing. The system storages are
- * kept up to date by following the changes of the drives.
+ * Discovers the storage services via {@link java.util.ServiceLoader} and takes their storages by category: the
+ * system storages, kept up to date by following the changes of the drives, the single recent and bookmark storages,
+ * and the custom ones, registered through its own public API, which a plugin calls directly at a time of its choosing.
  *
  * @author Pavel Castornii
  */
@@ -64,11 +60,13 @@ public final class DefaultFileStorageRegistry extends AbstractItemRegistry<FileS
 
     private static final Logger logger = LoggerFactory.getLogger(DefaultFileStorageRegistry.class);
 
-    private final List<SystemStorageService> systemProviders;
+    private final List<StorageService> services;
 
     private final List<FileStorage> customStorages = new CopyOnWriteArrayList<>();
 
     private volatile @Nullable RecentStorage recentStorage;
+
+    private volatile @Nullable BookmarkStorage bookmarkStorage;
 
     private volatile List<FileStorage> systemStorages = List.of();
 
@@ -78,14 +76,37 @@ public final class DefaultFileStorageRegistry extends AbstractItemRegistry<FileS
 
     public DefaultFileStorageRegistry() {
         var layer = DefaultFileStorageRegistry.class.getModule().getLayer();
-        this.systemProviders = ServiceUtils.loadProviders(layer, false, SystemStorageService.class);
-        var recentProviders = ServiceUtils.loadProviders(layer, false, RecentStorageService.class);
-        if (recentProviders.size() > 1) {
-            throw new IllegalStateException("Only one recent storage is allowed");
+        this.services = ServiceUtils.loadProviders(layer, false, StorageService.class);
+        var system = new LinkedHashSet<FileStorage>();
+        var custom = new ArrayList<FileStorage>();
+        for (var storage : collectStorages()) {
+            switch (storage.getCategory()) {
+                case SYSTEM -> system.add(storage);
+                case CUSTOM -> custom.add(storage);
+                case RECENT -> {
+                    if (!(storage instanceof RecentStorage recent)) {
+                        throw new IllegalStateException("A recent storage must be a RecentStorage: " + storage);
+                    }
+                    if (this.recentStorage != null) {
+                        throw new IllegalStateException("Only one recent storage is allowed");
+                    }
+                    this.recentStorage = recent;
+                }
+                case BOOKMARK -> {
+                    if (!(storage instanceof BookmarkStorage bookmark)) {
+                        throw new IllegalStateException("A bookmark storage must be a BookmarkStorage: " + storage);
+                    }
+                    if (this.bookmarkStorage != null) {
+                        throw new IllegalStateException("Only one bookmark storage is allowed");
+                    }
+                    // not observed by the recent storage: a visit of a bookmark is a visit of the directory it leads to
+                    this.bookmarkStorage = bookmark;
+                }
+                default -> throw new IllegalStateException("Unknown category of the storage: " + storage);
+            }
         }
-        // the recent storage must be set before the system storages are applied, so that they get observed
-        this.recentStorage = recentProviders.isEmpty() ? null : recentProviders.get(0).getStorage();
-        applySystemStorages(collectSystemStorages());
+        // the recent storage is set before the system storages are applied, so that they get observed
+        applySystemStorages(system);
         // the monitor is followed only after the first application, which it doesn't report, has been made
         DriveMonitor.addListener(change -> {
             Change storageChange;
@@ -96,9 +117,7 @@ public final class DefaultFileStorageRegistry extends AbstractItemRegistry<FileS
         });
         DriveMonitor.setMode(MonitorMode.SMART_REFRESH);
         // registered last, so that their roots are checked against all the other storages
-        for (var service : ServiceUtils.loadProviders(layer, false, CustomStorageService.class)) {
-            service.getStorages().forEach(this::registerCustomStorage);
-        }
+        custom.forEach(this::registerCustomStorage);
     }
 
     @Override
@@ -155,13 +174,23 @@ public final class DefaultFileStorageRegistry extends AbstractItemRegistry<FileS
     }
 
     @Override
+    public Optional<BookmarkStorage> getBookmarkStorage() {
+        return Optional.ofNullable(bookmarkStorage);
+    }
+
+    @Override
     public @Unmodifiable List<FileStorage> getAllStorages() {
+        var all = new ArrayList<FileStorage>(getSystemStorages());
         var recent = recentStorage;
-        var systemAndRecent = recent != null
-                ? Stream.concat(getSystemStorages().stream(), Stream.of(recent))
-                : getSystemStorages().stream();
-        return Stream.concat(systemAndRecent, customStorages.stream())
-                .collect(Collectors.toUnmodifiableList());
+        if (recent != null) {
+            all.add(recent);
+        }
+        var bookmark = bookmarkStorage;
+        if (bookmark != null) {
+            all.add(bookmark);
+        }
+        all.addAll(customStorages);
+        return Collections.unmodifiableList(all);
     }
 
     @Override
@@ -190,10 +219,20 @@ public final class DefaultFileStorageRegistry extends AbstractItemRegistry<FileS
         });
     }
 
+    private SequencedSet<FileStorage> collectStorages() {
+        var result = new LinkedHashSet<FileStorage>();
+        for (var service : services) {
+            result.addAll(service.getStorages());
+        }
+        return result;
+    }
+
     private SequencedSet<FileStorage> collectSystemStorages() {
         var result = new LinkedHashSet<FileStorage>();
-        for (var service : systemProviders) {
-            result.addAll(service.getStorages());
+        for (var storage : collectStorages()) {
+            if (storage.getCategory() == StorageCategory.SYSTEM) {
+                result.add(storage);
+            }
         }
         return result;
     }

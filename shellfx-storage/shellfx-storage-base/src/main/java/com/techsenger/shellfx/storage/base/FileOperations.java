@@ -34,7 +34,8 @@ public class FileOperations {
 
     /**
      * A file's content was written. Always {@link FileEntryType#FILE} - a directory has no generic byte-level
-     * write; its own content (its entries) only changes via {@link #CREATE} or {@link #RENAME}.
+     * write; its own content (its entries) only changes via {@link #CREATE}, {@link #UPDATE} or {@link #DELETE}. A
+     * change of what is known about an entry rather than of its content is {@link #UPDATE}.
      */
     public static final FileOperation WRITE = new DefaultFileOperation("WRITE");
 
@@ -46,11 +47,11 @@ public class FileOperations {
     public static final FileOperation CREATE = new DefaultFileOperation("CREATE");
 
     /**
-     * A file or directory was renamed, reported for its new URI. Either {@link FileEntryType#FILE} or
-     * {@link FileEntryType#DIRECTORY} - unlike the other constants here, the entry type isn't implied by the
-     * operation itself and must be resolved from the entry if it's needed.
+     * The data of an entry, not its content, changed: its name, its position among the entries of its directory or
+     * the target of a link. Reported for the URI the entry has after the change, which is new after a rename. Any
+     * entry type - it isn't implied by the operation and must be resolved from the entry if it's needed.
      */
-    public static final FileOperation RENAME = new DefaultFileOperation("RENAME");
+    public static final FileOperation UPDATE = new DefaultFileOperation("UPDATE");
 
     /**
      * A directory's direct children were listed, reported for the listed directory itself (not its children): its

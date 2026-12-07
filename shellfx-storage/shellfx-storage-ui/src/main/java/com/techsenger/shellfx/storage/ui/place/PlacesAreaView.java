@@ -16,10 +16,16 @@
 
 package com.techsenger.shellfx.storage.ui.place;
 
+import com.google.errorprone.annotations.concurrent.LazyInit;
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
+import com.techsenger.shellfx.core.registries.ControlBuilder;
+import com.techsenger.shellfx.core.registries.Controls;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.storage.ui.DecorationCellUtils;
+import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.GroupMenu;
+import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.PlaceMenu;
 import com.techsenger.shellfx.storage.ui.style.DefaultStorageIconResolver;
 import com.techsenger.shellfx.storage.ui.style.DefaultStorageStyleResolver;
 import com.techsenger.shellfx.storage.ui.style.StorageDecorator;
@@ -28,10 +34,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import javafx.collections.ListChangeListener;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
+import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -41,12 +49,7 @@ import javafx.scene.layout.VBox;
  *
  * @author Pavel Castornii
  */
-public final class PlacesAreaView extends AbstractAreaView<PlacesAreaViewModel> {
-
-    /**
-     * The number of the headers of the default groups, personal places and storages, that precede the custom groups.
-     */
-    private static final int DEFAULT_GROUP_COUNT = 2;
+public final class PlacesAreaView extends AbstractAreaView<PlacesAreaViewModel<?>> {
 
     /**
      * Shows a group as a header row and a place as a row with its icon; a place of the storage group is decorated by
@@ -60,19 +63,39 @@ public final class PlacesAreaView extends AbstractAreaView<PlacesAreaViewModel> 
 
         private final PlaceGroup storageGroup;
 
-        PlaceCell(StorageDecorator storageDecorator, PlaceGroup storageGroup) {
+        private final ContextMenu groupMenu;
+
+        private final ContextMenu placeMenu;
+
+        PlaceCell(StorageDecorator storageDecorator, PlaceGroup storageGroup, ContextMenu groupMenu,
+                ContextMenu placeMenu, PlacesAreaViewModel<?> viewModel) {
             this.storageDecorator = storageDecorator;
             this.storageGroup = storageGroup;
+            this.groupMenu = groupMenu;
+            this.placeMenu = placeMenu;
+            // a filter, so the group or the place the menu is asked for is known before the menu is shown
+            addEventFilter(ContextMenuEvent.CONTEXT_MENU_REQUESTED, event -> {
+                if (getItem() instanceof PlaceGroup group) {
+                    viewModel.onGroupContextRequested(group);
+                } else if (getItem() instanceof Place place) {
+                    viewModel.onPlaceContextRequested(place);
+                }
+            });
         }
 
         @Override
         protected void updateItem(@Nullable Object item, boolean empty) {
             super.updateItem(item, empty);
+            var treeItem = getTreeItem();
+            var parent = treeItem == null ? null : treeItem.getParent();
+            if (empty) {
+                setContextMenu(null);
+            } else {
+                setContextMenu(item instanceof PlaceGroup ? groupMenu : placeMenu);
+            }
             if (!empty && item instanceof Place place) {
                 var directory = place.directory();
                 setText(place.label());
-                var treeItem = getTreeItem();
-                var parent = treeItem == null ? null : treeItem.getParent();
                 if (parent != null && parent.getValue() == storageGroup) {
                     DecorationCellUtils.updateDecoration(this, iconView,
                             storageDecorator.decorate(directory.getStorage()));
@@ -110,8 +133,23 @@ public final class PlacesAreaView extends AbstractAreaView<PlacesAreaViewModel> 
 
     private final StorageDecorator storageDecorator;
 
-    public PlacesAreaView(PlacesAreaViewModel viewModel) {
+    private final ControlBuilder controlBuilder;
+
+    @LazyInit
+    private Controls<PlacesAreaView, ContextMenu> groupMenuControls;
+
+    @LazyInit
+    private Controls<PlacesAreaView, ContextMenu> placeMenuControls;
+
+    /**
+     * Creates the view whose groups and places have the context menus that are registered for its slots.
+     *
+     * @param viewModel the view model
+     * @param context the context of the shell, whose registries hold the menus of the area
+     */
+    public PlacesAreaView(PlacesAreaViewModel<?> viewModel, ShellContext context) {
         super(viewModel);
+        this.controlBuilder = new ControlBuilder(context.getSlotRegistry(), context.getControlRegistry());
         this.storageDecorator = new StorageDecorator(new DefaultStorageIconResolver(),
                 new DefaultStorageStyleResolver(), viewModel::getTheme);
     }
@@ -130,16 +168,26 @@ public final class PlacesAreaView extends AbstractAreaView<PlacesAreaViewModel> 
     protected void build() {
         super.build();
         treeView.setShowRoot(false);
-        var storageGroup = getViewModel().getStorageGroup();
-        treeView.setCellFactory(v -> new PlaceCell(storageDecorator, storageGroup));
+        var viewModel = getViewModel();
+        var storageGroup = viewModel.getStorageGroup();
+        this.groupMenuControls = controlBuilder.buildContextMenu(this, GroupMenu.MENU);
+        this.placeMenuControls = controlBuilder.buildContextMenu(this, PlaceMenu.MENU);
+        var groupMenu = groupMenuControls.root();
+        var placeMenu = placeMenuControls.root();
+        treeView.setCellFactory(v -> new PlaceCell(storageDecorator, storageGroup, groupMenu, placeMenu, viewModel));
         // treeView.getStyleClass().add(StyleClasses.NO_BORDER);
         VBox.setVgrow(treeView, Priority.ALWAYS);
         node.getStyleClass().add("places-area");
         node.getChildren().add(treeView);
-        root.getChildren().setAll(
-                createGroupItem(getViewModel().getPersonalGroup()),
-                createGroupItem(getViewModel().getStorageGroup()));
+        viewModel.getDefaultGroups().forEach(group -> root.getChildren().add(createGroupItem(group)));
         getViewModel().getCustomGroups().forEach(group -> root.getChildren().add(createGroupItem(group)));
+    }
+
+    @Override
+    protected void unbuild() {
+        groupMenuControls.deinitializeAll(this);
+        placeMenuControls.deinitializeAll(this);
+        super.unbuild();
     }
 
     @Override
@@ -195,10 +243,12 @@ public final class PlacesAreaView extends AbstractAreaView<PlacesAreaViewModel> 
      */
     private void onCustomGroupsChanged(ListChangeListener.Change<? extends CustomPlaceGroup> change) {
         var children = root.getChildren();
+        // the headers of the default groups come first
+        var offset = getViewModel().getDefaultGroups().size();
         while (change.next()) {
-            var from = DEFAULT_GROUP_COUNT + change.getFrom();
+            var from = offset + change.getFrom();
             if (change.wasPermutated()) {
-                var to = DEFAULT_GROUP_COUNT + change.getTo();
+                var to = offset + change.getTo();
                 var moved = new ArrayList<>(children.subList(from, to));
                 var reordered = new ArrayList<>(moved);
                 for (var i = change.getFrom(); i < change.getTo(); i++) {

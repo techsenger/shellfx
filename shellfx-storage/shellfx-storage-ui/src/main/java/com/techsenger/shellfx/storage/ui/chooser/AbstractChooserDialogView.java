@@ -18,9 +18,10 @@ package com.techsenger.shellfx.storage.ui.chooser;
 
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogResizeEvent;
-import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
@@ -46,6 +47,17 @@ import com.techsenger.shellfx.storage.ui.FileCellUpdater;
 import com.techsenger.shellfx.storage.ui.FileColumnBuilder;
 import com.techsenger.shellfx.storage.ui.FileColumns;
 import com.techsenger.shellfx.storage.ui.FileStringConverter;
+import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogView;
+import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogViewModel;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogParams;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogView;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogViewModel;
+import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogView;
+import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogViewModel;
 import com.techsenger.shellfx.storage.ui.location.LocationBarParams;
 import com.techsenger.shellfx.storage.ui.location.LocationBarPort;
 import com.techsenger.shellfx.storage.ui.location.LocationBarView;
@@ -54,13 +66,9 @@ import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaPort;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaView;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaViewModel;
-import com.techsenger.shellfx.storage.ui.style.DefaultFileIconResolver;
-import com.techsenger.shellfx.storage.ui.style.DefaultFileStyleResolver;
 import com.techsenger.shellfx.storage.ui.style.FileDecorator;
 import com.techsenger.shellfx.storage.ui.style.FileIconResolver;
-import com.techsenger.shellfx.storage.ui.style.FileStyleDefaults;
 import com.techsenger.shellfx.storage.ui.style.FileStyleResolver;
-import com.techsenger.shellfx.storage.ui.style.FileStyleScheme;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import com.techsenger.toolkit.fx.value.ValueUtils;
 import java.util.Comparator;
@@ -119,15 +127,29 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         @Override
         public AlertDialogPort openAlertDialog(AlertDialogParams params) {
             var dialog = createAlertDialog(params);
-            if (dialog.getViewModel().getWindowType() == WindowType.NESTED) {
-                var parent = getParent();
-                if (parent != null) {
-                    parent.getComposer().addDialog(dialog);
-                }
-            } else {
-                dialog.getWindow().initOwner(getNode().getScene().getWindow());
-            }
+            addDialog(dialog);
             return dialog.getViewModel();
+        }
+
+        @Override
+        public BookmarksDialogPort openBookmarksDialog(BookmarksDialogParams params) {
+            var view = createBookmarksDialog(params);
+            addDialog(view);
+            return view.getViewModel();
+        }
+
+        @Override
+        public BookmarkDialogPort openAddBookmarkDialog(BookmarkDialogParams params) {
+            var view = createAddBookmarkDialog(params);
+            addDialog(view);
+            return view.getViewModel();
+        }
+
+        @Override
+        public EditBookmarkDialogPort openEditBookmarkDialog(BookmarkDialogParams params) {
+            var view = createEditBookmarkDialog(params);
+            addDialog(view);
+            return view.getViewModel();
         }
 
         @Override
@@ -137,6 +159,9 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             getModifiableChildren().add(view);
             HBox.setHgrow(view.getNode(), Priority.ALWAYS);
             locationBox.getChildren().add(1, view.getNode());
+            if (getViewModel().isBookmarkAvailable()) {
+                trailingButtonBox.getChildren().add(0, bookmarkButton);
+            }
         }
 
         @Override
@@ -145,6 +170,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             this.placesArea = view;
             getModifiableChildren().add(view);
             VBox.setVgrow(view.getNode(), Priority.ALWAYS);
+            view.getNode().getStyleClass().add(StyleClasses.SIDE_PANEL);
             placesBox.getChildren().add(view.getNode());
         }
 
@@ -173,6 +199,27 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             return view;
         }
 
+        protected BookmarksDialogView<?> createBookmarksDialog(BookmarksDialogParams params) {
+            var viewModel = new BookmarksDialogViewModel<>(params);
+            var view = new BookmarksDialogView<>(viewModel, context);
+            view.initialize();
+            return view;
+        }
+
+        protected AddBookmarkDialogView<?> createAddBookmarkDialog(BookmarkDialogParams params) {
+            var viewModel = new AddBookmarkDialogViewModel<>(params);
+            var view = new AddBookmarkDialogView<>(viewModel, getStylesheetRegistry());
+            view.initialize();
+            return view;
+        }
+
+        protected EditBookmarkDialogView<?> createEditBookmarkDialog(BookmarkDialogParams params) {
+            var viewModel = new EditBookmarkDialogViewModel<>(params);
+            var view = new EditBookmarkDialogView<>(viewModel, getStylesheetRegistry());
+            view.initialize();
+            return view;
+        }
+
         protected LocationBarView<?> createLocationBar(LocationBarParams params) {
             var viewModel = new LocationBarViewModel<>(params);
             var view = new LocationBarView<>(viewModel, getStylesheetRegistry());
@@ -181,10 +228,21 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         }
 
         protected PlacesAreaView createPlacesArea(PlacesAreaParams params) {
-            var viewModel = new PlacesAreaViewModel(params);
-            var view = new PlacesAreaView(viewModel);
+            var viewModel = new PlacesAreaViewModel<>(params);
+            var view = new PlacesAreaView(viewModel, context);
             view.initialize();
             return view;
+        }
+
+        private void addDialog(DialogView<?> dialog) {
+            if (dialog.getViewModel().getWindowType() == WindowType.NESTED) {
+                var parent = getParent();
+                if (parent != null) {
+                    parent.getComposer().addDialog(dialog);
+                }
+            } else {
+                dialog.getWindow().initOwner(getNode().getScene().getWindow());
+            }
         }
     }
 
@@ -247,6 +305,8 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
     private final Button levelUpButton = new Button(null, new FontIconView(StorageIcons.UP));
 
+    private final ToggleButton bookmarkButton = new ToggleButton(null, new FontIconView(StorageIcons.BOOKMARK));
+
     private final Button refreshButton = new Button(null, new FontIconView(StorageIcons.REFRESH));
 
     private final Button createButton = new Button(null, new FontIconView(DialogIcons.ADD_DIRECTORY));
@@ -297,16 +357,22 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
     private final ResultButton mainButton = new ResultButton(getViewModel().getMainButtonName(), "");
 
-    public AbstractChooserDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
-        this(viewModel, stylesheetRegistry, new DefaultFileIconResolver(),
-                new DefaultFileStyleResolver<FileStyleScheme>(FileStyleDefaults::getScheme));
-    }
+    private final ShellContext context;
 
-    public AbstractChooserDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry,
-            FileIconResolver fileIconResolver, FileStyleResolver fileStyleResolver) {
-        super(viewModel, stylesheetRegistry);
+    /**
+     * Creates the dialog.
+     *
+     * @param viewModel the view model
+     * @param context the context of the shell, whose registries the dialog and its places area use
+     * @param fileIconResolver the resolver of the icons of the files
+     * @param fileStyleResolver the resolver of the styles of the files
+     */
+    public AbstractChooserDialogView(VM viewModel, ShellContext context, FileIconResolver fileIconResolver,
+            FileStyleResolver fileStyleResolver) {
+        super(viewModel, context.getStylesheetRegistry());
+        this.context = context;
         this.fileDecorator = new FileDecorator(fileIconResolver, fileStyleResolver,
-                viewModel::getDecorationType, () -> viewModel.getAppearanceSettings().getTheme());
+                () -> viewModel.getAppearanceSettings().getTheme());
     }
 
     @Override
@@ -397,6 +463,8 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
         viewModel.getFiles().addListener((ListChangeListener<StorageFile>) change -> updateFilesChanged());
         ValueUtils.callAndAddListener(viewModel.modeProperty(), (ov, oldV, newV) -> updateMode(newV));
+        ValueUtils.callAndAddListener(viewModel.bookmarkedProperty(), (ov, oldV, newV) -> updateBookmarked(newV));
+        bookmarkButton.disableProperty().bind(viewModel.bookmarkDisabledProperty());
         updateDividerPosition(viewModel.getDividerPosition());
         viewModel.dividerPositionSource().addListener((position) -> updateDividerPosition(position));
         viewModel.selectFileSource().addListener((index) -> selectFile(index));
@@ -419,6 +487,11 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         forwardButton.setOnAction(e -> viewModel.onForward());
         levelUpButton.setOnAction(e -> viewModel.onNavigateUp());
         refreshButton.setOnAction(e -> viewModel.onRefresh());
+        bookmarkButton.setOnAction(e -> {
+            viewModel.onToggleBookmark();
+            // the state follows the bookmarks only: a cancelled dialog leaves the button as it was
+            bookmarkButton.setSelected(viewModel.isBookmarked());
+        });
         createButton.setOnAction(e -> viewModel.onNewDirectory());
         listButton.setOnAction(e -> viewModel.onList());
         detailsButton.setOnAction(e -> viewModel.onDetails());
@@ -569,6 +642,11 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         fileListView.setCellFactory(listView -> new FileListCell(converter));
     }
 
+    private void updateBookmarked(boolean bookmarked) {
+        bookmarkButton.setSelected(bookmarked);
+        bookmarkButton.setTooltip(new Tooltip(bookmarked ? "Remove Bookmark" : "Bookmark This Directory"));
+    }
+
     private void buildLocationBox() {
         backButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
         backButton.setTooltip(new Tooltip("Back"));
@@ -578,6 +656,8 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         levelUpButton.setTooltip(new Tooltip("Up One Level"));
         refreshButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
         refreshButton.setTooltip(new Tooltip("Refresh"));
+        bookmarkButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
+        bookmarkButton.setTooltip(new Tooltip("Bookmark This Directory"));
         leadingButtonBox.setSpacing(Spacing.getHorizontalHalf());
         leadingButtonBox.setMinWidth(Region.USE_PREF_SIZE);
         leadingButtonBox.setAlignment(Pos.CENTER_LEFT);

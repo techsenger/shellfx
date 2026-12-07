@@ -16,10 +16,12 @@
 
 package com.techsenger.shellfx.storage.ui.chooser;
 
+import com.google.errorprone.annotations.concurrent.LazyInit;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
+import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.settings.AppearanceSettings;
@@ -37,11 +39,13 @@ import com.techsenger.shellfx.shared.navigation.NavigationHistory;
 import com.techsenger.shellfx.shared.navigation.ReadOnlyNavigationHistory;
 import com.techsenger.shellfx.storage.base.Comparators;
 import com.techsenger.shellfx.storage.base.FileEntryType;
+import com.techsenger.shellfx.storage.base.FileOperations;
+import com.techsenger.shellfx.storage.base.FileState;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.OperationType;
-import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.base.StorageListener;
 import com.techsenger.shellfx.storage.base.StorageProvider;
 import com.techsenger.shellfx.storage.base.UriUtils;
 import com.techsenger.shellfx.storage.base.async.AsyncResult;
@@ -55,25 +59,25 @@ import com.techsenger.shellfx.storage.base.async.FileRefiner;
 import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.StorageErrors;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkSupport;
 import com.techsenger.shellfx.storage.ui.location.LocationBarParams;
 import com.techsenger.shellfx.storage.ui.place.CustomPlaceGroup;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
-import com.techsenger.shellfx.storage.ui.style.FileDecorationType;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Queue;
-import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.beans.property.ReadOnlyDoubleWrapper;
 import javafx.beans.property.ReadOnlyIntegerProperty;
@@ -108,6 +112,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     private final FileStorageRegistry storageRegistry;
 
+    private final ConfigManager configManager;
+
     private final StorageProvider storageProvider;
 
     /**
@@ -119,7 +125,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     private @Nullable Theme decoratedTheme;
 
-    // CONFIG ///////////////////////////////////////////////////
+    // BASE ///////////////////////////////////////////////////
 
     private final ReadOnlyObjectWrapper<Mode> mode = new ReadOnlyObjectWrapper<>(Mode.LIST);
 
@@ -132,6 +138,25 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     private final ObjectProperty<@Nullable Comparator<StorageFile>> fileComparator = new SimpleObjectProperty<>();
 
     private Comparator<StorageFile> sortComparator = Comparators.directoryFirst(null);
+
+    // BOOKMARK ///////////////////////////////////////////////////
+
+    private final ReadOnlyBooleanWrapper bookmarked = new ReadOnlyBooleanWrapper();
+
+    private final ReadOnlyBooleanWrapper bookmarkDisabled = new ReadOnlyBooleanWrapper(true);
+
+    @LazyInit
+    private BookmarkSupport bookmarkSupport;
+
+    /**
+     * Tells again whether the current directory is bookmarked after a change of the bookmarks; their listings are not
+     * changes.
+     */
+    private final StorageListener bookmarkListener = (uri, operation, operationType) -> {
+        if (operation != FileOperations.LIST) {
+            UiExecutor.execute(this::updateBookmarkState);
+        }
+    };
 
     // DIRECTORY/FILES //////////////////////////////////////////
 
@@ -186,13 +211,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     private final List<AsyncTask> tasks = new ArrayList<>();
 
-    /**
-     * The files that are shown provisionally, as the second phase is still to refine them. The files are compared by
-     * identity, as the refinement of a file can change what it is equal to.
-     */
-    private final Set<StorageFile> pending =
-            Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
-
     private final Queue<FileRefinement> refinements = new ConcurrentLinkedQueue<>();
 
     private final AtomicBoolean refinementsScheduled = new AtomicBoolean();
@@ -209,7 +227,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      */
     private final ObservableSource<List<StorageFile>> restyleSource = new SimpleObservableSource<>();
 
-    // HISTORY //////////////////////////////////////////////////
+    // OTHER //////////////////////////////////////////////////
 
     /**
      * The URIs of the directories the user has been in, for Back and Forward. A URI is resolved again when the user
@@ -217,13 +235,12 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      */
     private final NavigationHistory<URI> history = new NavigationHistory<>();
 
-    // RESULT ///////////////////////////////////////////////////
-
     private @Nullable StorageFile resultFile;
 
     public AbstractChooserDialogViewModel(ChooserDialogParams params) {
         super(params);
         this.storageRegistry = params.getStorageRegistry();
+        this.configManager = params.getConfigManager();
         this.storageProvider = storageRegistry::getAllStorages;
         var paramsProvider = params.getFileProvider();
         this.fileProvider = paramsProvider != null ? paramsProvider : createDefaultFileProvider(storageProvider);
@@ -392,6 +409,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     protected void postDeinitialize() {
         super.postDeinitialize();
         getSettings().removeListener(this.settingsListener);
+        storageRegistry.getBookmarkStorage().ifPresent(s -> s.removeListener(bookmarkListener));
         // the results of the loading that is still running are not wanted any more
         loadToken++;
         cancelTasks();
@@ -480,16 +498,16 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      * @return {@code true} if the file was entered, {@code false} if it is not a directory or a link to one
      */
     protected boolean onNavigateDown(@Nullable StorageFile file) {
-        if (file == null || file.getStorage().getCategory() == StorageCategory.RECENT) {
-            // an entry of the recent storage is entered once it has become the real file of its own storage
+        if (file == null || file.getState() == FileState.FAILED) {
             return false;
         }
         // a link is entered by going to the directory it points to, which may lie in another storage
         var link = file.getLink();
-        var dir = file.isDirectory() ? file : (link != null ? link.getTarget() : null);
+        var dir = file.isLink() ? (link != null ? link.getTarget() : null) : file;
         if (dir == null || !dir.isDirectory()) {
             return false;
         }
+        // a pending file may still be held by a storage that only stands for the real one, which navigating resolves
         navigateTo(dir.getStorage(), dir.getUri(), null, this::pushHistory);
         return true;
     }
@@ -505,6 +523,54 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
             return;
         }
         navigateTo(storage, parentUri, current, this::pushHistory);
+    }
+
+    /**
+     * Tells whether the registry has a bookmark storage, so that the current directory can be bookmarked.
+     */
+    boolean isBookmarkAvailable() {
+        return storageRegistry.getBookmarkStorage().isPresent();
+    }
+
+    /**
+     * Bookmarks the current directory, asking the user for the group and the name, or opens the editing of its
+     * bookmarks if it is bookmarked already.
+     */
+    protected void onToggleBookmark() {
+        var dir = this.directory.get();
+        if (dir != null) {
+            bookmarkSupport.toggle(dir);
+        }
+    }
+
+    boolean isBookmarked() {
+        return bookmarked.get();
+    }
+
+    ReadOnlyBooleanProperty bookmarkedProperty() {
+        return bookmarked.getReadOnlyProperty();
+    }
+
+    boolean isBookmarkDisabled() {
+        return bookmarkDisabled.get();
+    }
+
+    ReadOnlyBooleanProperty bookmarkDisabledProperty() {
+        return bookmarkDisabled.getReadOnlyProperty();
+    }
+
+    /**
+     * Tells whether the current directory can be bookmarked and whether it is bookmarked now.
+     */
+    private void updateBookmarkState() {
+        var dir = this.directory.get();
+        if (dir != null && isBookmarkAvailable() && BookmarkSupport.isBookmarkable(dir)) {
+            bookmarkDisabled.set(false);
+            bookmarked.set(bookmarkSupport.isBookmarked(dir));
+        } else {
+            bookmarkDisabled.set(true);
+            bookmarked.set(false);
+        }
     }
 
     protected void onRefresh() {
@@ -676,13 +742,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         return restyleSource;
     }
 
-    /**
-     * Tells how the view has to decorate the file at the moment it is about to be shown.
-     */
-    FileDecorationType getDecorationType(StorageFile file) {
-        return pending.contains(file) ? FileDecorationType.TEMP : FileDecorationType.FINAL;
-    }
-
     private void applySettings() {
         var theme = getSettings().getAppearance().getTheme();
         if (theme != this.decoratedTheme) {
@@ -704,6 +763,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     private void showChildren() {
         var settings = getSettings();
         var composer = getComposer();
+        this.bookmarkSupport = new BookmarkSupport(composer, storageRegistry, configManager, settings, getWindowType());
         composer.showLocationBar(new LocationBarParams(storageProvider, settings));
         var locationBar = composer.getLocationBarPort();
         locationBar.setShowStorageIcon(false);
@@ -712,6 +772,11 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         var placesArea = composer.getPlacesAreaPort();
         placesArea.directoryProperty().addListener((ov, oldV, newV) -> onDirectoryRequested(newV));
         placesArea.getCustomGroups().addAll(customGroups);
+        if (isBookmarkAvailable()) {
+            storageRegistry.getBookmarkStorage().ifPresent(s -> s.addListener(bookmarkListener));
+            directory.addListener((ov, oldV, newV) -> updateBookmarkState());
+            updateBookmarkState();
+        }
     }
 
     /**
@@ -750,7 +815,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         Consumer<@Nullable Exception> onFailed = cause ->
                 returnAfterFailure(previous, previousSelection, uri, token, cause);
         Consumer<StorageFile> onLoaded = loaded -> {
-            prepareToShow(List.of(loaded));
             UiExecutor.execute(() -> {
                 if (isCurrent(token)) {
                     listDirectory(loaded, selectedFile, token, onFailed, historyChange);
@@ -774,11 +838,12 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     /**
-     * Returns the storage to open the URI in. An entry of the recent storage is opened in the storage that holds its
-     * file; if there is none, the recent storage is kept, so the opening fails and the user is told so.
+     * Returns the storage to open the URI in. A URI the storage doesn't hold, as that of a pending file of a storage
+     * that only stands for the real one, is opened in the storage that holds it; if there is none, the storage is kept,
+     * so the opening fails and the user is told so.
      */
     private FileStorage resolveStorage(FileStorage storage, URI uri) {
-        if (storage.getCategory() != StorageCategory.RECENT || uri.equals(storage.getUri())) {
+        if (storage.refersToStorage(uri)) {
             return storage;
         }
         return FileStorageUtils.findByUri(storageProvider.getStorages(), uri)
@@ -821,7 +886,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     private void listDefaultDirectory(long token) {
         var home = FileStorageUtils.getHome(storageProvider.getStorages());
         if (home.isPresent()) {
-            prepareToShow(List.of(home.get()));
             listDirectory(home.get(), null, token, failure -> listMainDirectory(token), this::pushHistory);
         } else {
             listMainDirectory(token);
@@ -832,7 +896,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         var main = FileStorageUtils.getMain(storageProvider.getStorages());
         tasks.add(fileProvider.provideRootAsync(main,
                 root -> {
-                    prepareToShow(List.of(root));
                     UiExecutor.execute(() -> {
                         if (isCurrent(token)) {
                             listDirectory(root, null, token, failure -> showNothing(), this::pushHistory);
@@ -867,10 +930,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         tasks.add(fileProvider.provideFilesAsync(newDirectory.getStorage(), newDirectory.getUri(),
                 OperationType.PRIMARY,
                 storageFiles -> {
-                    if (storageFiles.stream().anyMatch(f -> f.isDirectory() || f.isDirectoryLink())) {
-                        hasDirectories.set(true);
-                    }
-                    prepareToShow(storageFiles);
+                    hasDirectories.set(!FileStorageUtils.isLeaf(storageFiles));
                     UiExecutor.execute(() -> {
                         if (isCurrent(token)) {
                             showFiles(storageFiles, selectedFile);
@@ -901,7 +961,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
             }
         }
         // a directory with nothing to refine is final after the first phase, so it is sorted whatever the policy is
-        var refinable = shownFiles.stream().anyMatch(pending::contains);
+        var refinable = shownFiles.stream().anyMatch(f -> f.getState() == FileState.PENDING);
         if (!refinable || twoPhaseSortPolicy == TwoPhaseSortPolicy.AFTER_FIRST_PHASE
                 || twoPhaseSortPolicy == TwoPhaseSortPolicy.AFTER_EACH_PHASE) {
             shownFiles.sort(this.sortComparator);
@@ -978,7 +1038,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         loadToken++;
         cancelTasks();
         setWaiting(true);
-        modifiableFiles.forEach(pending::remove);
         setFiles(Collections.emptyList());
         return loadToken;
     }
@@ -988,20 +1047,12 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     /**
-     * Marks the files the second phase has to refine as pending, on the background thread of the provider, before
-     * they are shown.
-     */
-    private void prepareToShow(List<StorageFile> files) {
-        files.stream().filter(fileRefiner::isRefinable).forEach(pending::add);
-    }
-
-    /**
      * Starts the second phase for the pending files. The refinements are queued as they come, and one UI task applies
      * all that are queued by then and tells the view to decorate their files, so a directory of many files doesn't
      * schedule a task for each file.
      */
     private void refineAsync(List<StorageFile> files, Runnable onFinished) {
-        var refinable = files.stream().filter(pending::contains).toList();
+        var refinable = files.stream().filter(f -> f.getState() == FileState.PENDING).toList();
         tasks.add(fileRefiner.refineFilesAsync(refinable, refinement -> {
             refinements.add(refinement);
             if (refinementsScheduled.compareAndSet(false, true)) {
@@ -1017,7 +1068,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         while (refinement != null) {
             var refined = refinement.getFile();
             refinement.apply();
-            pending.remove(refined);
             refinedFiles.add(refined);
             refinement = refinements.poll();
         }

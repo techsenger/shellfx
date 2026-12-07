@@ -120,4 +120,16 @@ public interface StorageIcons {
     FontIcon<?> PICTURES_PLACE = new StyleFontIcon("pictures-place-icon");
 
     FontIcon<?> VIDEOS_PLACE = new StyleFontIcon("videos-place-icon");
+
+    FontIcon<?> BOOKMARK = new StyleFontIcon("bookmark-icon");
+
+    FontIcon<?> BOOKMARKS = new StyleFontIcon("bookmarks-icon");
+
+    FontIcon<?> BOOKMARK_GROUP = new StyleFontIcon("bookmark-group-icon");
+
+    FontIcon<?> BOOKMARK_DIRECTORY = new StyleFontIcon("bookmark-directory-icon");
+
+    FontIcon<?> BOOKMARKS_IMPORT = new StyleFontIcon("bookmarks-import-icon");
+
+    FontIcon<?> BOOKMARKS_EXPORT = new StyleFontIcon("bookmarks-export-icon");
 }

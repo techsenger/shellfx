@@ -65,6 +65,13 @@ public interface StyleClasses {
     String NO_SELECTED = "no-selection";
 
     /**
+     * A CSS class for a container on the side of a view, such as the list of the pages or the places of a chooser. The
+     * container is filled with the subtle background, and a list view or a tree view directly inside it has none, so it
+     * shows the fill, with the selected row marked as in the rest of the theme.
+     */
+    String SIDE_PANEL = "side-panel";
+
+    /**
      * This style class is used when it is necessary to make font monospace.
      */
     String MONOSPACE = "monospace";

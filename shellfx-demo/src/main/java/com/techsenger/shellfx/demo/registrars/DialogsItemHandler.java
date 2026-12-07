@@ -20,6 +20,7 @@ import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.demo.dialogs.DialogsDialogParams;
 import com.techsenger.shellfx.demo.dialogs.DialogsDialogView;
 import com.techsenger.shellfx.demo.dialogs.DialogsDialogViewModel;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import javafx.event.ActionEvent;
 
 /**
@@ -28,20 +29,21 @@ import javafx.event.ActionEvent;
  */
 public class DialogsItemHandler extends AbstractItemHandler {
 
-    public DialogsItemHandler(ShellView<?> component) {
+    private final FileStorageRegistry storageRegistry;
+
+    public DialogsItemHandler(ShellView<?> component, FileStorageRegistry storageRegistry) {
         super(component);
+        this.storageRegistry = storageRegistry;
     }
 
     @Override
     public void handle(ActionEvent event) {
         var shell = getComponent();
         var context = shell.getContext();
-        var dialogParams = new DialogsDialogParams(
-                null,
-                context.getSettings(),
-                context.getConfigManager());
+        var dialogParams = new DialogsDialogParams(null, context.getSettings(), context.getConfigManager(),
+                storageRegistry);
         var dialogViewModel = new DialogsDialogViewModel<>(dialogParams);
-        var dialogView = new DialogsDialogView<>(dialogViewModel, shell.getContext().getStylesheetRegistry());
+        var dialogView = new DialogsDialogView<>(dialogViewModel, context);
         dialogView.initialize();
         shell.getComposer().addDialog(dialogView);
         dialogViewModel.setVisible(true);

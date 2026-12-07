@@ -16,31 +16,24 @@
 
 package com.techsenger.shellfx.storage.recent;
 
-import com.techsenger.shellfx.storage.base.RecentStorage;
-import com.techsenger.shellfx.storage.base.spi.RecentStorageService;
+import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.storage.base.FileStorage;
+import com.techsenger.shellfx.storage.base.spi.StorageService;
+import java.util.List;
 
 /**
  * Contributes the single {@link DefaultRecentStorage} instance to the file storage registry. The instance is static,
- * not per provider instance (the service loader creates a new one at every load), so the application can reach it
- * to restore, save and configure it. The static state is per class loader, which is what a module layer is.
+ * not per provider instance (the service loader creates a new one at every load), so every load gives the same
+ * storage. The static state is per class loader, which is what a module layer is.
  *
  * @author Pavel Castornii
  */
-public final class RecentStorageProvider implements RecentStorageService {
+public final class RecentStorageProvider implements StorageService {
 
     private static final DefaultRecentStorage INSTANCE = new DefaultRecentStorage();
 
-    /**
-     * Returns the instance that the registry gets from the service.
-     *
-     * @return the recent storage, the same for every call
-     */
-    public static DefaultRecentStorage getInstance() {
-        return INSTANCE;
-    }
-
     @Override
-    public RecentStorage getStorage() {
-        return INSTANCE;
+    public @Unmodifiable List<FileStorage> getStorages() {
+        return List.of(INSTANCE);
     }
 }

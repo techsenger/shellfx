@@ -125,7 +125,7 @@ public abstract class AbstractPageHostView<VM extends AbstractPageHostViewModel<
     @Override
     protected void build() {
         super.build();
-        this.leftBox.getStyleClass().add("left-box");
+        this.leftBox.getStyleClass().addAll("left-box", StyleClasses.SIDE_PANEL);
         SplitPane.setResizableWithParent(leftBox, false);
 
         this.headerBox.getStyleClass().add("header-box");

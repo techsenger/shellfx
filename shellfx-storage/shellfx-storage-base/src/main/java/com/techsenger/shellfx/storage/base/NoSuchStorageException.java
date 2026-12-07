@@ -14,21 +14,27 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.storage.base.spi;
+package com.techsenger.shellfx.storage.base;
 
-import com.techsenger.shellfx.storage.base.RecentStorage;
+import java.io.IOException;
 
 /**
- * SPI for contributing the recent-files storage to the file storage registry.
+ * Thrown, or recorded as the failure of a file, when no storage holds the URI of a file, for instance because the
+ * removable drive it lies on was taken out. Unlike a missing file, the storage may come back.
  *
  * @author Pavel Castornii
  */
-public interface RecentStorageService {
+public class NoSuchStorageException extends IOException {
 
-    /**
-     * Returns the recent-files storage, which is always the same instance.
-     *
-     * @return the storage, never {@code null}
-     */
-    RecentStorage getStorage();
+    public NoSuchStorageException() {
+        super();
+    }
+
+    public NoSuchStorageException(String message) {
+        super(message);
+    }
+
+    public NoSuchStorageException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

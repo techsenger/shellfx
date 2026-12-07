@@ -34,6 +34,11 @@ import com.techsenger.shellfx.dialogs.text.TextDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextDialogPort;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogParams;
+import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogPort;
+import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
@@ -64,6 +69,12 @@ public interface DialogsDialogComposer extends WindowComposer {
     FileChooserDialogPort openDemoFileChooserDialog(FileChooserDialogParams params, DemoFileStorage demoStorage);
 
     DirectoryChooserDialogPort openDirectoryChooserDialog(DirectoryChooserDialogParams params);
+
+    BookmarkDialogPort openAddBookmarkDialog(BookmarkDialogParams params);
+
+    EditBookmarkDialogPort openEditBookmarkDialog(BookmarkDialogParams params);
+
+    BookmarksDialogPort openBookmarksDialog(BookmarksDialogParams params);
 
     DialogPort openPagedDialog(PageDialogParams params);
 }

@@ -17,7 +17,7 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileIconResolver;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileStyleResolver;
 import com.techsenger.shellfx.storage.ui.style.FileIconResolver;
@@ -44,14 +44,20 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?>> ext
 
     private final ComboBox<ExtensionFilter> extensionFilterComboBox = new ComboBox<>();
 
-    public FileChooserDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
-        this(viewModel, stylesheetRegistry, new DefaultFileIconResolver(),
+    /**
+     * Creates the dialog whose places area has the context menus that are registered for its slots.
+     *
+     * @param viewModel the view model
+     * @param context the context of the shell, whose registries the dialog and its places area use
+     */
+    public FileChooserDialogView(VM viewModel, ShellContext context) {
+        this(viewModel, context, new DefaultFileIconResolver(),
                 new DefaultFileStyleResolver<FileStyleScheme>(FileStyleDefaults::getScheme));
     }
 
-    public FileChooserDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry,
-            FileIconResolver fileIconResolver, FileStyleResolver fileStyleResolver) {
-        super(viewModel, stylesheetRegistry, fileIconResolver, fileStyleResolver);
+    public FileChooserDialogView(VM viewModel, ShellContext context, FileIconResolver fileIconResolver,
+            FileStyleResolver fileStyleResolver) {
+        super(viewModel, context, fileIconResolver, fileStyleResolver);
     }
 
     @Override

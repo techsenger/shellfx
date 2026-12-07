@@ -31,7 +31,5 @@ module com.techsenger.shellfx.storage.base {
     exports com.techsenger.shellfx.storage.base.registries;
     exports com.techsenger.shellfx.storage.base.spi;
 
-    uses com.techsenger.shellfx.storage.base.spi.SystemStorageService;
-    uses com.techsenger.shellfx.storage.base.spi.RecentStorageService;
-    uses com.techsenger.shellfx.storage.base.spi.CustomStorageService;
+    uses com.techsenger.shellfx.storage.base.spi.StorageService;
 }

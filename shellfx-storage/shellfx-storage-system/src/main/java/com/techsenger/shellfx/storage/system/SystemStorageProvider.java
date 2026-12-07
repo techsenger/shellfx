@@ -21,7 +21,7 @@ import com.techsenger.drivekit.core.DriveMonitor;
 import com.techsenger.shellfx.storage.base.DefaultStorageFile;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FileStorageType;
-import com.techsenger.shellfx.storage.base.spi.SystemStorageService;
+import com.techsenger.shellfx.storage.base.spi.StorageService;
 import com.techsenger.toolkit.core.os.OsUtils;
 import java.net.URI;
 import java.util.ArrayList;
@@ -37,7 +37,7 @@ import javax.swing.filechooser.FileSystemView;
  *
  * @author Pavel Castornii
  */
-public final class SystemStorageProvider implements SystemStorageService {
+public final class SystemStorageProvider implements StorageService {
 
     private Map<String, FileStorage> storagesById = Map.of();
 

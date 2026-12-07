@@ -52,6 +52,12 @@ enum DialogType {
 
     SELECT_FOLDER,
 
+    ADD_BOOKMARK,
+
+    EDIT_BOOKMARK,
+
+    BOOKMARKS,
+
     PAGE,
 
     TREE_PAGE

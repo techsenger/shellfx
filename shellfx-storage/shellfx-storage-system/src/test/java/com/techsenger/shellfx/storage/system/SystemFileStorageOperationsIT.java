@@ -396,7 +396,7 @@ public class SystemFileStorageOperationsIT {
         assertThat(Files.exists(path)).isFalse();
         assertThat(Files.readString(root.resolve("new.txt"))).isEqualTo(CONTENT);
         assertThat(notifications)
-                .containsExactly(new Notification(FileOperations.RENAME, OperationType.SECONDARY, newUri));
+                .containsExactly(new Notification(FileOperations.UPDATE, OperationType.SECONDARY, newUri));
     }
 
     @ParameterizedTest

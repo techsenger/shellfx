@@ -40,7 +40,7 @@ public final class FileRefinement {
     }
 
     /**
-     * Gives the file what was found out. It must be called on the UI thread.
+     * Gives the file what was found out and makes it ready or failed. It must be called on the UI thread.
      */
     public void apply() {
         action.run();

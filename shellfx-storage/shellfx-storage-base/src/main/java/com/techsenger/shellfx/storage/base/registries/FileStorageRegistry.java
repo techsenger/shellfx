@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.storage.base.registries;
 
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.storage.base.BookmarkStorage;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.RecentStorage;
 import com.techsenger.shellfx.storage.base.StorageCategory;
@@ -86,9 +87,16 @@ public interface FileStorageRegistry extends ItemRegistry<FileStorage> {
     Optional<RecentStorage> getRecentStorage();
 
     /**
-     * Returns all available storages: system storages, then the recent-files storage (if any), then custom
-     * storages; call {@code refreshSystemStorages()} first if up-to-date information about system storages is
-     * required.
+     * Returns the bookmark storage discovered at construction time.
+     *
+     * @return the bookmark storage, or empty if none was discovered (e.g. the module providing it isn't installed).
+     */
+    Optional<BookmarkStorage> getBookmarkStorage();
+
+    /**
+     * Returns all available storages: system storages, then the recent-files storage (if any), then the bookmark
+     * storage (if any), then custom storages; call {@code refreshSystemStorages()} first if up-to-date information
+     * about system storages is required.
      *
      * @return an unmodifiable list, never {@code null}, may be empty
      */
