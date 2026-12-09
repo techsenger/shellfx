@@ -19,38 +19,50 @@ package com.techsenger.shellfx.material.menu;
 import com.techsenger.shellfx.test.FxTestSupport;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.event.Event;
+import javafx.scene.Group;
+import javafx.scene.Scene;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
-import javafx.stage.WindowEvent;
+import javafx.stage.Stage;
 import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
  * Tests of {@link DynamicContextMenu}: showing is refused when no item is visible or a condition is false, and the
- * separators around empty groups are hidden. The event is fired the way the window does it; whether the popup is
- * really kept from showing is not observable without a screen, so the tests look at whether the handler of the menu
- * consumed the event, which a handler registered after it can see.
+ * separators around empty groups are hidden. The menu is really shown over a headless window, so the tests look at
+ * whether it ended up showing.
  *
  * @author Pavel Castornii
  */
 class DynamicContextMenuTest {
 
+    private static Stage owner;
+
     @BeforeAll
     static void startFx() throws InterruptedException {
         FxTestSupport.start();
+        FxTestSupport.runOnFx(() -> {
+            owner = new Stage();
+            owner.setScene(new Scene(new Group(), 100, 100));
+            owner.show();
+        });
+    }
+
+    @AfterAll
+    static void closeOwner() throws InterruptedException {
+        FxTestSupport.runOnFx(() -> owner.hide());
     }
 
     /**
-     * Fires the showing event at the menu and tells whether the menu refused to be shown, that is whether its own
-     * handler consumed the event.
+     * Tries to show the menu and tells whether it refused to be shown. A menu that was shown is hidden again.
      */
     private static boolean isShowingRefused(DynamicContextMenu menu) {
-        var consumed = new boolean[1];
-        menu.addEventHandler(WindowEvent.WINDOW_SHOWING, e -> consumed[0] = e.isConsumed());
-        Event.fireEvent(menu, new WindowEvent(menu, WindowEvent.WINDOW_SHOWING));
-        return consumed[0];
+        menu.show(owner, 0, 0);
+        var shown = menu.isShowing();
+        menu.hide();
+        return !shown;
     }
 
     @Test

@@ -20,14 +20,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javafx.beans.value.ObservableValue;
+import javafx.geometry.Side;
+import javafx.scene.Node;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
-import javafx.stage.WindowEvent;
+import javafx.stage.Window;
 
 /**
- * A context menu that is not shown when none of its items is visible, so a menu assembled from contributions of
- * independent plugins does not pop up empty. It also hides the separators around the groups that have nothing to
- * show (see {@link GroupCollapser}).
+ * A context menu whose {@code show} methods do nothing when none of its items is visible, so a menu assembled from
+ * contributions of independent plugins does not pop up empty. It also hides the separators around the groups that
+ * have nothing to show (see {@link GroupCollapser}).
  *
  * <p>To make showing depend on something else as well, add a condition with
  * {@link #addVisibleCondition(ObservableValue)}: the menu is shown only while it has a visible item and all its
@@ -42,11 +44,34 @@ public class DynamicContextMenu extends ContextMenu {
     public DynamicContextMenu(MenuItem... items) {
         super(items);
         GroupCollapser.install(this);
-        addEventHandler(WindowEvent.WINDOW_SHOWING, e -> {
-            if (!canShow()) {
-                e.consume();
-            }
-        });
+    }
+
+    @Override
+    public void show(Node anchor, Side side, double dx, double dy) {
+        if (canShow()) {
+            super.show(anchor, side, dx, dy);
+        }
+    }
+
+    @Override
+    public void show(Node anchor, double screenX, double screenY) {
+        if (canShow()) {
+            super.show(anchor, screenX, screenY);
+        }
+    }
+
+    @Override
+    public void show(Window owner) {
+        if (canShow()) {
+            super.show(owner);
+        }
+    }
+
+    @Override
+    public void show(Window owner, double anchorX, double anchorY) {
+        if (canShow()) {
+            super.show(owner, anchorX, anchorY);
+        }
     }
 
     /**
