@@ -137,6 +137,11 @@ public class EventToolBarViewModel<C extends ChildComposer> extends ToolBarViewM
     }
 
     @Override
+    protected EventToolBarParams getParams() {
+        return (EventToolBarParams) super.getParams();
+    }
+
+    @Override
     protected EventToolBarConfig getConfig() {
         return (EventToolBarConfig) super.getConfig();
     }

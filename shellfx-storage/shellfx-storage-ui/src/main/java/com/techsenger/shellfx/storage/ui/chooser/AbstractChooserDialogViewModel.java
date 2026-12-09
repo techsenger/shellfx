@@ -160,11 +160,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     // DIRECTORY/FILES //////////////////////////////////////////
 
-    /**
-     * The directory to open first; it is cleared once the dialog has opened it.
-     */
-    private @Nullable URI initialDirectory;
-
     private final ReadOnlyObjectWrapper<@Nullable StorageFile> directory = new ReadOnlyObjectWrapper<>();
 
     /**
@@ -247,7 +242,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         this.twoPhaseSortPolicy = params.getTwoPhaseSortPolicy();
         var paramsRefiner = params.getFileRefiner();
         this.fileRefiner = paramsRefiner != null ? paramsRefiner : createDefaultFileRefiner(storageProvider);
-        this.initialDirectory = params.getDirectory();
         this.customGroups = List.copyOf(params.getCustomGroups());
         fileComparator.addListener((obs, oldV, newV) -> this.sortComparator = Comparators.directoryFirst(newV));
         selectedFileIndex.addListener((obs, oldV, newV) -> this.file.set(computeFile()));
@@ -343,6 +337,11 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     @Override
+    protected ChooserDialogParams getParams() {
+        return (ChooserDialogParams) super.getParams();
+    }
+
+    @Override
     protected ChooserDialogConfig getConfig() {
         return (ChooserDialogConfig) Objects.requireNonNull(super.getConfig());
     }
@@ -376,8 +375,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         getSettings().addListener(this.settingsListener);
         showChildren();
         var navigated = false;
-        var initialDir = this.initialDirectory;
-        this.initialDirectory = null;
+        var initialDir = getParams().getDirectory();
         if (initialDir != null) {
             var initialStorage = FileStorageUtils.findByUri(storageProvider.getStorages(), initialDir);
             if (initialStorage.isPresent()) {

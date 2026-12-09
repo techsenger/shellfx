@@ -120,6 +120,11 @@ public class StylesheetTabViewModel<C extends StylesheetTabComposer> extends Abs
     }
 
     @Override
+    protected StylesheetTabParams getParams() {
+        return (StylesheetTabParams) super.getParams();
+    }
+
+    @Override
     protected StylesheetTabConfig getConfig() {
         return (StylesheetTabConfig) super.getConfig();
     }

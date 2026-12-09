@@ -111,6 +111,11 @@ public class DevToolsTabDockViewModel<C extends TabDockComposer> extends TabDock
         }
     }
 
+    @Override
+    protected DevToolsTabDockParams getParams() {
+        return (DevToolsTabDockParams) super.getParams();
+    }
+
     protected void onSelect() {
         var opts = connector.getOptions();
         if (!opts.isInspectMode()) {

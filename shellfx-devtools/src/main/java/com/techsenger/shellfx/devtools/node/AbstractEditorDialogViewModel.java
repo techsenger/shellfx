@@ -74,6 +74,11 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
     }
 
     @Override
+    protected EditorDialogParams getParams() {
+        return (EditorDialogParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         setRightButtons(EditorDialogButtons.CANCEL, EditorDialogButtons.OK);

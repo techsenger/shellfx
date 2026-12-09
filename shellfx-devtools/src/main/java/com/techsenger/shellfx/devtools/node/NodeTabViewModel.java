@@ -233,6 +233,11 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
     }
 
     @Override
+    protected NodeTabParams getParams() {
+        return (NodeTabParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         setTitle("Nodes");

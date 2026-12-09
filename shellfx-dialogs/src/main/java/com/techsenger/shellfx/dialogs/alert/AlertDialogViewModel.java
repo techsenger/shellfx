@@ -96,6 +96,11 @@ public class AlertDialogViewModel<C extends WindowComposer> extends AbstractDial
     }
 
     @Override
+    protected AlertDialogParams getParams() {
+        return (AlertDialogParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         switch (dialogType) {

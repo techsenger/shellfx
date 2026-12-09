@@ -44,6 +44,11 @@ public class BrowserMainTabViewModel<C extends HostTabComposer> extends Abstract
     }
 
     @Override
+    protected BrowserMainTabParams getParams() {
+        return (BrowserMainTabParams) super.getParams();
+    }
+
+    @Override
     protected BrowserMainTabConfig getConfig() {
         return (BrowserMainTabConfig) super.getConfig();
     }

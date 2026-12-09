@@ -183,6 +183,11 @@ public abstract class AbstractTabViewModel<C extends TabComposer> extends Abstra
     }
 
     @Override
+    protected TabParams getParams() {
+        return (TabParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         if (config != null) {

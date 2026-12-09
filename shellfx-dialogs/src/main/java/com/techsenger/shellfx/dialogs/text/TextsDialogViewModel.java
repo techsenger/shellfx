@@ -40,6 +40,11 @@ public class TextsDialogViewModel<C extends WindowComposer> extends AbstractText
     }
 
     @Override
+    protected TextsDialogParams getParams() {
+        return (TextsDialogParams) super.getParams();
+    }
+
+    @Override
     protected TextsDialogConfig getConfig() {
         return (TextsDialogConfig) super.getConfig();
     }

@@ -150,6 +150,11 @@ public abstract class AbstractBookmarkDialogViewModel<C extends WindowComposer> 
     }
 
     @Override
+    protected BookmarkDialogParams getParams() {
+        return (BookmarkDialogParams) super.getParams();
+    }
+
+    @Override
     protected BookmarkDialogConfig getConfig() {
         return (BookmarkDialogConfig) super.getConfig();
     }

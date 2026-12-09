@@ -321,6 +321,11 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
         return bookmarks;
     }
 
+    @Override
+    protected BookmarksDialogParams getParams() {
+        return (BookmarksDialogParams) super.getParams();
+    }
+
     /**
      * Adds a group with a generated name to the end of the groups. The group stays only if the user gives it a name
      * with {@link #onRenameGroup(StorageFile, String)}; {@link #onCancelNewGroup(StorageFile)} removes it.

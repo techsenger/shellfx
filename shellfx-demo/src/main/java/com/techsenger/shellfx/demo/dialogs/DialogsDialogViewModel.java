@@ -227,6 +227,11 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     }
 
     @Override
+    protected DialogsDialogParams getParams() {
+        return (DialogsDialogParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         setTitle("Dialogs");

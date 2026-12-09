@@ -35,6 +35,11 @@ public class FindPanelViewModel<C extends ChildComposer> extends AbstractFindVie
     }
 
     @Override
+    protected FindPanelParams getParams() {
+        return (FindPanelParams) super.getParams();
+    }
+
+    @Override
     protected CompletableFuture<PageFindResult> onFind() {
         return pageHost.onFind(getEditedFindText());
     }

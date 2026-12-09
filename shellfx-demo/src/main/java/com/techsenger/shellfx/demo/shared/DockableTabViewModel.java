@@ -46,6 +46,11 @@ public class DockableTabViewModel<C extends TabComposer> extends AbstractTabView
     }
 
     @Override
+    protected DockableTabParams getParams() {
+        return (DockableTabParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         setTitle("Tab " + index);

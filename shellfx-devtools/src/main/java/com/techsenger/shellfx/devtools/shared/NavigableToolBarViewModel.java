@@ -74,6 +74,11 @@ public class NavigableToolBarViewModel<C extends ChildComposer>
     }
 
     @Override
+    protected NavigableToolBarParams getParams() {
+        return (NavigableToolBarParams) super.getParams();
+    }
+
+    @Override
     protected CompletableFuture<NavigableFindResult> onFind() {
         return this.toolBarAware.onFind();
     }

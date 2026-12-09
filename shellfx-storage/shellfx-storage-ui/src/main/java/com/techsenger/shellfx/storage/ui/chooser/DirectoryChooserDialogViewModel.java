@@ -58,6 +58,11 @@ public class DirectoryChooserDialogViewModel<C extends ChooserDialogComposer>
     }
 
     @Override
+    protected DirectoryChooserDialogParams getParams() {
+        return (DirectoryChooserDialogParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         setTitle("Select Folder");
         setIcon(DialogIcons.OPEN);

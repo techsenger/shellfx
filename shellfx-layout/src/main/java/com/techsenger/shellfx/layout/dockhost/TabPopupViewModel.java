@@ -66,6 +66,11 @@ public class TabPopupViewModel<C extends TabPopupComposer> extends AbstractAreaV
     }
 
     @Override
+    protected TabPopupParams getParams() {
+        return (TabPopupParams) super.getParams();
+    }
+
+    @Override
     protected TabPopupConfig getConfig() {
         return (TabPopupConfig) super.getConfig();
     }

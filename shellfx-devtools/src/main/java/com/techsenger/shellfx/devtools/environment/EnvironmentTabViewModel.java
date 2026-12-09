@@ -109,6 +109,11 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
     }
 
     @Override
+    protected EnvironmentTabParams getParams() {
+        return (EnvironmentTabParams) super.getParams();
+    }
+
+    @Override
     protected EnvironmentTabConfig getConfig() {
         return (EnvironmentTabConfig) super.getConfig();
     }

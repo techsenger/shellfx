@@ -50,6 +50,11 @@ public class PageDialogViewModel<C extends WindowComposer> extends AbstractDialo
     }
 
     @Override
+    protected PageDialogParams getParams() {
+        return (PageDialogParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         setTitle("Page Dialog");

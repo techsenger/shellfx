@@ -50,6 +50,11 @@ public class PageTabViewModel<C extends TabComposer> extends AbstractTabViewMode
     }
 
     @Override
+    protected PageTabParams getParams() {
+        return (PageTabParams) super.getParams();
+    }
+
+    @Override
     protected PageTabConfig getConfig() {
         return (PageTabConfig) super.getConfig();
     }

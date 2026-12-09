@@ -138,6 +138,11 @@ public class ProgressDialogViewModel<C extends WindowComposer> extends AbstractD
     }
 
     @Override
+    protected ProgressDialogParams getParams() {
+        return (ProgressDialogParams) super.getParams();
+    }
+
+    @Override
     protected @Nullable ProgressDialogConfig getConfig() {
         return (ProgressDialogConfig) super.getConfig();
     }

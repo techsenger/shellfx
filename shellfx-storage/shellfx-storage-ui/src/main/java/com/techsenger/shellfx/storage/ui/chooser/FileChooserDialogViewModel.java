@@ -120,6 +120,11 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
     }
 
     @Override
+    protected FileChooserDialogParams getParams() {
+        return (FileChooserDialogParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         switch (chooserType) {
             case OPEN -> {

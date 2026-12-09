@@ -72,6 +72,11 @@ public class DockHostViewModel<C extends DockHostComposer> extends AbstractAreaV
     }
 
     @Override
+    protected DockHostParams getParams() {
+        return (DockHostParams) super.getParams();
+    }
+
+    @Override
     protected DockHostConfig getConfig() {
         return (DockHostConfig) super.getConfig();
     }

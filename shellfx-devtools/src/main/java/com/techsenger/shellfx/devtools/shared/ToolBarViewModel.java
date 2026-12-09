@@ -73,6 +73,11 @@ public class ToolBarViewModel<C extends ChildComposer> extends AbstractFindViewM
     }
 
     @Override
+    protected ToolBarParams getParams() {
+        return (ToolBarParams) super.getParams();
+    }
+
+    @Override
     protected CompletableFuture<FindResult> onFind() {
         return this.toolBarAware.onFind();
     }

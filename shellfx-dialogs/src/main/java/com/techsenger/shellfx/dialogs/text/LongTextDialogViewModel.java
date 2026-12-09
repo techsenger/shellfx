@@ -31,6 +31,11 @@ public class LongTextDialogViewModel<C extends WindowComposer> extends AbstractT
     }
 
     @Override
+    protected LongTextDialogParams getParams() {
+        return (LongTextDialogParams) super.getParams();
+    }
+
+    @Override
     protected LongTextDialogConfig getConfig() {
         return (LongTextDialogConfig) super.getConfig();
     }

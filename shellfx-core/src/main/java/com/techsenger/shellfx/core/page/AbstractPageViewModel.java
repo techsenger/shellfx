@@ -59,6 +59,11 @@ public abstract class AbstractPageViewModel<C extends ChildComposer> extends Abs
     }
 
     @Override
+    protected PageParams getParams() {
+        return (PageParams) super.getParams();
+    }
+
+    @Override
     protected @Nullable PageConfig getConfig() {
         return (PageConfig) super.getConfig();
     }

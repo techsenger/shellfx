@@ -16,7 +16,6 @@
 
 package com.techsenger.shellfx.storage.ui.place;
 
-import com.google.errorprone.annotations.concurrent.LazyInit;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.patternfx.mvvm.ChildComposer;
 import com.techsenger.shellfx.base.icon.FontIcon;
@@ -42,7 +41,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.SequencedSet;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
@@ -68,12 +66,9 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
 
     private static final Logger logger = LoggerFactory.getLogger(PlacesAreaViewModel.class);
 
-    private @Nullable PlacesAreaParams params;
-
     private final ShellSettings settings;
 
-    @LazyInit
-    private FileStorageRegistry storageRegistry;
+    private final FileStorageRegistry storageRegistry;
 
     private final ObjectProperty<@Nullable StorageFile> directory = new SimpleObjectProperty<>();
 
@@ -136,8 +131,8 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
 
     public PlacesAreaViewModel(PlacesAreaParams params) {
         super(params);
-        this.params = params;
         this.settings = params.getSettings();
+        this.storageRegistry = params.getStorageRegistry();
         this.bookmarkStorage = params.getStorageRegistry().getBookmarkStorage().orElse(null);
     }
 
@@ -217,6 +212,11 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     }
 
     @Override
+    protected PlacesAreaParams getParams() {
+        return (PlacesAreaParams) super.getParams();
+    }
+
+    @Override
     protected void preInitialize() {
         super.preInitialize();
         applySettings();
@@ -225,9 +225,6 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        var params = Objects.requireNonNull(this.params);
-        this.storageRegistry = params.getStorageRegistry();
-        this.params = null;
         personalGroup.getPlaces().addListener(placesListener);
         bookmarkGroup.getPlaces().addListener(placesListener);
         storageGroup.getPlaces().addListener(placesListener);

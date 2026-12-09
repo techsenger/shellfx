@@ -62,6 +62,11 @@ public abstract class AbstractAreaViewModel<C extends ChildComposer> extends Abs
     }
 
     @Override
+    protected AreaParams getParams() {
+        return (AreaParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         if (config != null) {

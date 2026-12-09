@@ -69,6 +69,11 @@ public abstract class AbstractPopupViewModel<C extends PopupComposer> extends Ab
     }
 
     @Override
+    protected PopupParams getParams() {
+        return (PopupParams) super.getParams();
+    }
+
+    @Override
     protected @Nullable PopupConfig getConfig() {
         return (PopupConfig) super.getConfig();
     }

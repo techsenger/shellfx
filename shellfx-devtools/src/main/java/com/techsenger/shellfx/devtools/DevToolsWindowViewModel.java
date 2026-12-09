@@ -52,6 +52,11 @@ public class DevToolsWindowViewModel<C extends WindowComposer> extends AbstractF
     }
 
     @Override
+    protected DevToolsWindowParams getParams() {
+        return (DevToolsWindowParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         setTitle("DevTools");

@@ -43,6 +43,11 @@ public class SideBarViewModel<C extends SideBarComposer> extends AbstractAreaVie
     }
 
     @Override
+    protected SideBarParams getParams() {
+        return (SideBarParams) super.getParams();
+    }
+
+    @Override
     protected SideBarConfig getConfig() {
         return (SideBarConfig) super.getConfig();
     }

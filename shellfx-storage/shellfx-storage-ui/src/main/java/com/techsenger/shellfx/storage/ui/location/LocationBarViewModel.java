@@ -190,6 +190,11 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     }
 
     @Override
+    protected LocationBarParams getParams() {
+        return (LocationBarParams) super.getParams();
+    }
+
+    @Override
     protected void preInitialize() {
         super.preInitialize();
         applySettings();

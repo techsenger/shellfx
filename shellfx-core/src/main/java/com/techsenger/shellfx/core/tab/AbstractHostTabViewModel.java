@@ -35,6 +35,11 @@ public abstract class AbstractHostTabViewModel<C extends HostTabComposer> extend
     }
 
     @Override
+    protected HostTabParams getParams() {
+        return (HostTabParams) super.getParams();
+    }
+
+    @Override
     protected @Nullable HostTabConfig getConfig() {
         return (HostTabConfig) super.getConfig();
     }

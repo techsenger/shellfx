@@ -62,6 +62,11 @@ public class DefaultShellViewModel<C extends ShellComposer> extends AbstractHost
     }
 
     @Override
+    protected DefaultShellParams getParams() {
+        return (DefaultShellParams) super.getParams();
+    }
+
+    @Override
     protected @Nullable ShellConfig getConfig() {
         return (ShellConfig) super.getConfig();
     }

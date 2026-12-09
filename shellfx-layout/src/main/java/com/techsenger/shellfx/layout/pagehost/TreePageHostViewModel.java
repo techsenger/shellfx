@@ -205,6 +205,11 @@ public class TreePageHostViewModel<C extends TreePageHostComposer> extends Abstr
     }
 
     @Override
+    protected TreePageHostParams getParams() {
+        return (TreePageHostParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         updateMenuSource.next(rootItem.get());

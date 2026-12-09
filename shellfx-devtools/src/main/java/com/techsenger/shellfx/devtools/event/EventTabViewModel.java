@@ -169,6 +169,11 @@ public class EventTabViewModel<C extends EventTabComposer> extends AbstractTabVi
     }
 
     @Override
+    protected EventTabParams getParams() {
+        return (EventTabParams) super.getParams();
+    }
+
+    @Override
     protected EventTabConfig getConfig() {
         return (EventTabConfig) super.getConfig();
     }

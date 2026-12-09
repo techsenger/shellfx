@@ -327,6 +327,11 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
         return y.getReadOnlyProperty();
     }
 
+    @Override
+    protected WindowParams getParams() {
+        return (WindowParams) super.getParams();
+    }
+
     protected void onCloseRequest() {
         if (this.onCloseRequest != null) {
             this.onCloseRequest.run();

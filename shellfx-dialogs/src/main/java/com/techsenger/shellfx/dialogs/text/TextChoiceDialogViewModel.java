@@ -74,6 +74,11 @@ public class TextChoiceDialogViewModel<C extends WindowComposer> extends Abstrac
     }
 
     @Override
+    protected TextChoiceDialogParams getParams() {
+        return (TextChoiceDialogParams) super.getParams();
+    }
+
+    @Override
     protected TextChoiceDialogConfig getConfig() {
         return (TextChoiceDialogConfig) super.getConfig();
     }

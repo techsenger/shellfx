@@ -233,6 +233,11 @@ public abstract class AbstractFrameWindowViewModel<C extends WindowComposer> ext
         return outOfBoundsAllowed;
     }
 
+    @Override
+    protected FrameWindowParams getParams() {
+        return (FrameWindowParams) super.getParams();
+    }
+
     protected void onMaximize() {
         setMaximized(!maximized.get());
     }

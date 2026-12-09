@@ -156,6 +156,11 @@ public abstract class AbstractDialogViewModel<C extends WindowComposer> extends 
     }
 
     @Override
+    protected DialogParams getParams() {
+        return (DialogParams) super.getParams();
+    }
+
+    @Override
     protected @Nullable DialogConfig getConfig() {
         return (DialogConfig) super.getConfig();
     }

@@ -357,6 +357,11 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
     }
 
     @Override
+    protected ComponentTabParams getParams() {
+        return (ComponentTabParams) super.getParams();
+    }
+
+    @Override
     protected ComponentTabConfig getConfig() {
         return (ComponentTabConfig) super.getConfig();
     }

@@ -26,7 +26,6 @@ import com.techsenger.shellfx.material.theme.Theme;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
-import java.util.Objects;
 import java.util.function.Consumer;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -42,8 +41,6 @@ import javafx.collections.ObservableList;
 public class FolderPopupViewModel<C extends PopupComposer> extends AbstractPopupViewModel<C>
         implements FolderPopupPort {
 
-    private @Nullable FolderPopupParams params;
-
     private final ObservableList<StorageFile> modifiableFiles = FXCollections.observableArrayList();
 
     private final ObservableList<StorageFile> files = FXCollections.unmodifiableObservableList(modifiableFiles);
@@ -58,7 +55,6 @@ public class FolderPopupViewModel<C extends PopupComposer> extends AbstractPopup
 
     public FolderPopupViewModel(FolderPopupParams params) {
         super(params);
-        this.params = params;
         this.modifiableFiles.setAll(params.getFiles());
         this.showStorageIcon = params.isShowStorageIcon();
     }
@@ -99,6 +95,11 @@ public class FolderPopupViewModel<C extends PopupComposer> extends AbstractPopup
     }
 
     @Override
+    protected FolderPopupParams getParams() {
+        return (FolderPopupParams) super.getParams();
+    }
+
+    @Override
     protected Theme getTheme() {
         // the view reads the theme to pick the storage icons
         return getSettings().getAppearance().getTheme();
@@ -126,10 +127,8 @@ public class FolderPopupViewModel<C extends PopupComposer> extends AbstractPopup
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        var params = Objects.requireNonNull(this.params);
         setAutoHide(true);
-        fileSource.next(params.getFile());
-        this.params = null;
+        fileSource.next(getParams().getFile());
     }
 
     /**

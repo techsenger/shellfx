@@ -91,6 +91,11 @@ public class ViewerDialogViewModel<C extends WindowComposer> extends AbstractDia
     }
 
     @Override
+    protected ViewerDialogParams getParams() {
+        return (ViewerDialogParams) super.getParams();
+    }
+
+    @Override
     protected void postInitialize() {
         super.postInitialize();
         setIcon(DevToolsIcons.VIEW);

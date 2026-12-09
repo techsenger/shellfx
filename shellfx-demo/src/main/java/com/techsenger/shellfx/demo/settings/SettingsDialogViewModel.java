@@ -85,6 +85,11 @@ public class SettingsDialogViewModel<C extends WindowComposer> extends AbstractD
     }
 
     @Override
+    protected SettingsDialogParams getParams() {
+        return (SettingsDialogParams) super.getParams();
+    }
+
+    @Override
     protected SettingsDialogConfig getConfig() {
         return (SettingsDialogConfig) super.getConfig();
     }

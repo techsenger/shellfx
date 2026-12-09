@@ -111,6 +111,11 @@ public class PageHostViewModel<C extends PageHostComposer> extends AbstractPageH
         doSelectPage(this.items.indexOf(item)); // just to select item in the menu
     }
 
+    @Override
+    protected PageHostParams getParams() {
+        return (PageHostParams) super.getParams();
+    }
+
     protected List<PageItem> getItems() {
         return items;
     }

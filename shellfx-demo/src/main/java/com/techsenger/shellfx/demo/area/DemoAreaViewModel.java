@@ -114,6 +114,11 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
     }
 
     @Override
+    protected DemoAreaParams getParams() {
+        return (DemoAreaParams) super.getParams();
+    }
+
+    @Override
     protected void preInitialize() {
         super.preInitialize();
         for (var permission : DockUserPermission.values()) {
