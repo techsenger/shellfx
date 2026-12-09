@@ -23,6 +23,7 @@ import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.registries.ControlBuilder;
 import com.techsenger.shellfx.core.registries.Controls;
 import com.techsenger.shellfx.material.icon.FontIconView;
+import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.shellfx.storage.ui.DecorationCellUtils;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.GroupMenu;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.PlaceMenu;
@@ -175,7 +176,7 @@ public final class PlacesAreaView extends AbstractAreaView<PlacesAreaViewModel<?
         var groupMenu = groupMenuControls.root();
         var placeMenu = placeMenuControls.root();
         treeView.setCellFactory(v -> new PlaceCell(storageDecorator, storageGroup, groupMenu, placeMenu, viewModel));
-        // treeView.getStyleClass().add(StyleClasses.NO_BORDER);
+        treeView.getStyleClass().add(StyleClasses.NO_BORDER);
         VBox.setVgrow(treeView, Priority.ALWAYS);
         node.getStyleClass().add("places-area");
         node.getChildren().add(treeView);
