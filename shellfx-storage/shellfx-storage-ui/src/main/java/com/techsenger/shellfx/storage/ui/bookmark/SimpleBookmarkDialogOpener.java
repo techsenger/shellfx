@@ -18,10 +18,9 @@ package com.techsenger.shellfx.storage.ui.bookmark;
 
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.DialogView;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogViewModel;
 import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
 import java.util.function.Consumer;
 
@@ -50,11 +49,9 @@ public class SimpleBookmarkDialogOpener implements BookmarkDialogOpener {
 
     @Override
     public AlertDialogPort openAlertDialog(AlertDialogParams params) {
-        var viewModel = new AlertDialogViewModel<>(params);
-        var view = new AlertDialogView<>(viewModel, context.getStylesheetRegistry());
-        view.initialize();
+        var view = DialogsComponentFactory.createAlertDialog(context.getStylesheetRegistry(), params);
         dialogAdder.accept(view);
-        return viewModel;
+        return view.getViewModel();
     }
 
     @Override

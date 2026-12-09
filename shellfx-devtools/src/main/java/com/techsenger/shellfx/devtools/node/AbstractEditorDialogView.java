@@ -20,10 +20,10 @@ import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogViewModel;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.style.Spacing;
 import javafx.geometry.Pos;
@@ -54,10 +54,7 @@ public abstract class AbstractEditorDialogView<VM extends AbstractEditorDialogVi
         }
 
         protected AlertDialogView<?> createAlertDialog(AlertDialogParams params) {
-            var viewModel = new AlertDialogViewModel<>(params);
-            var dialogView = new AlertDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
-            return dialogView;
+            return DialogsComponentFactory.createAlertDialog(getStylesheetRegistry(), params);
         }
     }
 

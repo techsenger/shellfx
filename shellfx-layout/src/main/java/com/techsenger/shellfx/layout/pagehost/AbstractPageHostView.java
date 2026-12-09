@@ -20,6 +20,7 @@ import atlantafx.base.theme.Styles;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.page.ContainerPagePort;
 import com.techsenger.shellfx.core.page.PageView;
+import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.style.LayoutIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
@@ -68,10 +69,7 @@ public abstract class AbstractPageHostView<VM extends AbstractPageHostViewModel<
 
         protected FindPanelView<?> createFindPanel() {
             var params = new FindPanelParams(getViewModel().getConfig().getFindPanel(), getViewModel());
-            var viewModel = new FindPanelViewModel<>(params);
-            var view = new FindPanelView<>(viewModel);
-            view.initialize();
-            return view;
+            return LayoutComponentFactory.createFindPanel(params);
         }
 
         protected PageView<?> getPage() {

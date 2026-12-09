@@ -20,8 +20,8 @@ import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.window.WindowArrangement;
 import com.techsenger.shellfx.core.window.FrameWindowParams;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.mdi.DemoWindowView;
-import com.techsenger.shellfx.demo.mdi.DemoWindowViewModel;
 import com.techsenger.toolkit.fx.utils.NodeUtils;
 import javafx.event.ActionEvent;
 
@@ -37,16 +37,15 @@ public class WindowsItemHandler extends AbstractItemHandler {
 
     @Override
     public void handle(ActionEvent event) {
-        DemoWindowView view = null;
+        DemoWindowView<?> view = null;
         for (var i = 0; i < 6; i++) {
             var settings = getComponent().getContext().getSettings();
             var params = new FrameWindowParams(null, WindowType.NESTED, settings, false);
-            var viewModel = new DemoWindowViewModel<>(params, i);
-            view = new DemoWindowView<>(viewModel, getComponent().getContext().getStylesheetRegistry());
-            view.initialize();
-            viewModel.setTitle("Window " + i);
+            var stylesheetRegistry = getComponent().getContext().getStylesheetRegistry();
+            view = DemoComponentFactory.createDemoWindow(stylesheetRegistry, i, params);
+            view.getViewModel().setTitle("Window " + i);
             getComponent().getComposer().addWindow(view);
-            viewModel.setVisible(true);
+            view.getViewModel().setVisible(true);
         }
         getComponent().getComposer().arrangeWindows(WindowArrangement.CASCADE);
         NodeUtils.requestFocus(view.getNode());

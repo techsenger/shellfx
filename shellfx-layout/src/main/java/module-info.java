@@ -31,6 +31,7 @@ module com.techsenger.shellfx.layout {
     requires javafx.controls;
     requires atlantafx.base;
 
+    exports com.techsenger.shellfx.layout;
     exports com.techsenger.shellfx.layout.dockhost;
     exports com.techsenger.shellfx.layout.pagehost;
     exports com.techsenger.shellfx.layout.style;

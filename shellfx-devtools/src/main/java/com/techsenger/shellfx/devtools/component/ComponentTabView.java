@@ -39,9 +39,9 @@ import com.techsenger.shellfx.devtools.shared.ToolBarParams;
 import com.techsenger.shellfx.devtools.shared.ToolBarPort;
 import com.techsenger.shellfx.devtools.shared.ToolBarView;
 import com.techsenger.shellfx.devtools.shared.ToolBarViewModel;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
-import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogViewModel;
 import com.techsenger.shellfx.material.layout.LabelHContainer;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.toolkit.fx.utils.ScrollPosition;
@@ -259,11 +259,8 @@ public class ComponentTabView<VM extends ComponentTabViewModel<?>> extends Abstr
 
         protected NameValueDialogView<?> createNameValueDialog(String nameCaption, String valueCaption,
                 DialogParams params) {
-            var viewModel = new NameValueDialogViewModel<>(params);
-            var dialogView = new NameValueDialogView<>(viewModel, getShell().getContext().getStylesheetRegistry(),
-                    nameCaption, valueCaption);
-            dialogView.initialize();
-            return dialogView;
+            return DialogsComponentFactory.createNameValueDialog(getShell().getContext().getStylesheetRegistry(),
+                    nameCaption, valueCaption, params);
         }
     }
 

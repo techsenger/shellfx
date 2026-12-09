@@ -25,6 +25,7 @@ import com.techsenger.shellfx.core.page.PageItem;
 import com.techsenger.shellfx.core.page.PageParams;
 import com.techsenger.shellfx.core.page.PageView;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.layout.pagehost.BasePageHostConfig;
 import com.techsenger.shellfx.layout.pagehost.PageHostParams;
 import com.techsenger.shellfx.layout.pagehost.PageHostView;
@@ -46,10 +47,7 @@ public class StylesTabView<VM extends StylesTabViewModel<?>> extends AbstractTab
 
             @Override
             public PageView<?> create(PageItem t) {
-                var viewModel = new VariantPageViewModel<>(new PageParams(null, t));
-                var view = new VariantPageView<>(viewModel);
-                view.initialize();
-                return view;
+                return DemoComponentFactory.createVariantPage(new PageParams(null, t));
             }
         }
 
@@ -63,10 +61,7 @@ public class StylesTabView<VM extends StylesTabViewModel<?>> extends AbstractTab
 
             @Override
             public PageView<?> create(PageItem t) {
-                var viewModel = new SetPageViewModel<>(new PageParams(null, t));
-                var view = new SetPageView<>(viewModel, styleName);
-                view.initialize();
-                return view;
+                return DemoComponentFactory.createSetPage(styleName, new PageParams(null, t));
             }
        }
 

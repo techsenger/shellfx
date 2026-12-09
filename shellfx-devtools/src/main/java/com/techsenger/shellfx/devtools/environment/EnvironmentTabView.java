@@ -26,9 +26,9 @@ import com.techsenger.shellfx.devtools.shared.ToolBarParams;
 import com.techsenger.shellfx.devtools.shared.ToolBarPort;
 import com.techsenger.shellfx.devtools.shared.ToolBarView;
 import com.techsenger.shellfx.devtools.shared.ToolBarViewModel;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
-import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogViewModel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -87,10 +87,8 @@ public class EnvironmentTabView<VM extends EnvironmentTabViewModel<?>> extends A
         }
 
         protected NameValueDialogView<?> createNameValueDialog(DialogParams params) {
-            var viewModel = new NameValueDialogViewModel<>(params);
-            var dialogView = new NameValueDialogView<>(viewModel, getShell().getContext().getStylesheetRegistry());
-            dialogView.initialize();
-            return dialogView;
+            return DialogsComponentFactory.createNameValueDialog(getShell().getContext().getStylesheetRegistry(),
+                    params);
         }
     }
 

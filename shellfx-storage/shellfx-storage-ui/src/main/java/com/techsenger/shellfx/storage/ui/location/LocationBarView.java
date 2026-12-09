@@ -27,6 +27,7 @@ import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
 import com.techsenger.shellfx.storage.ui.slots.LocationBarSlots.SegmentMenu;
 import com.techsenger.shellfx.storage.ui.style.DefaultStorageIconResolver;
 import com.techsenger.shellfx.storage.ui.style.DefaultStorageStyleResolver;
@@ -106,10 +107,7 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         }
 
         protected FolderPopupView<?> createFolderPopup(FolderPopupParams params, Window owner) {
-            var viewModel = new FolderPopupViewModel<>(params);
-            var view = new FolderPopupView<>(viewModel, stylesheetRegistry, owner);
-            view.initialize();
-            return view;
+            return StorageComponentFactory.createFolderPopup(stylesheetRegistry, owner, params);
         }
 
         private void setStylesheetRegistry(StylesheetRegistry stylesheetRegistry) {

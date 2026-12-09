@@ -23,21 +23,16 @@ import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.devtools.component.ComponentTabParams;
 import com.techsenger.shellfx.devtools.component.ComponentTabView;
-import com.techsenger.shellfx.devtools.component.ComponentTabViewModel;
 import com.techsenger.shellfx.devtools.component.JfxComponentService;
 import com.techsenger.shellfx.devtools.environment.EnvironmentTabParams;
 import com.techsenger.shellfx.devtools.environment.EnvironmentTabView;
-import com.techsenger.shellfx.devtools.environment.EnvironmentTabViewModel;
 import com.techsenger.shellfx.devtools.event.EventTabParams;
 import com.techsenger.shellfx.devtools.event.EventTabView;
-import com.techsenger.shellfx.devtools.event.EventTabViewModel;
 import com.techsenger.shellfx.devtools.node.NodeTabParams;
 import com.techsenger.shellfx.devtools.node.NodeTabView;
-import com.techsenger.shellfx.devtools.node.NodeTabViewModel;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import com.techsenger.shellfx.devtools.stylesheet.StylesheetTabParams;
 import com.techsenger.shellfx.devtools.stylesheet.StylesheetTabView;
-import com.techsenger.shellfx.devtools.stylesheet.StylesheetTabViewModel;
 import com.techsenger.shellfx.layout.dockhost.TabDockView;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
@@ -84,45 +79,30 @@ public class DevToolsTabDockView<VM extends DevToolsTabDockViewModel<?>> extends
         protected ComponentTabView<?> createComponentTab() {
             var params = new ComponentTabParams(getViewModel().getConfig().getComponentTab(),
                     new JfxComponentService(shell), getViewModel());
-            var viewModel = new ComponentTabViewModel<>(params);
-            var tabView = new ComponentTabView<>(viewModel, shell, getWindowComposer());
-            tabView.initialize();
-            return tabView;
+            return DevToolsComponentFactory.createComponentTab(shell, getWindowComposer(), params);
         }
 
         protected NodeTabView<?> createNodeTab() {
             var params = new NodeTabParams(getViewModel().getConfig().getNodeTab(), getViewModel());
-            var viewModel = new NodeTabViewModel<>(params);
-            var tabView = new NodeTabView<>(viewModel, shell, getWindowComposer());
-            tabView.initialize();
-            return tabView;
+            return DevToolsComponentFactory.createNodeTab(shell, getWindowComposer(), params);
         }
 
         protected EventTabView<?> createEventTab() {
             var params = new EventTabParams(getViewModel().getConfig().getEventTab(), connector,
                     getViewModel().getSelector());
-            var viewModel = new EventTabViewModel<>(params);
-            var tabView = new EventTabView<>(viewModel, shell);
-            tabView.initialize();
-            return tabView;
+            return DevToolsComponentFactory.createEventTab(shell, params);
         }
 
         protected StylesheetTabView<?> createStylesheetTab() {
             var params = new StylesheetTabParams(getViewModel().getConfig().getStylesheetTab(),
                     getViewModel());
-            var viewModel = new StylesheetTabViewModel<>(params);
-            var tabView = new StylesheetTabView<>(viewModel, shell);
-            tabView.initialize();
-            return tabView;
+            return DevToolsComponentFactory.createStylesheetTab(shell, params);
         }
 
         protected EnvironmentTabView<?> createEnvironmentTab() {
             var params = new EnvironmentTabParams(getViewModel().getConfig().getEnvironmentTab(),
                     getViewModel());
-            var viewModel = new EnvironmentTabViewModel<>(params);
-            var tabView = new EnvironmentTabView<>(viewModel, shell, getWindowComposer());
-            tabView.initialize();
-            return tabView;
+            return DevToolsComponentFactory.createEnvironmentTab(shell, getWindowComposer(), params);
         }
 
         private @Nullable WindowContainerView.Composer getWindowComposer() {

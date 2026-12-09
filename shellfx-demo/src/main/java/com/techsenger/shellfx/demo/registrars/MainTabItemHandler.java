@@ -17,12 +17,9 @@
 package com.techsenger.shellfx.demo.registrars;
 
 import com.techsenger.shellfx.core.ShellView;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.browser.BrowserMainTabConfig;
 import com.techsenger.shellfx.demo.browser.BrowserMainTabParams;
-import com.techsenger.shellfx.demo.browser.BrowserMainTabView;
-import com.techsenger.shellfx.demo.browser.BrowserMainTabViewModel;
-import com.techsenger.shellfx.demo.ide.IdeMainTabView;
-import com.techsenger.shellfx.demo.ide.IdeMainTabViewModel;
 import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import javafx.event.ActionEvent;
 
@@ -43,14 +40,10 @@ public class MainTabItemHandler extends AbstractContainerItemHandler {
             var configManager = shell.getContext().getConfigManager();
             var config = configManager.getOrCreateConfig(BrowserMainTabConfig.class, BrowserMainTabConfig::new);
             var tabParams = new BrowserMainTabParams(config);
-            var tabViewModel = new BrowserMainTabViewModel<>(tabParams);
-            var tabView = new BrowserMainTabView<>(tabViewModel, shell);
-            tabView.initialize();
+            var tabView = DemoComponentFactory.createBrowserMainTab(shell, tabParams);
             resolveMainTabContainer().getComposer().addTab(tabView);
         } else {
-            var tabViewModel = new IdeMainTabViewModel<>();
-            var tabView = new IdeMainTabView<>(tabViewModel, shell);
-            tabView.initialize();
+            var tabView = DemoComponentFactory.createIdeMainTab(shell);
             resolveMainTabContainer().getComposer().addTab(tabView);
         }
     }

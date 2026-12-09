@@ -18,6 +18,7 @@ package com.techsenger.shellfx.devtools.event;
 
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
+import com.techsenger.shellfx.devtools.DevToolsComponentFactory;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -48,10 +49,7 @@ public class EventTabView<VM extends EventTabViewModel<?>> extends AbstractTabVi
 
         protected EventToolBarView<?> createToolBar() {
             var params = new EventToolBarParams(getViewModel().getConfig().getToolBar(), getViewModel(), "Message");
-            var viewModel = new EventToolBarViewModel<>(params);
-            var toolBarView = new EventToolBarView<>(viewModel);
-            toolBarView.initialize();
-            return toolBarView;
+            return DevToolsComponentFactory.createEventToolBar(params);
         }
     }
 

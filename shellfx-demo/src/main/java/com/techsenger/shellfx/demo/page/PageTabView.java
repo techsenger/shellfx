@@ -19,13 +19,10 @@ package com.techsenger.shellfx.demo.page;
 import atlantafx.base.theme.Styles;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
+import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.pagehost.AbstractPageHostView;
 import com.techsenger.shellfx.layout.pagehost.PageHostParams;
-import com.techsenger.shellfx.layout.pagehost.PageHostView;
-import com.techsenger.shellfx.layout.pagehost.PageHostViewModel;
 import com.techsenger.shellfx.layout.pagehost.TreePageHostParams;
-import com.techsenger.shellfx.layout.pagehost.TreePageHostView;
-import com.techsenger.shellfx.layout.pagehost.TreePageHostViewModel;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import javafx.scene.control.Button;
 import javafx.scene.control.ToolBar;
@@ -48,26 +45,22 @@ public class PageTabView<VM extends PageTabViewModel<?>> extends AbstractTabView
             if (getViewModel().getMenuType() == PageMenuType.FLAT) {
                 var pages = MenuFactory.createFlatMenu(PageHostParent.TAB);
                 var params = new PageHostParams(getViewModel().getConfig().getHostConfig());
-                var pageHostViewModel = new PageHostViewModel<>(params);
-                var pageHost = new PageHostView<>(pageHostViewModel);
-                pageHost.initialize();
+                var pageHost = LayoutComponentFactory.createPageHost(params);
                 pageHost.getComposer().setPages(pages);
                 getModifiableChildren().add(pageHost);
                 getContentBox().getChildren().add(pageHost.getNode());
                 VBox.setVgrow(pageHost.getNode(), Priority.ALWAYS);
-                pageHostViewModel.selectPage(0);
+                pageHost.getViewModel().selectPage(0);
                 this.pageHost = pageHost;
             } else {
                 var rootItem = MenuFactory.createTreeMenu(PageHostParent.TAB);
                 var params = new TreePageHostParams(getViewModel().getConfig().getHostConfig());
-                var treeHostViewModel = new TreePageHostViewModel<>(params);
-                var pageHost = new TreePageHostView<>(treeHostViewModel);
-                pageHost.initialize();
+                var pageHost = LayoutComponentFactory.createTreePageHost(params);
                 pageHost.getComposer().setPages(rootItem, false);
                 getModifiableChildren().add(pageHost);
                 getContentBox().getChildren().add(pageHost.getNode());
                 VBox.setVgrow(pageHost.getNode(), Priority.ALWAYS);
-                treeHostViewModel.selectPage(rootItem.getChildren().getFirst()); // the root is not shown
+                pageHost.getViewModel().selectPage(rootItem.getChildren().getFirst()); // the root is not shown
                 this.pageHost = pageHost;
             }
         }

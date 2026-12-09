@@ -17,8 +17,7 @@
 package com.techsenger.shellfx.demo.dialogs;
 
 import com.techsenger.shellfx.core.ShellContext;
-import com.techsenger.shellfx.demo.storage.DemoFileChooserDialogView;
-import com.techsenger.shellfx.demo.storage.DemoFileChooserDialogViewModel;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import atlantafx.base.theme.Styles;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
@@ -28,55 +27,31 @@ import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
-import com.techsenger.shellfx.demo.page.PageDialogView;
-import com.techsenger.shellfx.demo.page.PageDialogViewModel;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogViewModel;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
-import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
-import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogViewModel;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogPort;
-import com.techsenger.shellfx.dialogs.progress.ProgressDialogView;
-import com.techsenger.shellfx.dialogs.progress.ProgressDialogViewModel;
 import com.techsenger.shellfx.dialogs.text.LongTextDialogParams;
 import com.techsenger.shellfx.dialogs.text.LongTextDialogPort;
-import com.techsenger.shellfx.dialogs.text.LongTextDialogView;
-import com.techsenger.shellfx.dialogs.text.LongTextDialogViewModel;
 import com.techsenger.shellfx.dialogs.text.TextChoiceDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextChoiceDialogPort;
-import com.techsenger.shellfx.dialogs.text.TextChoiceDialogView;
-import com.techsenger.shellfx.dialogs.text.TextChoiceDialogViewModel;
 import com.techsenger.shellfx.dialogs.text.TextDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextDialogPort;
-import com.techsenger.shellfx.dialogs.text.TextDialogView;
-import com.techsenger.shellfx.dialogs.text.TextDialogViewModel;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
-import com.techsenger.shellfx.dialogs.text.TextsDialogView;
-import com.techsenger.shellfx.dialogs.text.TextsDialogViewModel;
 import com.techsenger.shellfx.material.button.ResultButton;
-import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogView;
-import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogViewModel;
+import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogPort;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogParams;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogPort;
-import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogView;
-import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogViewModel;
 import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogPort;
-import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogView;
-import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogViewModel;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogPort;
-import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogView;
-import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogViewModel;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
-import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
-import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogViewModel;
 import java.util.Arrays;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ComboBox;
@@ -95,129 +70,101 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
 
         @Override
         public AlertDialogPort openAlertDialog(AlertDialogParams params) {
-            var viewModel = new AlertDialogViewModel<>(params);
-            var dialogView = new AlertDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DialogsComponentFactory.createAlertDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public NameValueDialogPort openNameValueDialog(DialogParams params) {
-            var viewModel = new NameValueDialogViewModel<>(params);
-            var dialogView = new NameValueDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DialogsComponentFactory.createNameValueDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public TextDialogPort openTextDialog(TextDialogParams params) {
-            var viewModel = new TextDialogViewModel<>(params);
-            var dialogView = new TextDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DialogsComponentFactory.createTextDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public TextsDialogPort openTextsDialog(TextsDialogParams params) {
-            var viewModel = new TextsDialogViewModel<>(params);
-            var dialogView = new TextsDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DialogsComponentFactory.createTextsDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public TextChoiceDialogPort openTextChoiceDialog(TextChoiceDialogParams params) {
-            var viewModel = new TextChoiceDialogViewModel<>(params);
-            var dialogView = new TextChoiceDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DialogsComponentFactory.createTextChoiceDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public LongTextDialogPort openLongTextDialog(LongTextDialogParams params) {
-            var viewModel = new LongTextDialogViewModel<>(params);
-            var dialogView = new LongTextDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DialogsComponentFactory.createLongTextDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public ProgressDialogPort openProgressDialog(ProgressDialogParams params) {
-            var viewModel = new ProgressDialogViewModel<>(params);
-            var dialogView = new ProgressDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DialogsComponentFactory.createProgressDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public FileChooserDialogPort openFileChooserDialog(FileChooserDialogParams params) {
-            var viewModel = new FileChooserDialogViewModel<>(params);
-            var dialogView = new FileChooserDialogView<>(viewModel, context);
-            dialogView.initialize();
+            var dialogView = StorageComponentFactory.createFileChooserDialog(context, params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public FileChooserDialogPort openDemoFileChooserDialog(
                 FileChooserDialogParams params, DemoFileStorage demoStorage) {
-            var viewModel = new DemoFileChooserDialogViewModel(params, demoStorage);
-            var dialogView = new DemoFileChooserDialogView(viewModel, context);
-            dialogView.initialize();
+            var dialogView = DemoComponentFactory.createDemoFileChooserDialog(context, demoStorage, params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public DirectoryChooserDialogPort openDirectoryChooserDialog(DirectoryChooserDialogParams params) {
-            var viewModel = new DirectoryChooserDialogViewModel<>(params);
-            var dialogView = new DirectoryChooserDialogView<>(viewModel, context);
-            dialogView.initialize();
+            var dialogView = StorageComponentFactory.createDirectoryChooserDialog(context, params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public BookmarkDialogPort openAddBookmarkDialog(BookmarkDialogParams params) {
-            var viewModel = new AddBookmarkDialogViewModel<>(params);
-            var dialogView = new AddBookmarkDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = StorageComponentFactory.createAddBookmarkDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public EditBookmarkDialogPort openEditBookmarkDialog(BookmarkDialogParams params) {
-            var viewModel = new EditBookmarkDialogViewModel<>(params);
-            var dialogView = new EditBookmarkDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = StorageComponentFactory.createEditBookmarkDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public BookmarksDialogPort openBookmarksDialog(BookmarksDialogParams params) {
-            var viewModel = new BookmarksDialogViewModel<>(params);
-            var dialogView = new BookmarksDialogView<>(viewModel, context);
-            dialogView.initialize();
+            var dialogView = StorageComponentFactory.createBookmarksDialog(context, params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         @Override
         public DialogPort openPagedDialog(PageDialogParams params) {
-            var viewModel = new PageDialogViewModel<>(params);
-            var dialogView = new PageDialogView<>(viewModel, getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DemoComponentFactory.createPageDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
-            return viewModel;
+            return dialogView.getViewModel();
         }
 
         private void addDialog(DialogView<?> dialog) {

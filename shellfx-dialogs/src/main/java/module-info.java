@@ -30,6 +30,7 @@ module com.techsenger.shellfx.dialogs {
     requires com.techsenger.toolkit.fx;
     requires atlantafx.base;
 
+    exports com.techsenger.shellfx.dialogs;
     exports com.techsenger.shellfx.dialogs.alert;
     exports com.techsenger.shellfx.dialogs.namevalue;
     exports com.techsenger.shellfx.dialogs.progress;

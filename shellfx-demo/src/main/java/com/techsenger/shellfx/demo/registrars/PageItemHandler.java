@@ -17,11 +17,10 @@
 package com.techsenger.shellfx.demo.registrars;
 
 import com.techsenger.shellfx.core.ShellView;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.page.PageMenuType;
 import com.techsenger.shellfx.demo.page.PageTabConfig;
 import com.techsenger.shellfx.demo.page.PageTabParams;
-import com.techsenger.shellfx.demo.page.PageTabView;
-import com.techsenger.shellfx.demo.page.PageTabViewModel;
 import javafx.event.ActionEvent;
 
 /**
@@ -42,9 +41,7 @@ public class PageItemHandler extends AbstractContainerItemHandler {
         var configManager = getComponent().getContext().getConfigManager();
         var config = configManager.getOrCreateConfig(PageTabConfig.class, PageTabConfig::new);
         var params = new PageTabParams(config, menuType);
-        var tabViewModel = new PageTabViewModel<>(params);
-        var tabView = new PageTabView<>(tabViewModel, getComponent());
-        tabView.initialize();
+        var tabView = DemoComponentFactory.createPageTab(getComponent(), params);
         resolveMainTabContainer().getComposer().addTab(tabView);
         tabView.requestFocus();
     }

@@ -43,6 +43,8 @@ import com.techsenger.shellfx.storage.ui.location.LocationBarViewModel;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaView;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaViewModel;
+import com.techsenger.shellfx.storage.ui.style.FileIconResolver;
+import com.techsenger.shellfx.storage.ui.style.FileStyleResolver;
 import javafx.stage.Window;
 
 /**
@@ -115,6 +117,24 @@ public final class StorageComponentFactory {
     }
 
     /**
+     * Creates the dialog that chooses a file to open or to save, whose files get their icons and styles from the given
+     * resolvers.
+     *
+     * @param context the context of the shell, whose registries the dialog and its places area use
+     * @param fileIconResolver the resolver of the icons of the files
+     * @param fileStyleResolver the resolver of the styles of the files
+     * @param params the params of the dialog
+     * @return the initialized view
+     */
+    public static FileChooserDialogView<?> createFileChooserDialog(ShellContext context,
+            FileIconResolver fileIconResolver, FileStyleResolver fileStyleResolver, FileChooserDialogParams params) {
+        var viewModel = new FileChooserDialogViewModel<>(params);
+        var view = new FileChooserDialogView<>(viewModel, context, fileIconResolver, fileStyleResolver);
+        view.initialize();
+        return view;
+    }
+
+    /**
      * Creates the dialog that chooses a directory.
      *
      * @param context the context of the shell, whose registries the dialog and its places area use
@@ -125,6 +145,25 @@ public final class StorageComponentFactory {
             DirectoryChooserDialogParams params) {
         var viewModel = new DirectoryChooserDialogViewModel<>(params);
         var view = new DirectoryChooserDialogView<>(viewModel, context);
+        view.initialize();
+        return view;
+    }
+
+    /**
+     * Creates the dialog that chooses a directory, whose directories get their icons and styles from the given
+     * resolvers.
+     *
+     * @param context the context of the shell, whose registries the dialog and its places area use
+     * @param fileIconResolver the resolver of the icons of the files
+     * @param fileStyleResolver the resolver of the styles of the files
+     * @param params the params of the dialog
+     * @return the initialized view
+     */
+    public static DirectoryChooserDialogView<?> createDirectoryChooserDialog(ShellContext context,
+            FileIconResolver fileIconResolver, FileStyleResolver fileStyleResolver,
+            DirectoryChooserDialogParams params) {
+        var viewModel = new DirectoryChooserDialogViewModel<>(params);
+        var view = new DirectoryChooserDialogView<>(viewModel, context, fileIconResolver, fileStyleResolver);
         view.initialize();
         return view;
     }

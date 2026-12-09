@@ -20,6 +20,7 @@ import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.tab.TabView;
+import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.style.LayoutIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.icon.IconViewBox;
@@ -187,9 +188,7 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
             var side = view.getViewModel().getSide();
             var config = view.getViewModel().getConfig();
             var params = new TabPopupParams(config.getPopup(), side, dockHost.getViewModel());
-            var popupViewModel = new TabPopupViewModel<>(params);
-            var v = new TabPopupView<>(popupViewModel, view);
-            v.initialize();
+            var v = LayoutComponentFactory.createTabPopup(view, params);
             dockHost.getComposer().addTabPopup(v);
         }
 

@@ -18,10 +18,9 @@ package com.techsenger.shellfx.demo.registrars;
 
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.settings.SettingsDialogConfig;
 import com.techsenger.shellfx.demo.settings.SettingsDialogParams;
-import com.techsenger.shellfx.demo.settings.SettingsDialogView;
-import com.techsenger.shellfx.demo.settings.SettingsDialogViewModel;
 import javafx.event.ActionEvent;
 
 /**
@@ -39,10 +38,8 @@ public class SettingsItemHandler extends AbstractItemHandler {
         var shell = getComponent();
         var settings = shell.getContext().getSettings();
         var params = new SettingsDialogParams(new SettingsDialogConfig(), WindowType.NESTED, settings);
-        var viewModel = new SettingsDialogViewModel<>(params);
-        var view = new SettingsDialogView<>(viewModel, shell.getContext().getStylesheetRegistry());
-        view.initialize();
+        var view = DemoComponentFactory.createSettingsDialog(shell.getContext().getStylesheetRegistry(), params);
         shell.getComposer().addDialog(view);
-        viewModel.setVisible(true);
+        view.getViewModel().setVisible(true);
     }
 }

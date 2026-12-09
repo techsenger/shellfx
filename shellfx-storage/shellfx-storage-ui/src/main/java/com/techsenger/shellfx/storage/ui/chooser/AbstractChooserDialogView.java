@@ -24,10 +24,10 @@ import com.techsenger.shellfx.core.dialog.DialogResizeEvent;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogViewModel;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.column.ColumnListView;
@@ -47,25 +47,21 @@ import com.techsenger.shellfx.storage.ui.FileCellUpdater;
 import com.techsenger.shellfx.storage.ui.FileColumnBuilder;
 import com.techsenger.shellfx.storage.ui.FileColumns;
 import com.techsenger.shellfx.storage.ui.FileStringConverter;
+import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
 import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogView;
-import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogViewModel;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogPort;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogParams;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogPort;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogView;
-import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogViewModel;
 import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogPort;
 import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogView;
-import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogViewModel;
 import com.techsenger.shellfx.storage.ui.location.LocationBarParams;
 import com.techsenger.shellfx.storage.ui.location.LocationBarPort;
 import com.techsenger.shellfx.storage.ui.location.LocationBarView;
-import com.techsenger.shellfx.storage.ui.location.LocationBarViewModel;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaPort;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaView;
-import com.techsenger.shellfx.storage.ui.place.PlacesAreaViewModel;
 import com.techsenger.shellfx.storage.ui.style.FileDecorator;
 import com.techsenger.shellfx.storage.ui.style.FileIconResolver;
 import com.techsenger.shellfx.storage.ui.style.FileStyleResolver;
@@ -193,45 +189,27 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         }
 
         protected AlertDialogView<?> createAlertDialog(AlertDialogParams params) {
-            var viewModel = new AlertDialogViewModel<>(params);
-            var view = new AlertDialogView<>(viewModel, getStylesheetRegistry());
-            view.initialize();
-            return view;
+            return DialogsComponentFactory.createAlertDialog(getStylesheetRegistry(), params);
         }
 
         protected BookmarksDialogView<?> createBookmarksDialog(BookmarksDialogParams params) {
-            var viewModel = new BookmarksDialogViewModel<>(params);
-            var view = new BookmarksDialogView<>(viewModel, context);
-            view.initialize();
-            return view;
+            return StorageComponentFactory.createBookmarksDialog(context, params);
         }
 
         protected AddBookmarkDialogView<?> createAddBookmarkDialog(BookmarkDialogParams params) {
-            var viewModel = new AddBookmarkDialogViewModel<>(params);
-            var view = new AddBookmarkDialogView<>(viewModel, getStylesheetRegistry());
-            view.initialize();
-            return view;
+            return StorageComponentFactory.createAddBookmarkDialog(getStylesheetRegistry(), params);
         }
 
         protected EditBookmarkDialogView<?> createEditBookmarkDialog(BookmarkDialogParams params) {
-            var viewModel = new EditBookmarkDialogViewModel<>(params);
-            var view = new EditBookmarkDialogView<>(viewModel, getStylesheetRegistry());
-            view.initialize();
-            return view;
+            return StorageComponentFactory.createEditBookmarkDialog(getStylesheetRegistry(), params);
         }
 
         protected LocationBarView<?> createLocationBar(LocationBarParams params) {
-            var viewModel = new LocationBarViewModel<>(params);
-            var view = new LocationBarView<>(viewModel, getStylesheetRegistry());
-            view.initialize();
-            return view;
+            return StorageComponentFactory.createLocationBar(getStylesheetRegistry(), null, params);
         }
 
         protected PlacesAreaView createPlacesArea(PlacesAreaParams params) {
-            var viewModel = new PlacesAreaViewModel<>(params);
-            var view = new PlacesAreaView(viewModel, context);
-            view.initialize();
-            return view;
+            return StorageComponentFactory.createPlacesArea(context, params);
         }
 
         private void addDialog(DialogView<?> dialog) {

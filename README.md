@@ -31,6 +31,12 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
 * [Features](#features)
 * [When to Use?](#when-to-use)
 * [Modules](#modules)
+* [Component Elements](#component-elements)
+    * [Config](#component-elements-config)
+        * [Config Object](#component-elements-config-object)
+        * [ConfigManager](#component-elements-config-manager)
+    * [Port](#component-elements-port)
+    * [Factory](#component-elements-factory)
 * [Component Overview](#component-overview)
 * [Core Components](#core)
     * [Shell](#core-shell)
@@ -72,10 +78,6 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [EventTab](#devtools-event-tab)
     * [StylesheetTab](#devtools-stylesheet-tab)
     * [EnvironmentTab](#devtools-environment-tab)
-* [Component Config](#config)
-    * [Config Object](#config-object)
-    * [ConfigManager](#config-manager)
-* [Component Port](#port)
 * [Registries](#registries)
     * [Registry Types](#registries-types)
     * [Slot Registry](#registries-slot)
@@ -203,6 +205,120 @@ added to ShellFX as well. It is split into the following modules:
 * Storage UI — icons, styles, table helpers, the file and directory choosers, the bookmark dialogs.
 * Storage icons — the stylesheets with the icons of the files and storages, by entry type, file type and personal
 directory. To use custom icons instead, create your own stylesheets.
+
+## Component Elements <a name="component-elements"></a>
+
+Besides its `View`, `ViewModel` and `Composer`, a component has other elements: a config that keeps its state, a port
+through which other code works with it, and a factory that creates it.
+
+### Config <a name="component-elements-config"></a>
+
+A component often has state that is worth keeping: the size of a dialog, the layout of the columns of a table,
+the recent queries of a search field. ShellFX keeps such state in a config. A config is stored outside the component,
+so it serves two purposes:
+
+* Saving between sessions. The config is written to a file when the application stops and read again at the next
+start, so the component comes back the way the user left it.
+* Synchronization between components. Components of the same kind may share one config, and a change made by one of
+them is seen by the others. For example, two search fields that share a config show the same list of recent
+queries: a query submitted in one field appears in the drop-down list of the other one immediately.
+
+A config is optional. A component that has nothing to keep, or whose state must not be shared, simply works without it.
+
+#### Config Object <a name="component-elements-config-object"></a>
+
+A config is a plain serializable object that extends `AbstractConfig` and contains no logic, only fields with
+getters and setters. Configs follow the same naming as the rest of the component (`ChooserDialogConfig`,
+`DockHostConfig`). A config may contain other configs: for example, `DockHostConfig` holds the configs of its side
+bars, and the parent component passes the corresponding part to each child.
+
+The config is passed to the component as the first argument of its `Params`. It is either required (the `Params`
+checks it in `validate()`) or optional (the caller passes `null` and the component just does not keep its state).
+The default values are set in the constructor of the config, so a new config already describes a sensible
+component. Configs are read from a file with Java serialization, which does not call constructors, therefore keep
+in mind that a field added after a file was written has the Java zero value when that file is read, and that every
+class of a config must declare its own `serialVersionUID`.
+
+The base `ViewModel` classes of the three main components — `Window`, `Tab` and `Area` — hold the config and give
+a `ViewModel` two hooks that are called from `postInitialize()`, only if the config is set:
+
+* `loadStateFromConfig()` copies the values of the config into the state of the `ViewModel`.
+* `observeStateForConfig()` adds listeners to the state of the `ViewModel` that write every change into the config
+and call `notifyListeners()`.
+
+The second hook is what makes a config different from history. History is a snapshot: it is filled with the state of
+a component when the component is closed, and it belongs to that one component. A config is updated all the time while
+the component works, because it is changed together with the properties of the `ViewModel`. This is why a config can
+be shared: other components can listen to it with a `ConfigListener` and update themselves when it changes. A listener
+is told that the config has changed and may get a hint saying what exactly happened, so it can react only to the
+changes it is interested in. A component that registers a listener must remove it when it is deinitialized, because a
+config lives as long as the application.
+
+#### ConfigManager <a name="component-elements-config-manager"></a>
+
+`ConfigManager` owns the configs of the application. A config is stored either by its class, and then it is shared
+by all components of that kind, or by the UUID of a component instance, and then it belongs to that instance only.
+For each of the two ways the manager can get a config, create it with a factory if it does not exist yet, put a new
+one and remove it.
+
+A manager keeps the configs in memory. `DefaultConfigManager` is the only implementation: it is given a `ConfigData`
+and works with it as its live state, so whoever creates the manager chooses where the data comes from and where it is
+saved to. Before saving, that one calls `warnAboutListeners()`, because by that time the components are gone and a
+listener that is still registered on a config is a leak.
+
+The manager is available to components through `ShellContextAccess`, and the code that creates a component takes
+the config from it and passes it to the `Params`.
+
+### Port <a name="component-elements-port"></a>
+
+Every component has a port. A port is a safe interface for working with a component: other components and application
+code interact with the component only through it and never get its `ViewModel` directly (see
+[PatternFX](https://github.com/techsenger/patternfx#templates-component-port)).
+
+The default port of a component (`AlertDialogPort`, `TabPort`, `WindowPort`, etc.) gives full access to the
+component, both for reading and for writing. Properties that are decided by the `View` or by the platform, such as the
+size of a window or the selected state of a tab, are exposed as read-only properties with a request setter where
+changing them makes sense. A few operations that only a container should perform, such as selecting a tab within its
+container, are kept in a separate container-only port (`ContainerTabPort`) that is not part of the client API.
+
+If a user needs to restrict access, they can create their own port that exposes only what is needed and make the
+component implement it. This is intentional: it is impossible to foresee how restricted a port a user will need. One
+user needs only a title, another needs everything except closing.
+
+The platform does not provide a read-only port for each component, because:
+
+* Read-only ports provided by the platform for each component would not solve the problem anyway: they can only hide
+all setters at once, and it is impossible to hide a particular getter or read-only property from them.
+* The need for a port that gives full read-only access is very rare in practice.
+* Read-only ports double the number of types and bloat the code, since every property would have to be declared twice —
+as a read-only property in one port and as a writable one in another.
+
+### Factory <a name="component-elements-factory"></a>
+
+A component is created in four steps: its `Params` are created, its `ViewModel` is created from the `Params`, its
+`View` is created from the `ViewModel` and the dependencies of the view, and then the `View` is initialized. To avoid
+repeating the last three steps in every place that needs a component, each module with components has a component
+factory in its root package, named after the module: `CoreComponentFactory`, `LayoutComponentFactory`,
+`DialogsComponentFactory`, `DevToolsComponentFactory` and `StorageComponentFactory`. The caller creates only the
+`Params`, and the factory performs the other steps.
+
+A factory is only a convenience: using it is not required. A component created manually, in the steps above, is the
+same as one created by a factory.
+
+A factory is a utility class with static `create*` methods for every component that is visible outside the module,
+one method for every public constructor of the `View` of the component. A method takes the dependencies of the view
+first and the `Params` last, and returns the initialized view:
+
+```java
+var view = DialogsComponentFactory.createAlertDialog(context.getStylesheetRegistry(), params);
+container.getComposer().addDialog(view);
+view.getViewModel().setVisible(true);
+```
+
+A factory creates a component with its default `ViewModel` and `View`. A component that needs a subclass of either,
+for example an anonymous `View` that overrides a method of its `Composer`, is created manually. A factory does not
+replace the `create*` methods of a `Composer`: they stay, so that a subclass of the composer can replace the component
+being created, and they delegate to the factory.
 
 ## Component Overview <a name="component-overview"></a>
 
@@ -895,88 +1011,6 @@ This component allows inspecting which stylesheets are applied to nodes within t
 
 This component provides access to platform settings, system properties, and environment variables.
 
-## Component Config <a name="config"></a>
-
-A component often has state that is worth keeping: the size of a dialog, the layout of the columns of a table,
-the recent queries of a search field. ShellFX keeps such state in a config. A config is stored outside the component,
-so it serves two purposes:
-
-* Saving between sessions. The config is written to a file when the application stops and read again at the next
-start, so the component comes back the way the user left it.
-* Synchronization between components. Components of the same kind may share one config, and a change made by one of
-them is seen by the others. For example, two search fields that share a config show the same list of recent
-queries: a query submitted in one field appears in the drop-down list of the other one immediately.
-
-A config is optional. A component that has nothing to keep, or whose state must not be shared, simply works without it.
-
-### Config Object <a name="config-object"></a>
-
-A config is a plain serializable object that extends `AbstractConfig` and contains no logic, only fields with
-getters and setters. Configs follow the same naming as the rest of the component (`ChooserDialogConfig`,
-`DockHostConfig`). A config may contain other configs: for example, `DockHostConfig` holds the configs of its side
-bars, and the parent component passes the corresponding part to each child.
-
-The config is passed to the component as the first argument of its `Params`. It is either required (the `Params`
-checks it in `validate()`) or optional (the caller passes `null` and the component just does not keep its state).
-The default values are set in the constructor of the config, so a new config already describes a sensible
-component. Configs are read from a file with Java serialization, which does not call constructors, therefore keep
-in mind that a field added after a file was written has the Java zero value when that file is read, and that every
-class of a config must declare its own `serialVersionUID`.
-
-The base `ViewModel` classes of the three main components — `Window`, `Tab` and `Area` — hold the config and give
-a `ViewModel` two hooks that are called from `postInitialize()`, only if the config is set:
-
-* `loadStateFromConfig()` copies the values of the config into the state of the `ViewModel`.
-* `observeStateForConfig()` adds listeners to the state of the `ViewModel` that write every change into the config
-and call `notifyListeners()`.
-
-The second hook is what makes a config different from history. History is a snapshot: it is filled with the state of
-a component when the component is closed, and it belongs to that one component. A config is updated all the time while
-the component works, because it is changed together with the properties of the `ViewModel`. This is why a config can
-be shared: other components can listen to it with a `ConfigListener` and update themselves when it changes. A listener
-is told that the config has changed and may get a hint saying what exactly happened, so it can react only to the
-changes it is interested in. A component that registers a listener must remove it when it is deinitialized, because a
-config lives as long as the application.
-
-### ConfigManager <a name="config-manager"></a>
-
-`ConfigManager` owns the configs of the application. A config is stored either by its class, and then it is shared
-by all components of that kind, or by the UUID of a component instance, and then it belongs to that instance only.
-For each of the two ways the manager can get a config, create it with a factory if it does not exist yet, put a new
-one and remove it.
-
-A manager keeps the configs in memory. `DefaultConfigManager` is the only implementation: it is given a `ConfigData`
-and works with it as its live state, so whoever creates the manager chooses where the data comes from and where it is
-saved to. Before saving, that one calls `warnAboutListeners()`, because by that time the components are gone and a
-listener that is still registered on a config is a leak.
-
-The manager is available to components through `ShellContextAccess`, and the code that creates a component takes
-the config from it and passes it to the `Params`.
-
-## Component Port <a name="port"></a>
-
-Every component has a port. A port is a safe interface for working with a component: other components and application
-code interact with the component only through it and never get its `ViewModel` directly (see
-[PatternFX](https://github.com/techsenger/patternfx#templates-component-port)).
-
-The default port of a component (`AlertDialogPort`, `TabPort`, `WindowPort`, etc.) gives full access to the
-component, both for reading and for writing. Properties that are decided by the `View` or by the platform, such as the
-size of a window or the selected state of a tab, are exposed as read-only properties with a request setter where
-changing them makes sense. A few operations that only a container should perform, such as selecting a tab within its
-container, are kept in a separate container-only port (`ContainerTabPort`) that is not part of the client API.
-
-If a user needs to restrict access, they can create their own port that exposes only what is needed and make the
-component implement it. This is intentional: it is impossible to foresee how restricted a port a user will need. One
-user needs only a title, another needs everything except closing.
-
-The platform does not provide a read-only port for each component, because:
-
-* Read-only ports provided by the platform for each component would not solve the problem anyway: they can only hide
-all setters at once, and it is impossible to hide a particular getter or read-only property from them.
-* The need for a port that gives full read-only access is very rare in practice.
-* Read-only ports double the number of types and bloat the code, since every property would have to be declared twice —
-as a read-only property in one port and as a writable one in another.
-
 ## Registries <a name="registries"></a>
 
 A registry provides a runtime mechanism for components, plugins, and modules to contribute functionality
@@ -1298,7 +1332,7 @@ keeps one record, a name and a hotkey in the form of `KeyCombination#getName()`,
 changed; the records are its own detail. `copyTo(actions)` gives the actions the saved hotkeys, and `copyFrom(actions)`
 takes the changed ones from them; an action that the user has not changed leaves no record, so a new default hotkey
 reaches everyone who has not changed it. It is a `StoreData` and is empty when nothing is changed, so a
-[FileStore](#config-manager) deletes its file.
+[FileStore](#component-elements-config-manager) deletes its file.
 
 The whole chain of a module that declares actions looks like this:
 

@@ -39,8 +39,6 @@ import com.techsenger.shellfx.demo.registrars.ShellControlRegistrar;
 import com.techsenger.shellfx.demo.registrars.ShellSlotRegistrar;
 import com.techsenger.shellfx.demo.settings.DemoSettings;
 import com.techsenger.shellfx.demo.slots.ShellSlots;
-import com.techsenger.shellfx.demo.styles.StylesTabView;
-import com.techsenger.shellfx.demo.styles.StylesTabViewModel;
 import com.techsenger.shellfx.icons.Fonts;
 import com.techsenger.shellfx.icons.IconStylesheetFactory;
 import com.techsenger.shellfx.layout.dockhost.DockHostConfig;
@@ -172,14 +170,14 @@ public class Demo extends Application {
         var context = shellView.getContext();
         switch (appType) {
             case BROWSER -> {
-                workspace = HostFactory.createSlantedTabHost();
+                workspace = DemoComponentFactory.createSlantedTabHost();
             }
             case IDE -> {
                 var dockHostConfig = context.getConfigManager()
                         .getOrCreateConfig(DockHostConfig.class, DockHostConfig::new);
-                var dockHost = HostFactory.createDockHost(dockHostConfig, shellView);
+                var dockHost = DemoComponentFactory.createDockHost(dockHostConfig);
                 workspace = dockHost;
-                var leftTabDock = HostFactory.createLeftTabDock(shellView, dockHost);
+                var leftTabDock = DemoComponentFactory.createLeftTabDock(shellView, dockHost);
                 var rightTabDock = dockHost.getComposer().createTabDock();
 
                 var modelRoot = ModelNodeBuilder.root(Orientation.HORIZONTAL, s -> s
@@ -192,7 +190,7 @@ public class Demo extends Application {
                 workspace = null;
             }
             case STYLES_ONLY -> {
-                workspace = HostFactory.createSlantedTabHost();
+                workspace = DemoComponentFactory.createSlantedTabHost();
             }
             default -> throw new AssertionError();
         }
@@ -201,9 +199,7 @@ public class Demo extends Application {
 
     private void openInitialTab(ShellView<?> shell, ApplicationType appType) {
         if (appType == ApplicationType.STYLES_ONLY) {
-            var tabViewModel = new StylesTabViewModel<>();
-            var tabView = new StylesTabView<>(tabViewModel, shell);
-            tabView.initialize();
+            var tabView = DemoComponentFactory.createStylesTab(shell);
             TabHostView<?> workspace = (TabHostView<?>) shell.getComposer().getWorkspace();
             workspace.getComposer().addTab(tabView);
             tabView.requestFocus();

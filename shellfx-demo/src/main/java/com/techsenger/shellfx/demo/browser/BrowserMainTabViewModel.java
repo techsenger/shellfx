@@ -57,6 +57,6 @@ public class BrowserMainTabViewModel<C extends HostTabComposer> extends Abstract
     protected void postInitialize() {
         super.postInitialize();
         setTitle("Main Tab");
-        setIcon(DemoIcons.MAIN_TAB);
+        setIcon(DemoIcons.ROCKET);
     }
 }

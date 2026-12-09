@@ -17,9 +17,8 @@
 package com.techsenger.shellfx.demo.registrars;
 
 import com.techsenger.shellfx.core.ShellView;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.dialogs.DialogsDialogParams;
-import com.techsenger.shellfx.demo.dialogs.DialogsDialogView;
-import com.techsenger.shellfx.demo.dialogs.DialogsDialogViewModel;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import javafx.event.ActionEvent;
 
@@ -42,10 +41,8 @@ public class DialogsItemHandler extends AbstractItemHandler {
         var context = shell.getContext();
         var dialogParams = new DialogsDialogParams(null, context.getSettings(), context.getConfigManager(),
                 storageRegistry);
-        var dialogViewModel = new DialogsDialogViewModel<>(dialogParams);
-        var dialogView = new DialogsDialogView<>(dialogViewModel, context);
-        dialogView.initialize();
+        var dialogView = DemoComponentFactory.createDialogsDialog(context, dialogParams);
         shell.getComposer().addDialog(dialogView);
-        dialogViewModel.setVisible(true);
+        dialogView.getViewModel().setVisible(true);
     }
 }

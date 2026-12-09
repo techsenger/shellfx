@@ -33,6 +33,7 @@ import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.devtools.DevToolsComponentFactory;
 import com.techsenger.shellfx.devtools.ElementUtils;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarParams;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarPort;
@@ -567,34 +568,22 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
         }
 
         protected ViewerDialogView<?> createViewerDialog(ViewerDialogParams params) {
-            var viewModel = new ViewerDialogViewModel<>(params);
-            var dialogView = new ViewerDialogView<>(viewModel, getShell().getContext().getStylesheetRegistry());
-            dialogView.initialize();
-            return dialogView;
+            return DevToolsComponentFactory.createViewerDialog(getShell().getContext().getStylesheetRegistry(), params);
         }
 
         protected TextEditorDialogView<?> createTextEditorDialog(EditorDialogParams params) {
-            var viewModel = new TextEditorDialogViewModel<>(params);
-            var dialogView = new TextEditorDialogView<>(viewModel,
-                    getShell().getContext().getStylesheetRegistry());
-            dialogView.initialize();
-            return dialogView;
+            return DevToolsComponentFactory.createTextEditorDialog(getShell().getContext().getStylesheetRegistry(),
+                    params);
         }
 
         protected EnumEditorDialogView<?> createEnumEditorDialog(EditorDialogParams params) {
-            var viewModel = new EnumEditorDialogViewModel<>(params);
-            var dialogView = new EnumEditorDialogView<>(viewModel,
-                    getShell().getContext().getStylesheetRegistry());
-            dialogView.initialize();
-            return dialogView;
+            return DevToolsComponentFactory.createEnumEditorDialog(getShell().getContext().getStylesheetRegistry(),
+                    params);
         }
 
         protected InsetEditorDialogView<?> createInsetEditorDialog(EditorDialogParams params) {
-            var viewModel = new InsetEditorDialogViewModel<>(params);
-            var dialogView = new InsetEditorDialogView<>(viewModel,
-                    getShell().getContext().getStylesheetRegistry());
-            dialogView.initialize();
-            return dialogView;
+            return DevToolsComponentFactory.createInsetEditorDialog(getShell().getContext().getStylesheetRegistry(),
+                    params);
         }
     }
 

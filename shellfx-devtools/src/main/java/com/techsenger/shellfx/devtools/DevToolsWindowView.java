@@ -53,10 +53,7 @@ public class DevToolsWindowView<VM extends DevToolsWindowViewModel<?>> extends A
             var config = configManager.getOrCreateConfig(DevToolsTabDockConfig.class, DevToolsTabDockConfig::new);
             var params = new DevToolsTabDockParams(config, DevToolsHostType.WINDOW, context.getSettings(),
                     connector, shell.getWindow().hashCode());
-            var tabDockViewModel = new DevToolsTabDockViewModel<>(params);
-            var tabDockView = new DevToolsTabDockView<>(tabDockViewModel, shell, null);
-            tabDockView.initialize();
-            return tabDockView;
+            return DevToolsComponentFactory.createDevToolsTabDock(shell, null, params);
         }
 
         private void doAddTabDock(DevToolsTabDockView<?> tabDock) {

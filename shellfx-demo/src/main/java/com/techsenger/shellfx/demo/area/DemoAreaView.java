@@ -25,10 +25,7 @@ import com.techsenger.shellfx.core.popup.PopupParams;
 import com.techsenger.shellfx.core.popup.PopupPort;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.core.window.WindowType;
-import com.techsenger.shellfx.demo.dialog.DemoDialogView;
-import com.techsenger.shellfx.demo.dialog.DemoDialogViewModel;
-import com.techsenger.shellfx.demo.popup.DemoPopupView;
-import com.techsenger.shellfx.demo.popup.DemoPopupViewModel;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.layout.dockhost.DockHostPort;
 import com.techsenger.shellfx.layout.dockhost.DockUserPermission;
 import com.techsenger.shellfx.material.Anchors;
@@ -70,9 +67,8 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
 
         @Override
         public DialogPort openDemoDialog(OverlayScope scope, boolean resizable, DialogParams params) {
-            var viewModel = new DemoDialogViewModel<>(params);
-            var dialogView = new DemoDialogView<>(viewModel, shell.getContext().getStylesheetRegistry());
-            dialogView.initialize();
+            var dialogView = DemoComponentFactory.createDemoDialog(shell.getContext().getStylesheetRegistry(), params);
+            var viewModel = dialogView.getViewModel();
             viewModel.setResizable(resizable);
             if (scope == OverlayScope.WINDOW) {
                 shell.getComposer().addDialog(dialogView);
@@ -85,15 +81,13 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
         @Override
         public PopupPort openDemoPopup(OverlayScope scope) {
             var params = new PopupParams(null, WindowType.NESTED, shell.getContext().getSettings());
-            var viewModel = new DemoPopupViewModel<>(params);
-            var popupView = new DemoPopupView<>(viewModel, shell.getContext().getStylesheetRegistry());
-            popupView.initialize();
+            var popupView = DemoComponentFactory.createDemoPopup(shell.getContext().getStylesheetRegistry(), params);
             if (scope == OverlayScope.WINDOW) {
                 shell.getComposer().addPopup(popupView, Anchors.topRight(20, 20));
             } else {
                 container.getComposer().addPopup(popupView, Anchors.bottomRight(20, 20));
             }
-            return viewModel;
+            return popupView.getViewModel();
         }
 
         @Override

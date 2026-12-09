@@ -115,7 +115,7 @@ final class NodeFactory {
             var tabPane = slanted ? new SlantedTabPanePro() : new TabPanePro();
             tabPane.getStyleClass().addAll(sizeClass, Styles.BORDERED);
             var iconAndTextTab = new Tab("Files", new Label("Icon and text"));
-            iconAndTextTab.setGraphic(new FontIconView(DemoIcons.MAIN_TAB));
+            iconAndTextTab.setGraphic(new FontIconView(DemoIcons.ROCKET));
             var iconTab = new Tab();
             iconTab.setContent(new Label("Icon"));
             iconTab.setGraphic(new FontIconView(DevToolsIcons.TOOLS));

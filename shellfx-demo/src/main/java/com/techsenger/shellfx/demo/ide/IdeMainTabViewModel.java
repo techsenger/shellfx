@@ -53,6 +53,6 @@ public class IdeMainTabViewModel<C extends IdeMainTabComposer> extends AbstractH
     protected void postInitialize() {
         super.postInitialize();
         setTitle("Main Tab");
-        setIcon(DemoIcons.MAIN_TAB);
+        setIcon(DemoIcons.ROCKET);
     }
 }

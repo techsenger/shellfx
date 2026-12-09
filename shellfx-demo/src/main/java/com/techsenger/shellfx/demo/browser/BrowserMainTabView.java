@@ -18,10 +18,9 @@ package com.techsenger.shellfx.demo.browser;
 
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.tab.AbstractHostTabView;
-import com.techsenger.shellfx.demo.HostFactory;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.area.DemoAreaParams;
 import com.techsenger.shellfx.demo.area.DemoAreaView;
-import com.techsenger.shellfx.demo.area.DemoAreaViewModel;
 import com.techsenger.shellfx.layout.dockhost.DockHostView;
 import com.techsenger.shellfx.layout.dockhost.ModelNodeBuilder;
 import com.techsenger.shellfx.layout.dockhost.TabDockView;
@@ -56,12 +55,12 @@ public class BrowserMainTabView<VM extends BrowserMainTabViewModel<?>> extends A
         @Override
         public void compose() {
             super.compose();
-            this.dockHost = HostFactory.createDockHost(getViewModel().getConfig().getDockHost(), getShell());
+            this.dockHost = DemoComponentFactory.createDockHost(getViewModel().getConfig().getDockHost());
             getModifiableChildren().add(dockHost);
             view.getContentBox().getChildren().add(dockHost.getNode());
             addFooter();
 
-            var leftTabDock = HostFactory.createLeftTabDock(getShell(), dockHost);
+            var leftTabDock = DemoComponentFactory.createLeftTabDock(getShell(), dockHost);
             var demoArea = createDemoArea();
 
             var modelRoot = ModelNodeBuilder.root(Orientation.HORIZONTAL, s -> s
@@ -79,10 +78,7 @@ public class BrowserMainTabView<VM extends BrowserMainTabViewModel<?>> extends A
         protected DemoAreaView<?> createDemoArea() {
             var settings = getShell().getContext().getSettings();
             var params = new DemoAreaParams(null, settings);
-            var viewModel = new DemoAreaViewModel<>(params);
-            var areaView = new DemoAreaView<>(viewModel, getShell(), view, dockHost.getViewModel());
-            areaView.initialize();
-            return areaView;
+            return DemoComponentFactory.createDemoArea(getShell(), view, dockHost.getViewModel(), params);
         }
 
         private void addFooter() {

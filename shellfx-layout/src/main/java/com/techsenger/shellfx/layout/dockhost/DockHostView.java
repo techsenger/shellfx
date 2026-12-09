@@ -26,6 +26,7 @@ import com.techsenger.shellfx.core.area.AreaView;
 import com.techsenger.shellfx.core.tab.TabView;
 import static com.techsenger.shellfx.layout.dockhost.DockConstants.ONE_HALF;
 import static com.techsenger.shellfx.layout.dockhost.DockConstants.ONE_THIRD;
+import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.style.LayoutIcons;
 import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import com.techsenger.shellfx.material.icon.FontIconView;
@@ -2946,10 +2947,7 @@ public class DockHostView<VM extends DockHostViewModel<?>> extends AbstractAreaV
         }
 
         protected SideBarView<?> createBar(Side side, SideBarConfig config) {
-            var viewModel = new SideBarViewModel<>(new SideBarParams(config, side));
-            var v = new SideBarView<>(viewModel, view);
-            v.initialize();
-            return v;
+            return LayoutComponentFactory.createSideBar(view, new SideBarParams(config, side));
         }
 
         protected PlaceholderView createPlaceholder() {

@@ -23,20 +23,20 @@ import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
-import com.techsenger.shellfx.dialogs.alert.AlertDialogViewModel;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.shellfx.shared.style.SharedIcons;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
-import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogViewModel;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import com.techsenger.toolkit.fx.Spacer;
 import com.techsenger.toolkit.fx.value.ValueUtils;
@@ -96,17 +96,11 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
         }
 
         protected AlertDialogView<?> createAlertDialog(AlertDialogParams params) {
-            var viewModel = new AlertDialogViewModel<>(params);
-            var view = new AlertDialogView<>(viewModel, getStylesheetRegistry());
-            view.initialize();
-            return view;
+            return DialogsComponentFactory.createAlertDialog(getStylesheetRegistry(), params);
         }
 
         protected FileChooserDialogView<?> createFileChooserDialog(FileChooserDialogParams params) {
-            var viewModel = new FileChooserDialogViewModel<>(params);
-            var view = new FileChooserDialogView<>(viewModel, context);
-            view.initialize();
-            return view;
+            return StorageComponentFactory.createFileChooserDialog(context, params);
         }
     }
 

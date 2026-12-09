@@ -18,9 +18,9 @@ package com.techsenger.shellfx.demo.ide;
 
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.tab.AbstractHostTabView;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.area.DemoAreaParams;
 import com.techsenger.shellfx.demo.area.DemoAreaView;
-import com.techsenger.shellfx.demo.area.DemoAreaViewModel;
 import com.techsenger.shellfx.layout.dockhost.DockHostPort;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -48,12 +48,9 @@ public class IdeMainTabView<VM extends IdeMainTabViewModel<?>> extends AbstractH
         protected DemoAreaView<?> createArea() {
             var settings = getShell().getContext().getSettings();
             var params = new DemoAreaParams(null, settings);
-            var viewModel = new DemoAreaViewModel<>(params);
             // in the IDE application the workspace is the dock host the area is placed in
             var dockHostPort = (DockHostPort) getShell().getViewModel().getComposerAccess().getWorkspacePort();
-            var areaView = new DemoAreaView<>(viewModel, getShell(), view, dockHostPort);
-            areaView.initialize();
-            return areaView;
+            return DemoComponentFactory.createDemoArea(getShell(), view, dockHostPort, params);
         }
     }
 
