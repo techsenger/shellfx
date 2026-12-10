@@ -23,14 +23,16 @@ import com.techsenger.shellfx.core.settings.SettingsListener;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.material.UiExecutor;
 import com.techsenger.shellfx.material.theme.Theme;
+import com.techsenger.shellfx.storage.base.FileStorage;
+import com.techsenger.shellfx.storage.base.FormatException;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageProvider;
 import java.io.IOException;
+import java.net.URI;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
@@ -54,6 +56,35 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
 
     private static final Logger logger = LoggerFactory.getLogger(LocationBarViewModel.class);
 
+    /**
+     * Returns the file of a location typed by the user from the storage that recognizes it; when roots are nested, as
+     * a volume mounted into a directory of another one, the storage with the most specific root is taken.
+     *
+     * @throws FormatException if no storage recognizes the location
+     * @throws IOException if the storage can't give the file
+     */
+    private static StorageFile findLocationFile(List<? extends FileStorage> storages, String location)
+            throws FormatException, IOException {
+        @Nullable FileStorage found = null;
+        @Nullable URI foundUri = null;
+        for (var storage : storages) {
+            try {
+                var uri = storage.getLocationConverter().fromLocation(location);
+                if (storage.refersToStorage(uri) && (found == null
+                        || storage.getUri().toString().length() > found.getUri().toString().length())) {
+                    found = storage;
+                    foundUri = uri;
+                }
+            } catch (FormatException ex) {
+                logger.debug("'{}' is not a location of {}: {}", location, storage, ex.getMessage());
+            }
+        }
+        if (found == null || foundUri == null) {
+            throw new FormatException("No storage recognizes '" + location + "'");
+        }
+        return found.getFile(foundUri, OperationType.SECONDARY);
+    }
+
     private final StorageProvider storageProvider;
 
     private final ShellSettings settings;
@@ -70,6 +101,8 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     private final BooleanProperty showStorageIcon = new SimpleBooleanProperty();
 
     private final ReadOnlyBooleanWrapper editMode = new ReadOnlyBooleanWrapper();
+
+    private final ReadOnlyBooleanWrapper locationInvalid = new ReadOnlyBooleanWrapper();
 
     private final ObjectProperty<@Nullable StorageFile> directory = new SimpleObjectProperty<>();
 
@@ -151,6 +184,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
                         popup.closeSafely();
                     }
                     editMode.set(false);
+                    locationInvalid.set(false);
                 });
             } catch (IOException ex) {
                 logger.error("{} Failed to build ancestor path for {}", getDescriptor().getLogPrefix(),
@@ -222,6 +256,18 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     }
 
     /**
+     * Tells whether the location the user entered last couldn't be navigated to; it stays so until the user presses
+     * a key in the text field or the edit mode ends.
+     */
+    protected boolean isLocationInvalid() {
+        return locationInvalid.get();
+    }
+
+    protected ReadOnlyBooleanProperty locationInvalidProperty() {
+        return locationInvalid.getReadOnlyProperty();
+    }
+
+    /**
      * Called by the view when the context menu of a segment is requested, so the handlers of its items know the
      * folder.
      *
@@ -243,26 +289,27 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
 
     /**
      * Called by the view when the user commits a path typed in edit mode (e.g. presses Enter). The view stays
-     * in edit mode until this resolves; success closes edit mode, failure leaves it open so the typed text
-     * isn't lost.
+     * in edit mode until this resolves; success closes edit mode, failure leaves it open, so the typed text
+     * isn't lost, and marks the location as invalid.
      *
-     * @param path the entered path, relative to the current storage root
+     * @param location the entered location, in the syntax of any of the storages, so it may lead to another storage
      */
-    protected void onPathEntered(String path) {
-        var dir = this.directory.get();
-        if (dir == null) {
+    protected void onPathEntered(String location) {
+        if (this.directory.get() == null) {
             return;
         }
         Thread.startVirtualThread(() -> {
-            var storage = dir.getStorage();
-            var uri = storage.getUri().resolve(path.startsWith("/") ? path.substring(1) : path);
             try {
-                var file = storage.getFile(uri, OperationType.SECONDARY);
+                var file = findLocationFile(storageProvider.getStorages(), location);
                 UiExecutor.execute(() -> setDirectory(file));
-            } catch (IOException ex) {
-                logger.error("{} Failed to navigate to entered path {}", getDescriptor().getLogPrefix(), path, ex);
-                // Once error-feedback UX is defined, notify the view so it can show an error; edit mode is
-                // intentionally left open here so the user's typed text isn't lost.
+            } catch (FormatException | IOException ex) {
+                logger.error("{} Failed to navigate to entered location {}", getDescriptor().getLogPrefix(),
+                        location, ex);
+                UiExecutor.execute(() -> {
+                    if (editMode.get()) {
+                        locationInvalid.set(true);
+                    }
+                });
             }
         });
     }
@@ -272,6 +319,15 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
      */
     protected void onEditCancelled() {
         editMode.set(false);
+        locationInvalid.set(false);
+    }
+
+    /**
+     * Called by the view when the user presses a key in the text field other than the one that commits the path,
+     * which means the user has seen that the location is invalid.
+     */
+    protected void onEditKeyPressed() {
+        locationInvalid.set(false);
     }
 
     /**
@@ -335,10 +391,11 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     }
 
     String getEditText() {
-        return pathFiles.stream()
-                .skip(1)
-                .map(StorageFile::getName)
-                .collect(Collectors.joining("/", "/", ""));
+        var dir = this.directory.get();
+        if (dir == null) {
+            return "";
+        }
+        return dir.getStorage().getLocationConverter().toLocation(dir.getUri());
     }
 
     ShellSettings getSettings() {

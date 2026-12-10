@@ -279,6 +279,8 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         viewModel.getPathFiles().addListener((ListChangeListener<StorageFile>) change ->
                 applySegments(viewModel.getPathFiles()));
         ValueUtils.callAndAddListener(size, (ov, oldV, newV) -> updateSize(oldV, newV));
+        ValueUtils.callAndAddListener(viewModel.locationInvalidProperty(), (ov, oldV, newV) ->
+                pathTextField.pseudoClassStateChanged(Styles.STATE_DANGER, newV));
         ValueUtils.callAndAddListener(viewModel.editModeProperty(), (ov, oldV, newV) -> {
             if (newV) {
                 applyEnterEditMode(viewModel.getEditText());
@@ -301,6 +303,8 @@ public class LocationBarView<VM extends LocationBarViewModel<?>>
         pathTextField.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 viewModel.onEditCancelled();
+            } else if (e.getCode() != KeyCode.ENTER) {
+                viewModel.onEditKeyPressed();
             }
         });
     }

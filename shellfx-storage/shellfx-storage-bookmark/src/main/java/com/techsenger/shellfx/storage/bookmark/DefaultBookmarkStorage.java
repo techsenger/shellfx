@@ -65,11 +65,37 @@ import java.util.TreeMap;
  */
 public final class DefaultBookmarkStorage implements BookmarkStorage {
 
-    private static final String SCHEME = "bookmark";
+    /**
+     * Shows a location as the scheme followed by the path without its leading slash, e.g. {@code bookmarks://Main},
+     * so that it can't be confused with a path of a file system.
+     */
+    private static final class BookmarkLocationConverter implements LocationConverter {
+
+        private static final String PREFIX = ROOT_URI.getScheme() + "://";
+
+        @Override
+        public String toLocation(URI uri) {
+            var segments = parse(uri);
+            if (segments == null) {
+                throw new IllegalArgumentException(uri.toString());
+            }
+            return PREFIX + String.join("/", segments);
+        }
+
+        @Override
+        public URI fromLocation(String text) throws FormatException {
+            var trimmed = text.trim();
+            if (!trimmed.startsWith(PREFIX)) {
+                throw new FormatException("A bookmark location starts with '" + PREFIX + "'");
+            }
+            var path = trimmed.substring(PREFIX.length()).replaceAll("^/+|/+$", "");
+            return path.isEmpty() ? ROOT_URI : toUri("/" + path);
+        }
+    }
 
     private static final Set<LinkType> supportedLinks = Set.of(LinkType.SOFT);
 
-    private static final URI ROOT_URI = URI.create(SCHEME + ":///");
+    private static final URI ROOT_URI = URI.create("bookmarks:///");
 
     private static final String NAME = "Bookmarks";
 
@@ -90,7 +116,7 @@ public final class DefaultBookmarkStorage implements BookmarkStorage {
      */
     private static URI toUri(String path) {
         try {
-            return URI.create(SCHEME + "://" + new URI(null, null, path, null).getRawPath());
+            return URI.create(ROOT_URI.getScheme() + "://" + new URI(null, null, path, null).getRawPath());
         } catch (URISyntaxException ex) {
             throw new IllegalArgumentException(path, ex);
         }
@@ -100,7 +126,7 @@ public final class DefaultBookmarkStorage implements BookmarkStorage {
      * Returns the names in the path of the URI, or {@code null} if the URI is not of this storage; the root has none.
      */
     private static @Nullable List<String> parse(URI uri) {
-        if (!SCHEME.equals(uri.getScheme())) {
+        if (!ROOT_URI.getScheme().equals(uri.getScheme())) {
             return null;
         }
         var path = uri.getPath();
@@ -227,31 +253,6 @@ public final class DefaultBookmarkStorage implements BookmarkStorage {
             throw new IllegalArgumentException("The position is out of range: " + to);
         }
         list.add(to, list.remove(from));
-    }
-
-    private final class BookmarkLocationConverter implements LocationConverter {
-
-        @Override
-        public String toLocation(URI uri) {
-            var segments = parse(uri);
-            if (segments == null) {
-                throw new IllegalArgumentException(uri.toString());
-            }
-            return segments.isEmpty() ? NAME : NAME + "/" + String.join("/", segments);
-        }
-
-        @Override
-        public URI fromLocation(String text) throws FormatException {
-            var trimmed = text.trim();
-            if (trimmed.isEmpty() || trimmed.equals(NAME)) {
-                return ROOT_URI;
-            }
-            if (!trimmed.startsWith(NAME + "/")) {
-                throw new FormatException("A bookmark location starts with '" + NAME + "/'");
-            }
-            var path = trimmed.substring(NAME.length());
-            return toUri(path.endsWith("/") ? path.substring(0, path.length() - 1) : path);
-        }
     }
 
     private final StorageFile root;
@@ -629,7 +630,7 @@ public final class DefaultBookmarkStorage implements BookmarkStorage {
 
     @Override
     public boolean refersToStorage(URI uri) {
-        return SCHEME.equals(uri.getScheme());
+        return ROOT_URI.getScheme().equals(uri.getScheme());
     }
 
     @Override

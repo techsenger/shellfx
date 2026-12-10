@@ -25,6 +25,7 @@ import com.techsenger.shellfx.storage.base.FileEntryType;
 import com.techsenger.shellfx.storage.base.FileOperations;
 import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileStorageUtils;
+import com.techsenger.shellfx.storage.base.FormatException;
 import com.techsenger.shellfx.storage.base.InvalidFileException;
 import com.techsenger.shellfx.storage.base.LinkType;
 import com.techsenger.shellfx.storage.base.LocationConverter;
@@ -48,6 +49,7 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.NotLinkException;
@@ -67,6 +69,37 @@ import org.slf4j.LoggerFactory;
  * @author Pavel Castornii
  */
 public abstract class AbstractSystemFileStorage extends AbstractFileStorage {
+
+    /**
+     * Converts between URIs and native paths of the file system of the platform.
+     */
+    private static final class SystemLocationConverter implements LocationConverter {
+
+        @Override
+        public String toLocation(URI uri) {
+            return Paths.get(uri).toString();
+        }
+
+        @Override
+        public URI fromLocation(String text) throws FormatException {
+            try {
+                var path = Paths.get(text);
+                // a relative path would be resolved against the working directory and would take the text of others
+                if (!path.isAbsolute()) {
+                    throw new FormatException("'" + text + "' is not an absolute path.");
+                }
+                var uri = path.toUri();
+                // a path drops its trailing separator, but the user's text with it can only denote a directory
+                var separator = path.getFileSystem().getSeparator();
+                if ((text.endsWith("/") || text.endsWith(separator)) && !uri.getPath().endsWith("/")) {
+                    return URI.create(uri.toString() + "/");
+                }
+                return uri;
+            } catch (InvalidPathException ex) {
+                throw new FormatException("'" + text + "' is not a valid path.", ex);
+            }
+        }
+    }
 
     private static final Logger logger = LoggerFactory.getLogger(AbstractSystemFileStorage.class);
 

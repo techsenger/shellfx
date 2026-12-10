@@ -51,7 +51,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.SequencedMap;
 import java.util.Set;
@@ -90,6 +89,32 @@ import java.util.stream.Collectors;
  */
 public final class DefaultRecentStorage implements RecentStorage {
 
+    /**
+     * Knows only the root, shown and typed as {@code recent://}: it is the only URI of this storage, as the recorded
+     * entries belong to the storages they were visited in, which give their locations.
+     */
+    private static final class RecentLocationConverter implements LocationConverter {
+
+        private static final String ROOT_LOCATION = ROOT_URI.getScheme() + "://";
+
+        @Override
+        public String toLocation(URI uri) {
+            if (!uri.equals(ROOT_URI)) {
+                throw new IllegalArgumentException(uri.toString());
+            }
+            return ROOT_LOCATION;
+        }
+
+        @Override
+        public URI fromLocation(String text) throws FormatException {
+            var trimmed = text.trim();
+            if (!trimmed.startsWith(ROOT_LOCATION) || !trimmed.substring(ROOT_LOCATION.length()).matches("/*")) {
+                throw new FormatException("The only recent location is '" + ROOT_LOCATION + "'");
+            }
+            return ROOT_URI;
+        }
+    }
+
     private static final URI ROOT_URI = URI.create("recent:///");
 
     private static final String READ_ONLY_MESSAGE = "The recent storage holds no files of its own, operate on the "
@@ -110,29 +135,6 @@ public final class DefaultRecentStorage implements RecentStorage {
      * that a single stale visit isn't punished immediately, recent enough that "recent" stays meaningful.
      */
     private static final long SCORE_DECAY_SECONDS = Duration.ofDays(30).toSeconds();
-
-    /**
-     * Shows the URIs of the recorded entries as they are, since this storage knows no real storage to ask; the root
-     * is shown by the name of this storage and can't be reached by typed-in text.
-     */
-    private final class RecentLocationConverter implements LocationConverter {
-
-        @Override
-        public String toLocation(URI uri) {
-            if (uri.equals(ROOT_URI)) {
-                return getName();
-            }
-            if (findEntry(uri.toString()) == null) {
-                throw new NoSuchElementException(uri.toString());
-            }
-            return uri.toString();
-        }
-
-        @Override
-        public URI fromLocation(String text) throws FormatException {
-            throw new FormatException("Recent can't be navigated to by typed-in text");
-        }
-    }
 
     private final StorageFile root;
 

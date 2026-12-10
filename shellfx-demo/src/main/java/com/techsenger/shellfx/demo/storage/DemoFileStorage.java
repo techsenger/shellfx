@@ -54,15 +54,21 @@ public final class DemoFileStorage extends AbstractFileStorage {
 
     private static final class DemoLocationConverter implements LocationConverter {
 
+        private static final String PREFIX = "demo://";
+
         @Override
         public String toLocation(URI uri) {
-            return uri.getPath();
+            return PREFIX + uri.getPath().replaceFirst("^/+", "");
         }
 
         @Override
         public URI fromLocation(String text) throws FormatException {
+            var trimmed = text.trim();
+            if (!trimmed.startsWith(PREFIX)) {
+                throw new FormatException("A demo location starts with '" + PREFIX + "'");
+            }
             try {
-                return URI.create("demo:///" + text.replaceFirst("^/+", ""));
+                return URI.create("demo:///" + trimmed.substring(PREFIX.length()).replaceFirst("^/+", ""));
             } catch (IllegalArgumentException ex) {
                 throw new FormatException("'" + text + "' is not a valid path.", ex);
             }

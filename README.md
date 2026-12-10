@@ -899,8 +899,9 @@ but it is an ordinary component and can be placed in any layout that browses a `
 * Clicking a segment navigates to its directory; the arrow after a segment opens a popup with its subdirectories, and
   choosing one navigates to it.
 * When the path does not fit, the leading segments are collapsed into an ellipsis button that lists them.
-* Clicking the free space after the segments switches the bar to the edit mode, where the path is typed as text;
-  `Enter` navigates to it and `Escape` returns to the breadcrumbs.
+* Clicking the free space after the segments switches the bar to the edit mode, where the directory is shown as the
+  text of its location (`LocationConverter`: a native path for a system storage, `bookmarks://Main`, `recent://`);
+  `Enter` navigates to a location of any storage and `Escape` returns to the breadcrumbs.
 * The context menu of a segment is declared in `LocationBarSlots` and filled by the application; the directory the
   menu was requested for is the action file of the bar (`ActionFileOwnerPort`), so the handlers read it from there.
 
@@ -1486,8 +1487,8 @@ bookmarks.
 (see [Custom Storage](#storage-custom)), replace the loading of files, or the icons and styles they are shown with.
 * **Growing.** Storages for other disks, such as FTP and cloud drives, are planned to be implemented in ShellFX as well.
 
-The [FileChooserDialog](#storage-file-chooser) is built on the layer, which is why a dialog can show Google Drive or an
-FTP server as easily as the local disk.
+The [FileChooserDialog](#storage-file-chooser) and the [DirectoryChooserDialog](#storage-directory-chooser) are built on
+the layer, which is why a dialog can show Google Drive or an FTP server as easily as the local disk.
 
 ### Core Concepts <a name="storage-concepts"></a>
 
@@ -1506,6 +1507,12 @@ symbolic link, or a junction on Windows) or `OTHER` (a socket, a pipe, a device)
 never treated as a directory, so code that walks a tree does not leave it by accident. Where a link leads is described
 by `EntryLink`: the URI it states, the URI at the end of the whole chain and, once it is known, the target file. The
 target may lie in another storage.
+* **URI and location** — an entry has two addresses. The URI is the one the code works with: it identifies the entry
+uniquely across all storages and never changes its form (`file:///home/user/`, `bookmarks:///Main`). The location is
+the one the user sees and types, e.g. in a location bar: the text of the path in the syntax of the storage, a native
+path for a local disk (`C:\Users\user`, `/home/user`) and the scheme with the path for other storages
+(`bookmarks://Main`, `recent://`). Each storage converts between the two with its `LocationConverter`; the locations of
+different storages must not overlap, so that a typed text is recognized by one kind of storage only.
 * **OperationType** — every operation says whether it is `PRIMARY`, initiated by the user (open, save, rename), or
 `SECONDARY`, a step of internal machinery (copying a tree, resolving a link). It lets a listener, for example a
 "recently used" tracker, react only to what the user did.
@@ -1741,8 +1748,8 @@ other: the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-place
 without knowing about bookmarks, and every change reaches the listeners of the storage, so all the views follow it.
 
 * **Structure.** The root holds the groups as directories, and a group holds the bookmarks as soft links to directories
-of other storages: `bookmark:///Group/Name`. A directory may be bookmarked in several groups, but only once in a group.
-The groups and the bookmarks keep the order the user gives them, which is the index of the file.
+of other storages: `bookmarks:///Group/Name`. A directory may be bookmarked in several groups, but only once in a group.
+The groups and the bookmarks keep the order the user gives them.
 * **Operations.** A group is created with `createDirectory`, a bookmark with `createLink`; both are renamed with
 `renameFile` and deleted with `delete`, a bookmark is retargeted with `updateLinkTarget`, moved to another group with
 `move` (to its end) and reordered with `reorder`. The operations on the content of files are not supported.
