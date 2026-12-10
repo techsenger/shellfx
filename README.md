@@ -284,9 +284,11 @@ container, are kept in a separate container-only port (`ContainerTabPort`) that 
 A port separates components, not the parts of one component. A component added through the `Composer` of its parent
 (`addDialog`, `openTab` and so on) is a separate component, so the parent works with it through its port. A control put
 into a view by a provider of the [Control Registry](#registries-control) is a part of that view, so the provider works
-with `view.getViewModel()` directly, as the view does. The members of a `ViewModel` that such providers need are
-`public`, but they are not moved to the port: a port is the API for the clients of a component, not for its own
-controls.
+with `view.getViewModel()` directly, as the view does. This applies only to the view the provider is initialized
+with: any other component, such as the focused one or the selected tab that a control finds itself, is a separate
+component, and the control works with it only through its port (or its view). The members of a `ViewModel` that such
+providers need are `public`, but they are not moved to the port: a port is the API for the clients of a component, not
+for its own controls.
 
 If a user needs to restrict access, they can create their own port that exposes only what is needed and make the
 component implement it. This is intentional: it is impossible to foresee how restricted a port a user will need. One
@@ -510,8 +512,9 @@ the focused node, and stores the result in `ShellView.Composer#focusedProperty()
 depends on a component finds the component itself: it can be the focused component, found with `focusedProperty()`, the
 selected tab of the workspace or anything else. Focus is not always the right answer: when the user clicks the main
 menu, the focus moves away from the component the user was working with. The demo uses the focus. The control observes
-the component it found (its view or its port), so its state stays actual whether the menu is open or an accelerator is
-pressed.
+the component it found through its view or its port, never through its `ViewModel`: only the `ViewModel` of the view
+the provider is initialized with is used directly. So the state of the control stays actual whether the menu is open or
+an accelerator is pressed.
 
 To gain a complete understanding of working with the menu, it is recommended to experiment with the menu in the demo
 and pay attention to log messages at the debug level.
@@ -1234,26 +1237,35 @@ empty groups are omitted.
 
 The controls are regular JavaFX controls such as `Menu`, `MenuItem`, `CheckMenuItem`, and `RadioMenuItem`. A control is
 created and owned by its provider, so it can keep its state actual itself instead of being updated from the outside. A
-control observes whatever it depends on - the view model of the shell, the view or the port of a component - and keeps
-its `visible` and `disable` properties actual at all times. For this a provider binds the properties in `initialize` and
-always unbinds them in `deinitialize`:
+control observes whatever it depends on - the view model of the view it is initialized with (for example, of the
+shell), the view or the port of any other component - and keeps its `visible` and `disable` properties actual at all
+times. For this a provider binds the properties in `initialize` and always unbinds them in `deinitialize`. The control
+is put into the view the provider is initialized with, so it works with the view model of that view directly:
 
 ```java
-register(ShellSlots.ExtraMenu.FOO_GROUP, 100, () -> new SimpleControlProvider<>(new MenuItem("_Foo")) {
+register(FooSlots.ContextMenu.DEFAULT_GROUP, 100, () -> new SimpleControlProvider<>(new MenuItem("_Foo")) {
 
     @Override
-    public void initialize(ShellView<?> view) {
+    public void initialize(FooView<?> view) {
         super.initialize(view);
-        getControl().disableProperty().bind(observeFooPort(view).flatMap(FooPort::fooDisabledProperty));
-        getControl().setOnAction(e -> System.out.println("Foo"));
+        FooViewModel<?> viewModel = view.getViewModel();
+        getControl().disableProperty().bind(viewModel.fooDisabledProperty());
+        getControl().setOnAction(e -> viewModel.onFoo());
     }
 
     @Override
-    public void deinitialize(ShellView<?> view) {
+    public void deinitialize(FooView<?> view) {
         super.deinitialize(view);
         getControl().disableProperty().unbind();
     }
 });
+```
+
+Any other component is used only through its port, even when the control finds it itself. An item of the main menu that
+depends on the focused component binds to its port in the same way:
+
+```java
+getControl().disableProperty().bind(observeFooPort(view).flatMap(FooPort::fooDisabledProperty));
 ```
 
 Here `observeFooPort` is a method of the application that returns an observable value of the `FooPort` of the component

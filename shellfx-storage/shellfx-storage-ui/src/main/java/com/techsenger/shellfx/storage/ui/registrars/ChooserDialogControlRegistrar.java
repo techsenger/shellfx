@@ -76,7 +76,7 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
         @Override
         public void initialize(AbstractChooserDialogView<?> view) {
             super.initialize(view);
-            AbstractChooserDialogViewModel<?> viewModel = view.getViewModel();
+            var viewModel = view.getViewModel();
             var button = new Button(null, new FontIconView(icon));
             button.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
             button.setTooltip(new Tooltip(tooltip));
@@ -120,7 +120,7 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
         @Override
         public void initialize(AbstractChooserDialogView<?> view) {
             super.initialize(view);
-            AbstractChooserDialogViewModel<?> viewModel = view.getViewModel();
+            var viewModel = view.getViewModel();
             var button = new ToggleButton(null, new FontIconView(icon));
             button.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
             button.setTooltip(new Tooltip(tooltip));
@@ -154,7 +154,7 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
         @Override
         public void initialize(AbstractChooserDialogView<?> view) {
             super.initialize(view);
-            AbstractChooserDialogViewModel<?> viewModel = view.getViewModel();
+            var viewModel = view.getViewModel();
             var button = new ToggleButton(null, new FontIconView(StorageIcons.BOOKMARK));
             button.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
             button.disableProperty().bind(viewModel.bookmarkDisabledProperty());

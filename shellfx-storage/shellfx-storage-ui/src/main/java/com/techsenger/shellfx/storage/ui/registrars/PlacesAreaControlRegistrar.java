@@ -32,7 +32,6 @@ import com.techsenger.shellfx.material.menu.DynamicContextMenu;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkSupport;
 import com.techsenger.shellfx.storage.ui.bookmark.SimpleBookmarkDialogOpener;
-import com.techsenger.shellfx.storage.ui.place.PlacesAreaPort;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaView;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.GroupMenu;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.PlaceMenu;
@@ -114,9 +113,10 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
             @Override
             public void initialize(PlacesAreaView view) {
                 super.initialize(view);
-                PlacesAreaPort port = view.getViewModel();
+                var viewModel = view.getViewModel();
                 // the bookmarks as a whole are edited from the header of their group
-                getControl().visibleProperty().bind(port.actionGroupProperty().isEqualTo(port.getBookmarkGroup()));
+                getControl().visibleProperty().bind(
+                        viewModel.actionGroupProperty().isEqualTo(viewModel.getBookmarkGroup()));
                 getControl().setOnAction(new EditBookmarksItemHandler(() -> createSupport(view), () -> null));
             }
 
@@ -132,13 +132,13 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
             @Override
             public void initialize(PlacesAreaView view) {
                 super.initialize(view);
-                PlacesAreaPort port = view.getViewModel();
-                var places = port.getBookmarkGroup().getPlaces();
+                var viewModel = view.getViewModel();
+                var places = viewModel.getBookmarkGroup().getPlaces();
                 // a bookmark group is edited from its row, with the group selected in the dialog
                 getControl().visibleProperty().bind(Bindings.createBooleanBinding(
-                        () -> places.contains(port.getActionPlace()), port.actionPlaceProperty(), places));
+                        () -> places.contains(viewModel.getActionPlace()), viewModel.actionPlaceProperty(), places));
                 getControl().setOnAction(new EditBookmarksItemHandler(() -> createSupport(view), () -> {
-                    var place = port.getActionPlace();
+                    var place = viewModel.getActionPlace();
                     return place == null ? null : place.directory();
                 }));
             }

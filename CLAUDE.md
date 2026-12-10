@@ -103,7 +103,9 @@ lookups silently fall back to defaults and mask regressions.
   ViewModel itself. A ViewModel is touched only by its own component (its View and Composer) and by the code that
   builds it by hand before `initialize()`. A control provider counts as a part of the View it is initialized with:
   its control is put into that view, so it works with `view.getViewModel()` directly, as the View does, and the
-  members it needs are `public` on the ViewModel without being promoted onto the Port.
+  members it needs are `public` on the ViewModel without being promoted onto the Port. This holds only for the view
+  the provider is initialized with: any other component (the focused one, the selected tab, any component the
+  control finds itself) is used only through its view or its Port, never through its ViewModel.
 - **Menu system.** UI is composed from a tree of slots (`shellfx-material.slot`): `Slot<V>` is the interface,
   `AbstractSlot` the base class, and the kind of a slot is its class (`MenuBarSlot`, `MenuSlot`, `ContextMenuSlot`,
   `ToolBarSlot`, `GroupSlot<V, C>`). Slots are immutable identities with no children, declared once as constants;
