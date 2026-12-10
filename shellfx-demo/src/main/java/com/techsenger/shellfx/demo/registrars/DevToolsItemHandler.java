@@ -18,11 +18,13 @@ package com.techsenger.shellfx.demo.registrars;
 
 import com.techsenger.connectorfx.LocalConnector;
 import com.techsenger.shellfx.core.ShellView;
+import com.techsenger.shellfx.core.window.FrameWindowPort;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.devtools.DevToolsComponentFactory;
 import com.techsenger.shellfx.devtools.DevToolsHostType;
 import com.techsenger.shellfx.devtools.DevToolsTabDockConfig;
 import com.techsenger.shellfx.devtools.DevToolsTabDockParams;
+import com.techsenger.shellfx.devtools.DevToolsTabDockPort;
 import com.techsenger.shellfx.devtools.DevToolsTabDockView;
 import com.techsenger.shellfx.devtools.DevToolsWindowConfig;
 import com.techsenger.shellfx.devtools.DevToolsWindowParams;
@@ -60,7 +62,8 @@ public class DevToolsItemHandler extends AbstractItemHandler {
                     }
                     if (!devToolsPresent) {
                         var devTools = createDevToolsDock();
-                        devTools.getViewModel().setDraggable(true);
+                        DevToolsTabDockPort port = devTools.getViewModel();
+                        port.setDraggable(true);
                         c.getComposer().addUtilityDock(devTools);
                     }
                 } else {
@@ -68,7 +71,8 @@ public class DevToolsItemHandler extends AbstractItemHandler {
                 }
             } else if (shell.getComposer().getWorkspace() instanceof DockHostView<?> dockHost) {
                 var devTools = createDevToolsDock();
-                devTools.getViewModel().setDraggable(true);
+                DevToolsTabDockPort port = devTools.getViewModel();
+                port.setDraggable(true);
                 dockHost.getComposer().addTabDock(devTools, Side.BOTTOM, 250);
             }
         } else {
@@ -79,7 +83,8 @@ public class DevToolsItemHandler extends AbstractItemHandler {
     protected void openInWindow() {
         var devTools = createDevToolsWindow();
         devTools.getComposer().addTabDock();
-        devTools.getViewModel().setVisible(true);
+        FrameWindowPort port = devTools.getViewModel();
+        port.setVisible(true);
     }
 
     protected DevToolsTabDockView<?> createDevToolsDock() {

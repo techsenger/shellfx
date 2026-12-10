@@ -22,7 +22,9 @@ import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.pagehost.AbstractPageHostView;
 import com.techsenger.shellfx.layout.pagehost.PageHostParams;
+import com.techsenger.shellfx.layout.pagehost.PageHostPort;
 import com.techsenger.shellfx.layout.pagehost.TreePageHostParams;
+import com.techsenger.shellfx.layout.pagehost.TreePageHostPort;
 import com.techsenger.shellfx.material.button.ResultButton;
 import javafx.geometry.Insets;
 import javafx.scene.layout.Priority;
@@ -49,7 +51,8 @@ public class PageDialogView<VM extends PageDialogViewModel<?>> extends AbstractD
                 getModifiableChildren().add(pageHost);
                 getContentBox().getChildren().add(pageHost.getNode());
                 VBox.setVgrow(pageHost.getNode(), Priority.ALWAYS);
-                pageHost.getViewModel().selectPage(0);
+                PageHostPort port = pageHost.getViewModel();
+                port.selectPage(0);
                 this.pageHost = pageHost;
             } else {
                 var rootItem = MenuFactory.createTreeMenu(PageHostParent.TAB);
@@ -59,7 +62,8 @@ public class PageDialogView<VM extends PageDialogViewModel<?>> extends AbstractD
                 getModifiableChildren().add(pageHost);
                 getContentBox().getChildren().add(pageHost.getNode());
                 VBox.setVgrow(pageHost.getNode(), Priority.ALWAYS);
-                pageHost.getViewModel().selectPage(rootItem.getChildren().getFirst()); // the root is not shown
+                TreePageHostPort port = pageHost.getViewModel();
+                port.selectPage(rootItem.getChildren().getFirst()); // the root is not shown
                 this.pageHost = pageHost;
             }
         }

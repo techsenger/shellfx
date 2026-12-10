@@ -68,14 +68,14 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
         @Override
         public DialogPort openDemoDialog(OverlayScope scope, boolean resizable, DialogParams params) {
             var dialogView = DemoComponentFactory.createDemoDialog(shell.getContext().getStylesheetRegistry(), params);
-            var viewModel = dialogView.getViewModel();
-            viewModel.setResizable(resizable);
+            DialogPort port = dialogView.getViewModel();
+            port.setResizable(resizable);
             if (scope == OverlayScope.WINDOW) {
                 shell.getComposer().addDialog(dialogView);
             } else {
                 container.getComposer().addDialog(dialogView);
             }
-            return viewModel;
+            return port;
         }
 
         @Override

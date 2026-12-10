@@ -22,7 +22,9 @@ import com.techsenger.shellfx.core.tab.AbstractTabView;
 import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.pagehost.AbstractPageHostView;
 import com.techsenger.shellfx.layout.pagehost.PageHostParams;
+import com.techsenger.shellfx.layout.pagehost.PageHostPort;
 import com.techsenger.shellfx.layout.pagehost.TreePageHostParams;
+import com.techsenger.shellfx.layout.pagehost.TreePageHostPort;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import javafx.scene.control.Button;
 import javafx.scene.control.ToolBar;
@@ -50,7 +52,8 @@ public class PageTabView<VM extends PageTabViewModel<?>> extends AbstractTabView
                 getModifiableChildren().add(pageHost);
                 getContentBox().getChildren().add(pageHost.getNode());
                 VBox.setVgrow(pageHost.getNode(), Priority.ALWAYS);
-                pageHost.getViewModel().selectPage(0);
+                PageHostPort port = pageHost.getViewModel();
+                port.selectPage(0);
                 this.pageHost = pageHost;
             } else {
                 var rootItem = MenuFactory.createTreeMenu(PageHostParent.TAB);
@@ -60,7 +63,8 @@ public class PageTabView<VM extends PageTabViewModel<?>> extends AbstractTabView
                 getModifiableChildren().add(pageHost);
                 getContentBox().getChildren().add(pageHost.getNode());
                 VBox.setVgrow(pageHost.getNode(), Priority.ALWAYS);
-                pageHost.getViewModel().selectPage(rootItem.getChildren().getFirst()); // the root is not shown
+                TreePageHostPort port = pageHost.getViewModel();
+                port.selectPage(rootItem.getChildren().getFirst()); // the root is not shown
                 this.pageHost = pageHost;
             }
         }

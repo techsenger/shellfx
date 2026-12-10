@@ -32,6 +32,7 @@ import com.techsenger.shellfx.material.menu.DynamicContextMenu;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkSupport;
 import com.techsenger.shellfx.storage.ui.bookmark.SimpleBookmarkDialogOpener;
+import com.techsenger.shellfx.storage.ui.place.PlacesAreaPort;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaView;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.GroupMenu;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.PlaceMenu;
@@ -113,7 +114,7 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
             @Override
             public void initialize(PlacesAreaView view) {
                 super.initialize(view);
-                var port = view.getViewModel();
+                PlacesAreaPort port = view.getViewModel();
                 // the bookmarks as a whole are edited from the header of their group
                 getControl().visibleProperty().bind(port.actionGroupProperty().isEqualTo(port.getBookmarkGroup()));
                 getControl().setOnAction(new EditBookmarksItemHandler(() -> createSupport(view), () -> null));
@@ -131,7 +132,7 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
             @Override
             public void initialize(PlacesAreaView view) {
                 super.initialize(view);
-                var port = view.getViewModel();
+                PlacesAreaPort port = view.getViewModel();
                 var places = port.getBookmarkGroup().getPlaces();
                 // a bookmark group is edited from its row, with the group selected in the dialog
                 getControl().visibleProperty().bind(Bindings.createBooleanBinding(

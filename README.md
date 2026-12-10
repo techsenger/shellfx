@@ -312,8 +312,12 @@ first and the `Params` last, and returns the initialized view:
 ```java
 var view = DialogsComponentFactory.createAlertDialog(context.getStylesheetRegistry(), params);
 container.getComposer().addDialog(view);
-view.getViewModel().setVisible(true);
+AlertDialogPort port = view.getViewModel();
+port.setVisible(true);
 ```
+
+The view is needed only to add the component to its container. After that, the component is used through its port,
+never through its `ViewModel`, even though the port is taken from the `ViewModel`.
 
 A factory creates a component with its default `ViewModel` and `View`. A component that needs a subclass of either,
 for example an anonymous `View` that overrides a method of its `Composer`, is created manually. A factory does not

@@ -23,6 +23,7 @@ import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.page.PageParams;
 import com.techsenger.shellfx.core.popup.PopupParams;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.core.tab.TabPort;
 import com.techsenger.shellfx.core.window.FrameWindowParams;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.demo.area.DemoAreaParams;
@@ -72,6 +73,7 @@ import com.techsenger.shellfx.layout.dockhost.DockHostPort;
 import com.techsenger.shellfx.layout.dockhost.DockHostView;
 import com.techsenger.shellfx.layout.dockhost.DockHostViewModel;
 import com.techsenger.shellfx.layout.dockhost.SideBarPolicy;
+import com.techsenger.shellfx.layout.dockhost.TabDockPort;
 import com.techsenger.shellfx.layout.dockhost.TabDockView;
 import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import com.techsenger.shellfx.layout.tabhost.TabHostViewModel;
@@ -361,8 +363,9 @@ public final class DemoComponentFactory {
                 @Override
                 public TabDockView<?> createTabDock() {
                     var tabDock = super.createTabDock();
-                    tabDock.getViewModel().setMinimizable(true);
-                    tabDock.getViewModel().setDraggable(true);
+                    TabDockPort port = tabDock.getViewModel();
+                    port.setMinimizable(true);
+                    port.setDraggable(true);
                     return tabDock;
                 }
             }
@@ -386,10 +389,11 @@ public final class DemoComponentFactory {
      */
     public static TabDockView<?> createLeftTabDock(ShellView<?> shell, DockHostView<?> dockHost) {
         var leftTabDock = dockHost.getComposer().createTabDock();
-        leftTabDock.getViewModel().setDraggable(true);
-        leftTabDock.getViewModel().setMinimizable(true);
+        TabDockPort port = leftTabDock.getViewModel();
+        port.setDraggable(true);
+        port.setMinimizable(true);
         fillTabs(shell, leftTabDock);
-        leftTabDock.getViewModel().selectTab(0);
+        port.selectTab(0);
         return leftTabDock;
     }
 
@@ -398,7 +402,8 @@ public final class DemoComponentFactory {
             var tabParams = new DockableTabParams(null, i + 1);
             var tabView = createDockableTab(shell, tabParams);
             if (i % 5 == 0) {
-                tabView.getViewModel().setIcon(DemoIcons.ROCKET);
+                TabPort port = tabView.getViewModel();
+                port.setIcon(DemoIcons.ROCKET);
             }
             tabDock.getComposer().addTab(tabView);
         }

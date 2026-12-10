@@ -17,8 +17,9 @@
 package com.techsenger.shellfx.demo.registrars;
 
 import com.techsenger.shellfx.core.ShellView;
-import com.techsenger.shellfx.core.window.WindowArrangement;
 import com.techsenger.shellfx.core.window.FrameWindowParams;
+import com.techsenger.shellfx.core.window.FrameWindowPort;
+import com.techsenger.shellfx.core.window.WindowArrangement;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.mdi.DemoWindowView;
@@ -43,9 +44,10 @@ public class WindowsItemHandler extends AbstractItemHandler {
             var params = new FrameWindowParams(null, WindowType.NESTED, settings, false);
             var stylesheetRegistry = getComponent().getContext().getStylesheetRegistry();
             view = DemoComponentFactory.createDemoWindow(stylesheetRegistry, i, params);
-            view.getViewModel().setTitle("Window " + i);
+            FrameWindowPort port = view.getViewModel();
+            port.setTitle("Window " + i);
             getComponent().getComposer().addWindow(view);
-            view.getViewModel().setVisible(true);
+            port.setVisible(true);
         }
         getComponent().getComposer().arrangeWindows(WindowArrangement.CASCADE);
         NodeUtils.requestFocus(view.getNode());

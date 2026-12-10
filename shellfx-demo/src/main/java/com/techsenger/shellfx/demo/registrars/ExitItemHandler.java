@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.demo.registrars;
 
+import com.techsenger.shellfx.core.ShellPort;
 import com.techsenger.shellfx.core.ShellView;
 import javafx.event.ActionEvent;
 
@@ -31,6 +32,7 @@ public class ExitItemHandler extends AbstractItemHandler {
 
     @Override
     public void handle(ActionEvent event) {
-        getComponent().getViewModel().closeSafely();
+        ShellPort port = getComponent().getViewModel();
+        port.closeSafely();
     }
 }

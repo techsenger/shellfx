@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.demo.registrars;
 
 import com.techsenger.shellfx.core.ShellView;
+import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.settings.SettingsDialogConfig;
@@ -40,6 +41,7 @@ public class SettingsItemHandler extends AbstractItemHandler {
         var params = new SettingsDialogParams(new SettingsDialogConfig(), WindowType.NESTED, settings);
         var view = DemoComponentFactory.createSettingsDialog(shell.getContext().getStylesheetRegistry(), params);
         shell.getComposer().addDialog(view);
-        view.getViewModel().setVisible(true);
+        DialogPort port = view.getViewModel();
+        port.setVisible(true);
     }
 }
