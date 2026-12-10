@@ -16,19 +16,19 @@
 
 package com.techsenger.shellfx.storage.ui.chooser;
 
-import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogResizeEvent;
 import com.techsenger.shellfx.core.dialog.DialogView;
+import com.techsenger.shellfx.core.registries.ControlBuilder;
+import com.techsenger.shellfx.core.registries.Controls;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
-import com.techsenger.shellfx.dialogs.style.DialogIcons;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.column.ColumnListView;
 import com.techsenger.shellfx.material.column.ColumnViewUtils;
@@ -62,10 +62,11 @@ import com.techsenger.shellfx.storage.ui.location.LocationBarView;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaPort;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaView;
+import com.techsenger.shellfx.storage.ui.slots.ChooserDialogSlots.LeadingToolBar;
+import com.techsenger.shellfx.storage.ui.slots.ChooserDialogSlots.TrailingToolBar;
 import com.techsenger.shellfx.storage.ui.style.FileDecorator;
 import com.techsenger.shellfx.storage.ui.style.FileIconResolver;
 import com.techsenger.shellfx.storage.ui.style.FileStyleResolver;
-import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import com.techsenger.toolkit.fx.value.ValueUtils;
 import java.util.Comparator;
 import java.util.List;
@@ -76,7 +77,6 @@ import javafx.collections.MapChangeListener;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
@@ -84,8 +84,7 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
-import javafx.scene.control.ToggleButton;
-import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -155,9 +154,6 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             getModifiableChildren().add(view);
             HBox.setHgrow(view.getNode(), Priority.ALWAYS);
             locationBox.getChildren().add(1, view.getNode());
-            if (getViewModel().isBookmarkAvailable()) {
-                trailingButtonBox.getChildren().add(0, bookmarkButton);
-            }
         }
 
         @Override
@@ -277,32 +273,10 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
     private final FileDecorator fileDecorator;
 
-    private final Button backButton = new Button(null, new FontIconView(StorageIcons.BACK));
-
-    private final Button forwardButton = new Button(null, new FontIconView(StorageIcons.FORWARD));
-
-    private final Button levelUpButton = new Button(null, new FontIconView(StorageIcons.UP));
-
-    private final ToggleButton bookmarkButton = new ToggleButton(null, new FontIconView(StorageIcons.BOOKMARK));
-
-    private final Button refreshButton = new Button(null, new FontIconView(StorageIcons.REFRESH));
-
-    private final Button createButton = new Button(null, new FontIconView(DialogIcons.ADD_DIRECTORY));
-
-    private final ToggleButton listButton = new ToggleButton(null, new FontIconView(DialogIcons.GRID_VIEW));
-
-    private final ToggleButton detailsButton = new ToggleButton(null, new FontIconView(DialogIcons.LIST_VIEW));
-
-    private final ToggleGroup toggleGroup = new ToggleGroup();
-
-    private final HBox leadingButtonBox = new HBox(backButton, forwardButton, levelUpButton, refreshButton);
-
-    private final HBox trailingButtonBox = new HBox(createButton, listButton, detailsButton);
-
     /**
-     * Holds the location bar, which the composer puts between the navigation buttons and the other buttons.
+     * Holds the tool bars and the location bar, which the composer puts between them.
      */
-    private final HBox locationBox = new HBox(leadingButtonBox, trailingButtonBox);
+    private final HBox locationBox = new HBox();
 
     /**
      * Holds the places area, which the composer puts into it. It is in the split pane from the start, so the divider
@@ -337,6 +311,12 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
     private final ShellContext context;
 
+    private final ControlBuilder controlBuilder;
+
+    private @Nullable Controls<AbstractChooserDialogView<VM>, ToolBar> leadingControls;
+
+    private @Nullable Controls<AbstractChooserDialogView<VM>, ToolBar> trailingControls;
+
     /**
      * Creates the dialog.
      *
@@ -349,6 +329,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             FileStyleResolver fileStyleResolver) {
         super(viewModel, context.getStylesheetRegistry());
         this.context = context;
+        this.controlBuilder = new ControlBuilder(context.getSlotRegistry(), context.getControlRegistry());
         this.fileDecorator = new FileDecorator(fileIconResolver, fileStyleResolver,
                 () -> viewModel.getAppearanceSettings().getTheme());
     }
@@ -379,6 +360,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         buildFileTable(viewModel);
         buildFileList();
         buildLocationBox();
+        buildToolBars();
         placesBox.getStyleClass().add("places-box");
         // the places are filled up to the divider, while the files are separated from it
         fileBox.setPadding(new Insets(0, 0, 0, Spacing.getHorizontal()));
@@ -402,12 +384,23 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     }
 
     @Override
+    protected void unbuild() {
+        if (leadingControls != null) {
+            leadingControls.deinitializeAll(this);
+            leadingControls = null;
+        }
+        if (trailingControls != null) {
+            trailingControls.deinitializeAll(this);
+            trailingControls = null;
+        }
+        super.unbuild();
+    }
+
+    @Override
     protected void bind() {
         super.bind();
         var viewModel = getViewModel();
         viewModel.dividerPositionWrapper().bind(splitPane.getDividers().get(0).positionProperty());
-        backButton.disableProperty().bind(viewModel.getHistory().backAvailableProperty().not());
-        forwardButton.disableProperty().bind(viewModel.getHistory().forwardAvailableProperty().not());
     }
 
     @Override
@@ -415,12 +408,12 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         super.addListeners();
         var viewModel = getViewModel();
         fileListView.getSelectionModel().selectedIndexProperty().addListener((ov, oldV, newV) -> {
-            if (listButton.isSelected()) {
+            if (viewModel.getMode() == Mode.LIST) {
                 viewModel.selectedFileIndexWrapper().set(newV.intValue());
             }
         });
         fileTableView.getSelectionModel().selectedIndexProperty().addListener((ov, oldV, newV) -> {
-            if (detailsButton.isSelected()) {
+            if (viewModel.getMode() == Mode.DETAILS) {
                 viewModel.selectedFileIndexWrapper().set(newV.intValue());
             }
         });
@@ -441,8 +434,6 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
         viewModel.getFiles().addListener((ListChangeListener<StorageFile>) change -> updateFilesChanged());
         ValueUtils.callAndAddListener(viewModel.modeProperty(), (ov, oldV, newV) -> updateMode(newV));
-        ValueUtils.callAndAddListener(viewModel.bookmarkedProperty(), (ov, oldV, newV) -> updateBookmarked(newV));
-        bookmarkButton.disableProperty().bind(viewModel.bookmarkDisabledProperty());
         updateDividerPosition(viewModel.getDividerPosition());
         viewModel.dividerPositionSource().addListener((position) -> updateDividerPosition(position));
         viewModel.selectFileSource().addListener((index) -> selectFile(index));
@@ -461,18 +452,6 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     protected void addHandlers() {
         super.addHandlers();
         var viewModel = getViewModel();
-        backButton.setOnAction(e -> viewModel.onBack());
-        forwardButton.setOnAction(e -> viewModel.onForward());
-        levelUpButton.setOnAction(e -> viewModel.onNavigateUp());
-        refreshButton.setOnAction(e -> viewModel.onRefresh());
-        bookmarkButton.setOnAction(e -> {
-            viewModel.onToggleBookmark();
-            // the state follows the bookmarks only: a cancelled dialog leaves the button as it was
-            bookmarkButton.setSelected(viewModel.isBookmarked());
-        });
-        createButton.setOnAction(e -> viewModel.onNewDirectory());
-        listButton.setOnAction(e -> viewModel.onList());
-        detailsButton.setOnAction(e -> viewModel.onDetails());
         // Bubbling handlers (not filters): an in-progress rename's TextField already consumes ENTER/ESCAPE itself, so
         // these never see the key in that case. Only consumed here when the view model entered the selected entry, so
         // ENTER on a file still reaches the dialog's default (main) button and confirms the selection.
@@ -489,12 +468,12 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             }
         });
         getNode().addEventHandler(DialogResizeEvent.DIALOG_RESIZE_STARTED, e -> {
-            if (listButton.isSelected()) {
+            if (viewModel.getMode() == Mode.LIST) {
                 fileListView.onResizeStarted();
             }
         });
         getNode().addEventHandler(DialogResizeEvent.DIALOG_RESIZE_FINISHED, e -> {
-            if (listButton.isSelected()) {
+            if (viewModel.getMode() == Mode.LIST) {
                 fileListView.onResizeFinished();
             }
         });
@@ -514,34 +493,6 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         GridPane.setHgrow(field, Priority.ALWAYS);
         field.setMaxWidth(Double.MAX_VALUE);
         formPane.add(field, 1, row);
-    }
-
-    protected Button getBackButton() {
-        return backButton;
-    }
-
-    protected Button getForwardButton() {
-        return forwardButton;
-    }
-
-    protected Button getLevelUpButton() {
-        return levelUpButton;
-    }
-
-    protected Button getRefreshButton() {
-        return refreshButton;
-    }
-
-    protected Button getCreateButton() {
-        return createButton;
-    }
-
-    protected ToggleButton getListButton() {
-        return listButton;
-    }
-
-    protected ToggleButton getDetailsButton() {
-        return detailsButton;
     }
 
     protected ColumnListView<StorageFile> getFileListView() {
@@ -620,46 +571,25 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         fileListView.setCellFactory(listView -> new FileListCell(converter));
     }
 
-    private void updateBookmarked(boolean bookmarked) {
-        bookmarkButton.setSelected(bookmarked);
-        bookmarkButton.setTooltip(new Tooltip(bookmarked ? "Remove Bookmark" : "Bookmark This Directory"));
-    }
-
     private void buildLocationBox() {
-        backButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        backButton.setTooltip(new Tooltip("Back"));
-        forwardButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        forwardButton.setTooltip(new Tooltip("Forward"));
-        levelUpButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        levelUpButton.setTooltip(new Tooltip("Up One Level"));
-        refreshButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        refreshButton.setTooltip(new Tooltip("Refresh"));
-        bookmarkButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        bookmarkButton.setTooltip(new Tooltip("Bookmark This Directory"));
-        leadingButtonBox.setSpacing(Spacing.getHorizontalHalf());
-        leadingButtonBox.setMinWidth(Region.USE_PREF_SIZE);
-        leadingButtonBox.setAlignment(Pos.CENTER_LEFT);
-        createButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        createButton.setTooltip(new Tooltip("Create New Folder"));
-        // one of the buttons is always selected
-        toggleGroup.selectedToggleProperty().addListener((ov, oldToggle, newToggle) -> {
-            if (newToggle == null && oldToggle != null) {
-                oldToggle.setSelected(true);
-            }
-        });
-        listButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        listButton.setTooltip(new Tooltip("List"));
-        listButton.setToggleGroup(toggleGroup);
-        listButton.setSelected(true);
-        detailsButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
-        detailsButton.setTooltip(new Tooltip("Details"));
-        detailsButton.setToggleGroup(toggleGroup);
-        trailingButtonBox.setSpacing(Spacing.getHorizontalHalf());
-        trailingButtonBox.setMinWidth(Region.USE_PREF_SIZE);
-        trailingButtonBox.setAlignment(Pos.CENTER_RIGHT);
-        locationBox.setSpacing(Spacing.getHorizontal());
         locationBox.setAlignment(Pos.CENTER_LEFT);
         locationBox.getStyleClass().add("location-box");
+        // the location bar keeps its own height instead of the height of the tool bars
+        locationBox.setFillHeight(false);
+    }
+
+    /**
+     * Builds the tool bars on both sides of the location bar from what is registered for their slots.
+     */
+    private void buildToolBars() {
+        var leading = controlBuilder.buildToolBar(this, LeadingToolBar.TOOL_BAR);
+        var trailing = controlBuilder.buildToolBar(this, TrailingToolBar.TOOL_BAR);
+        this.leadingControls = leading;
+        this.trailingControls = trailing;
+        // the location bar shrinks, not the tool bars, which would hide their buttons in an overflow menu
+        leading.root().setMinWidth(Region.USE_PREF_SIZE);
+        trailing.root().setMinWidth(Region.USE_PREF_SIZE);
+        locationBox.getChildren().setAll(leading.root(), trailing.root());
     }
 
     private void buildFormPane() {
@@ -677,14 +607,10 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             showFileNode(fileListView);
             fileListView.refresh();
             fileListView.getSelectionModel().select(fileTableView.getSelectionModel().getSelectedIndex());
-            listButton.setSelected(true);
-            detailsButton.setSelected(false);
         } else {
             showFileNode(fileTableView);
             fileTableView.refresh();
             fileTableView.getSelectionModel().select(fileListView.getSelectionModel().getSelectedIndex());
-            listButton.setSelected(false);
-            detailsButton.setSelected(true);
         }
     }
 
@@ -693,7 +619,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     }
 
     private void updateFilesChanged() {
-        if (listButton.isSelected()) {
+        if (getViewModel().getMode() == Mode.LIST) {
             fileListView.refresh();
         }
     }
@@ -716,7 +642,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     }
 
     private void selectFile(int index) {
-        if (listButton.isSelected()) {
+        if (getViewModel().getMode() == Mode.LIST) {
             fileListView.getSelectionModel().select(index);
         } else {
             fileTableView.getSelectionModel().select(index);
@@ -724,7 +650,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     }
 
     private void scrollToFile(int index) {
-        if (listButton.isSelected()) {
+        if (getViewModel().getMode() == Mode.LIST) {
             var columnIndex = fileListView.resolveColumnIndex(index);
             if (columnIndex >= 0) {
                 fileListView.scrollToFirstColumn(columnIndex);
@@ -736,7 +662,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
     @SuppressWarnings("unchecked")
     private void editFile(int index) {
-        if (listButton.isSelected()) {
+        if (getViewModel().getMode() == Mode.LIST) {
             fileListView.getSelectionModel().select(index);
             fileListView.edit(index);
         } else {
@@ -759,7 +685,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
         var renameItem = new MenuItem("Rename");
         renameItem.setOnAction(e -> {
             int index;
-            if (listButton.isSelected()) {
+            if (getViewModel().getMode() == Mode.LIST) {
                 index = fileListView.getSelectionModel().getSelectedIndex();
             } else {
                 index = fileTableView.getSelectionModel().getSelectedIndex();

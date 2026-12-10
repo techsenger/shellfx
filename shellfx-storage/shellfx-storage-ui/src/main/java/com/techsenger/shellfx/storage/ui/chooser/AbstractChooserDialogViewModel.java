@@ -321,6 +321,71 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         return history;
     }
 
+    public boolean isBookmarked() {
+        return bookmarked.get();
+    }
+
+    public ReadOnlyBooleanProperty bookmarkedProperty() {
+        return bookmarked.getReadOnlyProperty();
+    }
+
+    public boolean isBookmarkDisabled() {
+        return bookmarkDisabled.get();
+    }
+
+    public ReadOnlyBooleanProperty bookmarkDisabledProperty() {
+        return bookmarkDisabled.getReadOnlyProperty();
+    }
+
+    public void onBack() {
+        moveInHistory(history.getIndex() - 1);
+    }
+
+    public void onForward() {
+        moveInHistory(history.getIndex() + 1);
+    }
+
+    public void onNavigateUp() {
+        var current = this.directory.get();
+        if (current == null) {
+            return;
+        }
+        var storage = current.getStorage();
+        var parentUri = UriUtils.getParentUri(storage.getUri(), current.getUri());
+        if (parentUri == null) {
+            return;
+        }
+        navigateTo(storage, parentUri, current, this::pushHistory);
+    }
+
+    public void onRefresh() {
+        reload(getFile());
+    }
+
+    public void onNewDirectory() {
+        var storage = currentStorage();
+        if (this.editType != null || storage == null) {
+            return;
+        }
+        // creating a fake directory
+        var dir = storage.createVirtual(null, FileEntryType.DIRECTORY, "New Folder");
+        modifiableFiles.add(0, dir);
+        scrollToFileSource.next(0);
+        editFileSource.next(0);
+        this.editType = EditType.NEW_DIRECTORY;
+    }
+
+    /**
+     * Bookmarks the current directory, asking the user for the group and the name, or opens the editing of its
+     * bookmarks if it is bookmarked already.
+     */
+    public void onToggleBookmark() {
+        var dir = this.directory.get();
+        if (dir != null) {
+            bookmarkSupport.toggle(dir);
+        }
+    }
+
     @Override
     public @Nullable StorageFile getResult() {
         return this.resultFile;
@@ -437,14 +502,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      */
     protected abstract @Nullable StorageFile computeResult();
 
-    protected void onList() {
-        setMode(Mode.LIST);
-    }
-
-    protected void onDetails() {
-        setMode(Mode.DETAILS);
-    }
-
     protected void setColumnWidth(TableColumnName name, double width) {
         var info = this.columns.get(name);
         if (info != null) {
@@ -510,51 +567,11 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         return true;
     }
 
-    protected void onNavigateUp() {
-        var current = this.directory.get();
-        if (current == null) {
-            return;
-        }
-        var storage = current.getStorage();
-        var parentUri = UriUtils.getParentUri(storage.getUri(), current.getUri());
-        if (parentUri == null) {
-            return;
-        }
-        navigateTo(storage, parentUri, current, this::pushHistory);
-    }
-
     /**
      * Tells whether the registry has a bookmark storage, so that the current directory can be bookmarked.
      */
     boolean isBookmarkAvailable() {
         return storageRegistry.getBookmarkStorage().isPresent();
-    }
-
-    /**
-     * Bookmarks the current directory, asking the user for the group and the name, or opens the editing of its
-     * bookmarks if it is bookmarked already.
-     */
-    protected void onToggleBookmark() {
-        var dir = this.directory.get();
-        if (dir != null) {
-            bookmarkSupport.toggle(dir);
-        }
-    }
-
-    boolean isBookmarked() {
-        return bookmarked.get();
-    }
-
-    ReadOnlyBooleanProperty bookmarkedProperty() {
-        return bookmarked.getReadOnlyProperty();
-    }
-
-    boolean isBookmarkDisabled() {
-        return bookmarkDisabled.get();
-    }
-
-    ReadOnlyBooleanProperty bookmarkDisabledProperty() {
-        return bookmarkDisabled.getReadOnlyProperty();
     }
 
     /**
@@ -569,23 +586,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
             bookmarkDisabled.set(true);
             bookmarked.set(false);
         }
-    }
-
-    protected void onRefresh() {
-        reload(getFile());
-    }
-
-    protected void onNewDirectory() {
-        var storage = currentStorage();
-        if (this.editType != null || storage == null) {
-            return;
-        }
-        // creating a fake directory
-        var dir = storage.createVirtual(null, FileEntryType.DIRECTORY, "New Folder");
-        modifiableFiles.add(0, dir);
-        scrollToFileSource.next(0);
-        editFileSource.next(0);
-        this.editType = EditType.NEW_DIRECTORY;
     }
 
     protected void onRename(int fileIndex) {
@@ -666,14 +666,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     protected FileRefiner createDefaultFileRefiner(StorageProvider storageProvider) {
         return new DefaultFileRefiner(storageProvider);
-    }
-
-    protected void onBack() {
-        moveInHistory(history.getIndex() - 1);
-    }
-
-    protected void onForward() {
-        moveInHistory(history.getIndex() + 1);
     }
 
     /**

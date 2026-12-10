@@ -29,6 +29,8 @@ import com.techsenger.shellfx.core.config.ConfigData;
 import com.techsenger.shellfx.core.config.DefaultConfigManager;
 import com.techsenger.shellfx.core.window.AbstractWindowView;
 import com.techsenger.shellfx.storage.base.registries.DefaultFileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.registrars.ChooserDialogControlRegistrar;
+import com.techsenger.shellfx.storage.ui.registrars.ChooserDialogSlotRegistrar;
 import com.techsenger.shellfx.storage.ui.registrars.PlacesAreaControlRegistrar;
 import com.techsenger.shellfx.storage.ui.registrars.PlacesAreaSlotRegistrar;
 import static com.techsenger.shellfx.demo.ApplicationType.BROWSER;
@@ -156,8 +158,10 @@ public class Demo extends Application {
         var registrarManager = new RegistrarManager(List.of(
                 new ShellSlotRegistrar(shellView),
                 new PlacesAreaSlotRegistrar(context.getSlotRegistry()),
+                new ChooserDialogSlotRegistrar(context.getSlotRegistry()),
                 new ShellControlRegistrar(appType, shellView, storageRegistry),
-                new PlacesAreaControlRegistrar(context, storageRegistry)));
+                new PlacesAreaControlRegistrar(context, storageRegistry),
+                new ChooserDialogControlRegistrar(context.getControlRegistry(), storageRegistry)));
         registrarManager.registerAll();
 
         shellView.upgradeMenuBar();

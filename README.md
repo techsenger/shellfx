@@ -281,6 +281,13 @@ size of a window or the selected state of a tab, are exposed as read-only proper
 changing them makes sense. A few operations that only a container should perform, such as selecting a tab within its
 container, are kept in a separate container-only port (`ContainerTabPort`) that is not part of the client API.
 
+A port separates components, not the parts of one component. A component added through the `Composer` of its parent
+(`addDialog`, `openTab` and so on) is a separate component, so the parent works with it through its port. A control put
+into a view by a provider of the [Control Registry](#registries-control) is a part of that view, so the provider works
+with `view.getViewModel()` directly, as the view does. The members of a `ViewModel` that such providers need are
+`public`, but they are not moved to the port: a port is the API for the clients of a component, not for its own
+controls.
+
 If a user needs to restrict access, they can create their own port that exposes only what is needed and make the
 component implement it. This is intentional: it is impossible to foresee how restricted a port a user will need. One
 user needs only a title, another needs everything except closing.
@@ -493,7 +500,8 @@ A menu consists of groups separated by separators. Items are added to groups, an
 and group is identified by its slot. The controls of the menu keep their own state and react to their own actions (see
 [Control State](#registries-control-state)). Each of them decides for itself what to depend on; a control that wants to
 follow a component the user is working with finds that component itself (see below) and observes it. A control belongs
-to the view side, so it can work with the view of the component as well as with its port.
+to the view side, so it can work with the view of the component as well as with its `ViewModel` (see
+[Port](#component-elements-port)).
 
 The `Shell` tracks the focused component. It follows `Scene#focusOwnerProperty()`, identifies the component that owns
 the focused node, and stores the result in `ShellView.Composer#focusedProperty()`.
@@ -854,6 +862,21 @@ In this section, the components of the `storage-ui` module are described. They w
 [FileStorage](#storage)) and therefore are not in the `dialogs` module: this keeps the storage dependencies out of the
 common dialogs, and the components are added to an application separately, together with `storage-ui`.
 
+Some of the components build their controls from slots (see [Slot Registry](#registries-slot)), so the application
+registers their registrars, for example with a `RegistrarManager`: `PlacesAreaSlotRegistrar` and
+`PlacesAreaControlRegistrar` for the [PlacesArea](#storage-places-area), `ChooserDialogSlotRegistrar` and
+`ChooserDialogControlRegistrar` for the [FileChooserDialog](#storage-file-chooser) and the
+[DirectoryChooserDialog](#storage-directory-chooser). Without the latter, a chooser dialog fails to open.
+
+```java
+new RegistrarManager(List.of(
+        new PlacesAreaSlotRegistrar(context.getSlotRegistry()),
+        new ChooserDialogSlotRegistrar(context.getSlotRegistry()),
+        new PlacesAreaControlRegistrar(context, storageRegistry),
+        new ChooserDialogControlRegistrar(context.getControlRegistry(), storageRegistry)))
+        .registerAll();
+```
+
 ### FileChooserDialog <a name="storage-file-chooser"></a>
 
 `FileChooserDialog` (package `storage.ui.chooser`) is a dialog for selecting a file when opening or saving. The dialog
@@ -869,6 +892,15 @@ the navigation buttons (back, forward, up, refresh), the [LocationBar](#storage-
 current directory, the [PlacesArea](#storage-places-area) with the personal directories and the storages, and the
 files as a list or as a table. The history of the visited directories is exposed through the port as a
 `ReadOnlyNavigationHistory`, so the client can observe it but only the dialog moves in it.
+
+The buttons on both sides of the location bar are built from the slots of `ChooserDialogSlots`: `LeadingToolBar` holds
+back, forward, up and refresh, `TrailingToolBar` holds bookmark, new folder, list and details. Each tool bar has one
+group, `DEFAULT_GROUP`, with the buttons at positions 100, 200, 300 and 400, so a plugin puts its own button between
+them by its position:
+
+```java
+register(ChooserDialogSlots.TrailingToolBar.DEFAULT_GROUP, 250, PreviewButtonProvider::new);
+```
 
 The params set the state the dialog starts with: the directory it opens (`setDirectory`, the home directory if it is
 not set or can't be opened), the file name (`setFileName`) and the custom place groups shown after the storages. Once
@@ -1093,7 +1125,8 @@ forgets `super` is simply not checked). A provider keeps its control, so a new p
 which is why a `ControlProviderFactory` is registered (`BackButtonProvider::new` or
 `() -> new SimpleControlProvider<>(control) {...}`) and not the provider itself. `ControlProvider` is an interface;
 `SimpleControlProvider` is its base class that keeps the control and the slot and guards `initialize` and
-`deinitialize`.
+`deinitialize`. The control becomes a part of the view, so the provider works with the `ViewModel` of the view
+directly (see [Port](#component-elements-port)).
 
 A provider can be registered in three ways:
 

@@ -101,7 +101,9 @@ lookups silently fall back to defaults and mask regressions.
   (by a factory or by hand), other code adds it through its view and then works with it through its port:
   `XxxPort port = view.getViewModel();` — `getViewModel()` only to take the port, never to keep or call the
   ViewModel itself. A ViewModel is touched only by its own component (its View and Composer) and by the code that
-  builds it by hand before `initialize()`.
+  builds it by hand before `initialize()`. A control provider counts as a part of the View it is initialized with:
+  its control is put into that view, so it works with `view.getViewModel()` directly, as the View does, and the
+  members it needs are `public` on the ViewModel without being promoted onto the Port.
 - **Menu system.** UI is composed from a tree of slots (`shellfx-material.slot`): `Slot<V>` is the interface,
   `AbstractSlot` the base class, and the kind of a slot is its class (`MenuBarSlot`, `MenuSlot`, `ContextMenuSlot`,
   `ToolBarSlot`, `GroupSlot<V, C>`). Slots are immutable identities with no children, declared once as constants;
