@@ -32,6 +32,7 @@ module com.techsenger.shellfx.dialogs {
 
     exports com.techsenger.shellfx.dialogs;
     exports com.techsenger.shellfx.dialogs.alert;
+    exports com.techsenger.shellfx.dialogs.color;
     exports com.techsenger.shellfx.dialogs.namevalue;
     exports com.techsenger.shellfx.dialogs.progress;
     exports com.techsenger.shellfx.dialogs.style;

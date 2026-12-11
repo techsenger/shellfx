@@ -56,6 +56,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 import javafx.util.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -394,6 +395,13 @@ public abstract class AbstractWindowView<VM extends AbstractWindowViewModel<?>> 
             window.setOnCloseRequest(event -> {
                 event.consume();
                 getViewModel().onCloseRequest();
+            });
+            // JavaFX centers a stage on every show unless its position was set explicitly, and a position the user
+            // has moved the window to is not; so a window shown again is put back where it was. On the first show the
+            // position is NaN, which is skipped, and the window is centered.
+            window.addEventHandler(WindowEvent.WINDOW_SHOWING, event -> {
+                updateX(getViewModel().getX());
+                updateY(getViewModel().getY());
             });
         } else {
             windowNode.addEventFilter(MouseEvent.MOUSE_PRESSED, (event) -> {

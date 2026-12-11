@@ -940,6 +940,8 @@ public abstract class AbstractWindowManager implements WindowManager {
         if (bgPane != null) {
             bgPane.setVisible(true);
             bgPane.setManaged(true);
+            // a window shown again comes to the top, as a new one does
+            bgPane.toFront();
         }
         if (isModal(window)) {
             onModalAdded();

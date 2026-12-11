@@ -23,6 +23,10 @@ import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogPort;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogPort;
@@ -63,6 +67,10 @@ public interface DialogsDialogComposer extends WindowComposer {
     LongTextDialogPort openLongTextDialog(LongTextDialogParams params);
 
     ProgressDialogPort openProgressDialog(ProgressDialogParams params);
+
+    ColorChooserDialogPort openColorChooserDialog(ColorChooserDialogParams params);
+
+    ColorPickerDialogPort openColorPickerDialog(ColorPickerDialogParams params);
 
     FileChooserDialogPort openFileChooserDialog(FileChooserDialogParams params);
 

@@ -1,0 +1,59 @@
+/*
+ * Copyright 2024-2026 Pavel Castornii.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+    Author     : Pavel Castornii
+*/
+
+.color-chooser-dialog .color-square,
+.color-chooser-dialog .color-slider {
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+}
+
+/* the height is the largest one, the swatch takes as many whole cells as fit into it */
+.color-chooser-dialog .color-swatch,
+.color-picker-dialog .color-swatch {
+    -fx-min-height: 2em;
+    -fx-pref-height: 2em;
+}
+
+.color-chooser-dialog .color-swatch > .swatch-frame,
+.color-picker-dialog .color-swatch > .swatch-frame {
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+}
+
+/* one border around both colors, one line between them */
+.color-chooser-dialog .color-swatch.old-swatch > .swatch-frame {
+    -fx-border-width: 1px 0 1px 1px;
+}
+
+.color-chooser-dialog .color-swatch.new-swatch > .swatch-frame {
+    -fx-border-width: 1px;
+}
+
+.color-chooser-dialog .color-slider > .thumb {
+    -fx-background-color: -color-fg-default, -color-bg-default;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 2px, 1px;
+}
+
+.color-picker-dialog .snapshot-pane,
+.color-picker-dialog .color-magnifier {
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+}

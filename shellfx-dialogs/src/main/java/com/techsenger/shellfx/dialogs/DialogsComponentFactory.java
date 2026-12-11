@@ -21,6 +21,12 @@ import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogViewModel;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogView;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogViewModel;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogView;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogViewModel;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogViewModel;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
@@ -232,6 +238,37 @@ public final class DialogsComponentFactory {
             String labelText, TextChoiceDialogParams params) {
         var viewModel = new TextChoiceDialogViewModel<>(params);
         var view = new TextChoiceDialogView<>(viewModel, stylesheetRegistry, labelText);
+        view.initialize();
+        return view;
+    }
+
+    /**
+     * Creates the dialog that chooses a color in the color models given in the params.
+     *
+     * @param stylesheetRegistry the registry of the stylesheets
+     * @param params the params of the dialog
+     * @return the initialized view
+     */
+    public static ColorChooserDialogView<?> createColorChooserDialog(StylesheetRegistry stylesheetRegistry,
+            ColorChooserDialogParams params) {
+        var viewModel = new ColorChooserDialogViewModel<>(params);
+        var view = new ColorChooserDialogView<>(viewModel, stylesheetRegistry);
+        view.initialize();
+        return view;
+    }
+
+    /**
+     * Creates the dialog that picks a color from a snapshot of a screen; the snapshot of the screen given in the params
+     * is taken here.
+     *
+     * @param stylesheetRegistry the registry of the stylesheets
+     * @param params the params of the dialog
+     * @return the initialized view
+     */
+    public static ColorPickerDialogView<?> createColorPickerDialog(StylesheetRegistry stylesheetRegistry,
+            ColorPickerDialogParams params) {
+        var viewModel = new ColorPickerDialogViewModel<>(params);
+        var view = new ColorPickerDialogView<>(viewModel, stylesheetRegistry);
         view.initialize();
         return view;
     }

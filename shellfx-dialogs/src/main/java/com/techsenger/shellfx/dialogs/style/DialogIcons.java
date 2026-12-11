@@ -46,6 +46,8 @@ public interface DialogIcons {
     FontIcon<?> OPEN = new StyleFontIcon("open-icon");
 
     FontIcon<?> SAVE_AS = new StyleFontIcon("save-as-icon");
+
+    FontIcon<?> EYEDROPPER = new StyleFontIcon("eyedropper-icon");
 }
 
 

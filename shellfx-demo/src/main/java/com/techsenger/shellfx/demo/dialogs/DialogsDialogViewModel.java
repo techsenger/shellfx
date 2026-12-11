@@ -30,6 +30,13 @@ import com.techsenger.shellfx.demo.storage.DemoFileRefiner;
 import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogType;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogButtons;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogConfig;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogButtons;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogConfig;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorModels;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueButtons;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogConfig;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
@@ -68,6 +75,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.scene.paint.Color;
+import javafx.stage.Screen;
 
 /**
  *
@@ -195,6 +204,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
                 dialog.setProgress(0.3);
                 dialog.setVisible(true);
             }),
+            Map.entry(DialogType.COLOR_CHOOSER, () -> showColorChooserDialog()),
+            Map.entry(DialogType.COLOR_PICKER, () -> showColorPickerDialog()),
             Map.entry(DialogType.OPEN_FILE, () -> showFileChooserDialog(FileChooserType.OPEN)),
             Map.entry(DialogType.SAVE_FILE, () -> showFileChooserDialog(FileChooserType.SAVE_AS)),
             Map.entry(DialogType.SAVE_FILE_SLOW, () -> showDemoFileChooserDialog()),
@@ -242,6 +253,35 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     protected void onDialogClick(DialogType type) {
         var action = this.dialogActionsByType.get(type);
         action.run();
+    }
+
+    private void showColorChooserDialog() {
+        var config = configManager.getOrCreateConfig(ColorChooserDialogConfig.class, ColorChooserDialogConfig::new);
+        var params = new ColorChooserDialogParams(config, selectedWindowType.get(), getSettings(),
+                configManager, Color.web("#3A7BD5"), ColorModels.createDefault());
+        var dialog = getComposer().openColorChooserDialog(params);
+        dialog.setOnResult((buttonName) -> {
+            if (buttonName == ColorChooserDialogButtons.OK) {
+                System.out.println("Color: " + dialog.getColor());
+            }
+            dialog.closeSafely();
+        });
+        dialog.setVisible(true);
+    }
+
+    private void showColorPickerDialog() {
+        var config = configManager.getOrCreateConfig(ColorPickerDialogConfig.class, ColorPickerDialogConfig::new);
+        var params = new ColorPickerDialogParams(config, selectedWindowType.get(), getSettings());
+        var dialog = getComposer().openColorPickerDialog(params);
+        dialog.setScreen(Screen.getPrimary());
+        dialog.setOnResult((buttonName) -> {
+            var color = dialog.getColor();
+            if (buttonName == ColorPickerDialogButtons.OK && color != null) {
+                System.out.println("Color: " + color);
+            }
+            dialog.closeSafely();
+        });
+        dialog.setVisible(true);
     }
 
     private void showFileChooserDialog(FileChooserType type) {

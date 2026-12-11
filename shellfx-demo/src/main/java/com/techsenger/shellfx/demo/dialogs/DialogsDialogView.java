@@ -30,6 +30,10 @@ import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorChooserDialogPort;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorPickerDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogPort;
@@ -113,6 +117,20 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         @Override
         public ProgressDialogPort openProgressDialog(ProgressDialogParams params) {
             var dialogView = DialogsComponentFactory.createProgressDialog(getStylesheetRegistry(), params);
+            addDialog(dialogView);
+            return dialogView.getViewModel();
+        }
+
+        @Override
+        public ColorChooserDialogPort openColorChooserDialog(ColorChooserDialogParams params) {
+            var dialogView = DialogsComponentFactory.createColorChooserDialog(getStylesheetRegistry(), params);
+            addDialog(dialogView);
+            return dialogView.getViewModel();
+        }
+
+        @Override
+        public ColorPickerDialogPort openColorPickerDialog(ColorPickerDialogParams params) {
+            var dialogView = DialogsComponentFactory.createColorPickerDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
             return dialogView.getViewModel();
         }

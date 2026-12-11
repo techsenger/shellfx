@@ -61,3 +61,7 @@
 .font-icon-view.save-as-icon {
     -sfx-icon-code: 986364; /* content-save-edit-outline */
 }
+
+.font-icon-view.eyedropper-icon {
+    -sfx-icon-code: 983562; /* eyedropper */
+}

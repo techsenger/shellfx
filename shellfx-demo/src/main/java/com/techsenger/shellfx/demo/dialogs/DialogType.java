@@ -44,6 +44,10 @@ enum DialogType {
 
     PROGRESS,
 
+    COLOR_CHOOSER,
+
+    COLOR_PICKER,
+
     OPEN_FILE,
 
     SAVE_FILE,

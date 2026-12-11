@@ -63,6 +63,8 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [TextsDialog](#dialog-texts)
     * [LongTextDialog](#dialog-long-text)
     * [TextChoiceDialog](#dialog-text-choice)
+    * [ColorChooserDialog](#dialog-color-chooser)
+    * [ColorPickerDialog](#dialog-color-picker)
 * [Storage Components](#storage-components)
     * [FileChooserDialog](#storage-file-chooser)
     * [DirectoryChooserDialog](#storage-directory-chooser)
@@ -858,6 +860,62 @@ length of the text.
 `TextChoiceDialog` is a dialog for choosing one of the given texts in a non-editable `ComboBox`; nothing can be typed.
 The texts belong to the client and can be changed while the dialog is open. It is a dumb dialog (see
 [Dialog](#core-dialog)).
+
+### ColorChooserDialog <a name="dialog-color-chooser"></a>
+
+`ColorChooserDialog` (package `dialogs.color`) is a dialog for choosing a color. On the left it shows the square area
+with the vertical strip and the old and the current colors; on the right, the list of the color models, the sliders of
+the channels, the opacity, the values of the current color as one text and its hexadecimal text (`#RRGGBBAA`).
+
+The models are given in the params: `ColorModels.createDefault()` creates RGB, HSB, HSL, OKLCH and CMYK (without a color
+profile), and a client can add its own. A model keeps the state of the color being edited, so every dialog needs models
+of its own. A model implements `ColorModel`, usually by extending `AbstractColorModel`, and consists of:
+
+* the name (`ColorModelName`), by which a saved color finds the model;
+* the channels (`ColorChannel`): the name, the range, the decimal places, the unit, whether the channel is fixable and
+the current value. A model has either three fixable channels or none; with three, the selected one is the vertical strip
+and the other two are the axes of the area;
+* the stateless converter (`ValueConverter`): the conversions of the channels to sRGB and back, the colors of the
+sliders and the text of the values.
+
+The port gives the color as a `ChooserColor`, an immutable serializable snapshot of the model name, the values and the
+opacity; `setColor` requests to apply such a snapshot, and a snapshot of a model the dialog does not have is ignored.
+The old color is a JavaFX color (`getOldColor`). The name is a `ColorModelName`, an interface that a client implements
+with an enumeration of its models, as `DefaultColorModelName` does. When the user picks another model, its channels get
+the values derived from sRGB, so the color does not change; the opacity does not depend on the model.
+
+The button of the eyedropper hides the chooser, and the palette that has opened it if it was given to the composer, and
+opens the [ColorPickerDialog](#dialog-color-picker) of the same window type on the screen under the cursor. The picked
+color becomes the current color, keeping its opacity.
+
+The chooser keeps the last model and, for every model, the fixed channel in `ColorChooserDialogConfig` (RGB and the
+first fixable channel by default). The picker has its own config (`ColorPickerDialogConfig`), which the chooser takes
+from the `ConfigManager` of its params.
+
+### ColorPickerDialog <a name="dialog-color-picker"></a>
+
+`ColorPickerDialog` (package `dialogs.color`) is a dialog for picking a color from the screen. On the left it shows the
+snapshot of a screen, which the user scrolls and zooms; on the right, the list of the screens, the list of the zooms,
+the magnifier with the pixels around the cursor and the color under the cursor with its hexadecimal text. A click on the
+snapshot picks the color of the pixel under the cursor and closes the dialog with the result `OK`; the client reads it
+from the port (`getColor`), and it is `null` if the user has not picked any. The dialog can be used on its own, and
+`ColorChooserDialog` opens it for the button of the eyedropper.
+
+The dialog works with a snapshot because JavaFX gives an application the mouse events of its own windows only: a click
+on the desktop or in another program is never delivered, and there is no global mouse hook. A modal window makes it
+worse, as the other windows of the application get no input and a click outside of the modal window is not available
+either. `Robot` can only read the color of a pixel and the position of the cursor on request and does not report clicks.
+So the dialog takes the snapshot of the screen with `Robot` and shows it in its own window, where the user clicks as in
+any other window of JavaFX, and the color is read from the pixel of the image. The magnifier and the zoom also work on
+the snapshot, and the picked pixel does not depend on what happens under the cursor. The price is that the snapshot is
+static and the windows that must not be in it have to be hidden before it is taken.
+
+The port gives the screens the user can choose from (`getScreens`) and the zooms (`getZooms`), both unmodifiable. The
+selected screen and the selected zoom are requests, as the state belongs to the view: `setScreen` and `setZoom` ask to
+use a value of the list, a value that is not in the list is ignored, and `screenProperty` and `zoomProperty` show what
+is actually used. At the start the primary screen is used, and the client may request another one before the dialog is
+shown. The snapshot is taken when a screen is selected, so a client that wants some windows out of it hides them
+before it opens the dialog, as `ColorChooserDialog` does.
 
 ## Storage Components <a name="storage-components"></a>
 
