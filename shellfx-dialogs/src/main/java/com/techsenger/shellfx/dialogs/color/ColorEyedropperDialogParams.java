@@ -22,11 +22,11 @@ import com.techsenger.shellfx.core.window.WindowType;
 import java.util.Objects;
 
 /**
- * The parameters of the color picker dialog.
+ * The parameters of the color eyedropper dialog.
  *
  * @author Pavel Castornii
  */
-public class ColorPickerDialogParams extends DialogParams {
+public class ColorEyedropperDialogParams extends DialogParams {
 
     /**
      * Creates the parameters.
@@ -35,13 +35,13 @@ public class ColorPickerDialogParams extends DialogParams {
      * @param type the type of the window
      * @param settings the settings
      */
-    public ColorPickerDialogParams(ColorPickerDialogConfig config, WindowType type, ShellSettings settings) {
+    public ColorEyedropperDialogParams(ColorEyedropperDialogConfig config, WindowType type, ShellSettings settings) {
         super(config, type, settings);
     }
 
     @Override
-    public ColorPickerDialogConfig getConfig() {
-        return (ColorPickerDialogConfig) super.getConfig();
+    public ColorEyedropperDialogConfig getConfig() {
+        return (ColorEyedropperDialogConfig) super.getConfig();
     }
 
     @Override

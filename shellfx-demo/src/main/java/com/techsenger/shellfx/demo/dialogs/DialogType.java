@@ -46,7 +46,7 @@ enum DialogType {
 
     COLOR_CHOOSER,
 
-    COLOR_PICKER,
+    COLOR_EYEDROPPER,
 
     OPEN_FILE,
 

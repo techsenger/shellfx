@@ -52,13 +52,13 @@ import javafx.stage.Screen;
 import javafx.util.StringConverter;
 
 /**
- * The color picker dialog: the snapshot of a screen on the left, which the user zooms with the wheel holding Ctrl and
- * clicks to pick a color; the screen, the zoom, the magnifier and the hexadecimal text of the color under the cursor
- * on the right.
+ * The color eyedropper dialog: the snapshot of a screen on the left, which the user zooms with the wheel holding
+ * Ctrl and clicks to pick a color; the screen, the zoom, the magnifier and the hexadecimal text of the color under
+ * the cursor on the right.
  *
  * @author Pavel Castornii
  */
-public class ColorPickerDialogView<VM extends ColorPickerDialogViewModel<?>> extends AbstractDialogView<VM> {
+public class ColorEyedropperDialogView<VM extends ColorEyedropperDialogViewModel<?>> extends AbstractDialogView<VM> {
 
     private static final double PREF_VIEWPORT_WIDTH = 640;
 
@@ -127,11 +127,11 @@ public class ColorPickerDialogView<VM extends ColorPickerDialogViewModel<?>> ext
 
     private final HBox mainBox = new HBox(scrollPane, rightBox);
 
-    private final ResultButton cancelButton = new ResultButton(ColorPickerDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(ColorEyedropperDialogButtons.CANCEL, "Cancel");
 
     private @Nullable WritableImage image;
 
-    public ColorPickerDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
+    public ColorEyedropperDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
     }
 
@@ -153,8 +153,8 @@ public class ColorPickerDialogView<VM extends ColorPickerDialogViewModel<?>> ext
         buildValuePane();
         rightBox.setMinWidth(Region.USE_PREF_SIZE);
         mainBox.setSpacing(Spacing.getHorizontal());
-        mainBox.getStyleClass().add("color-picker-dialog");
-        var css = ColorPickerDialogView.class.getResource("color-chooser-dialog.css");
+        mainBox.getStyleClass().add("color-eyedropper-dialog");
+        var css = ColorEyedropperDialogView.class.getResource("color-eyedropper-dialog.css");
         if (css != null) {
             mainBox.getStylesheets().add(css.toExternalForm());
         }

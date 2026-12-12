@@ -24,9 +24,9 @@ import com.techsenger.shellfx.dialogs.alert.AlertDialogViewModel;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogView;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogViewModel;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogParams;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogView;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogViewModel;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogView;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogViewModel;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogViewModel;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
@@ -265,10 +265,10 @@ public final class DialogsComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static ColorPickerDialogView<?> createColorPickerDialog(StylesheetRegistry stylesheetRegistry,
-            ColorPickerDialogParams params) {
-        var viewModel = new ColorPickerDialogViewModel<>(params);
-        var view = new ColorPickerDialogView<>(viewModel, stylesheetRegistry);
+    public static ColorEyedropperDialogView<?> createColorEyedropperDialog(StylesheetRegistry stylesheetRegistry,
+            ColorEyedropperDialogParams params) {
+        var viewModel = new ColorEyedropperDialogViewModel<>(params);
+        var view = new ColorEyedropperDialogView<>(viewModel, stylesheetRegistry);
         view.initialize();
         return view;
     }

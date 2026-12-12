@@ -16,18 +16,30 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
-import com.techsenger.shellfx.material.button.DefaultResultButtonName;
-import com.techsenger.shellfx.material.button.ResultButtonName;
+import com.techsenger.shellfx.core.dialog.DialogConfig;
+import java.io.Serial;
 
 /**
- * The results of the color picker dialog: {@code OK} when the user has picked a color by clicking the snapshot,
- * {@code CANCEL} when the user has given up.
+ * The config of the color eyedropper dialog: the size of the window and the zoom of the snapshot.
  *
  * @author Pavel Castornii
  */
-public interface ColorPickerDialogButtons {
+public class ColorEyedropperDialogConfig extends DialogConfig {
 
-    ResultButtonName OK = new DefaultResultButtonName();
+    @Serial
+    private static final long serialVersionUID = 1L;
 
-    ResultButtonName CANCEL = new DefaultResultButtonName();
+    private double zoom;
+
+    public ColorEyedropperDialogConfig() {
+        this.zoom = 1;
+    }
+
+    public double getZoom() {
+        return zoom;
+    }
+
+    public void setZoom(double zoom) {
+        this.zoom = zoom;
+    }
 }

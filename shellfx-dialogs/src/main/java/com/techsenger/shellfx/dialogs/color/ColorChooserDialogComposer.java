@@ -28,13 +28,13 @@ import com.techsenger.shellfx.core.window.WindowPort;
 public interface ColorChooserDialogComposer extends WindowComposer {
 
     /**
-     * Opens the color picker dialog, of the same window type as the chooser. It is not owned by the chooser, which is
-     * hidden while the user picks a color, but by the nearest window that stays shown.
+     * Opens the color eyedropper dialog, of the same window type as the chooser. It is not owned by the chooser,
+     * which is hidden while the user picks a color, but by the nearest window that stays shown.
      *
-     * @param params the params of the picker
-     * @return the port of the picker
+     * @param params the params of the eyedropper
+     * @return the port of the eyedropper
      */
-    ColorPickerDialogPort openPickerDialog(ColorPickerDialogParams params);
+    ColorEyedropperDialogPort openEyedropperDialog(ColorEyedropperDialogParams params);
 
     /**
      * Returns the window of the palette that has opened the chooser, which is hidden together with the chooser while

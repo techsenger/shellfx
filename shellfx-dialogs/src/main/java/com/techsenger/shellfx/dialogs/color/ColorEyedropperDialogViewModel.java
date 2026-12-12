@@ -42,8 +42,8 @@ import javafx.stage.Screen;
  *
  * @author Pavel Castornii
  */
-public class ColorPickerDialogViewModel<C extends WindowComposer> extends AbstractDialogViewModel<C>
-        implements ColorPickerDialogPort {
+public class ColorEyedropperDialogViewModel<C extends WindowComposer> extends AbstractDialogViewModel<C>
+        implements ColorEyedropperDialogPort {
 
     private static final @Unmodifiable List<Double> ZOOMS = List.of(0.33, 0.5, 0.67, 0.8, 0.9, 1.0, 1.1, 1.2, 1.33,
             1.5, 1.7, 2.0, 3.0, 4.0, 5.0, 8.0, 10.0, 16.0, 24.0, 32.0);
@@ -62,7 +62,7 @@ public class ColorPickerDialogViewModel<C extends WindowComposer> extends Abstra
 
     private @Nullable Color color;
 
-    public ColorPickerDialogViewModel(ColorPickerDialogParams params) {
+    public ColorEyedropperDialogViewModel(ColorEyedropperDialogParams params) {
         super(params);
     }
 
@@ -152,7 +152,7 @@ public class ColorPickerDialogViewModel<C extends WindowComposer> extends Abstra
      */
     protected void onColorPicked(Color color) {
         this.color = color;
-        onResult(ColorPickerDialogButtons.OK);
+        onResult(ColorEyedropperDialogButtons.OK);
     }
 
     /**
@@ -172,13 +172,13 @@ public class ColorPickerDialogViewModel<C extends WindowComposer> extends Abstra
     }
 
     @Override
-    protected ColorPickerDialogParams getParams() {
-        return (ColorPickerDialogParams) super.getParams();
+    protected ColorEyedropperDialogParams getParams() {
+        return (ColorEyedropperDialogParams) super.getParams();
     }
 
     @Override
-    protected ColorPickerDialogConfig getConfig() {
-        return (ColorPickerDialogConfig) super.getConfig();
+    protected ColorEyedropperDialogConfig getConfig() {
+        return (ColorEyedropperDialogConfig) super.getConfig();
     }
 
     @Override
@@ -186,7 +186,7 @@ public class ColorPickerDialogViewModel<C extends WindowComposer> extends Abstra
         super.postInitialize();
         setTitle("Pick Color");
         setIcon(DialogIcons.EYEDROPPER);
-        setRightButtons(ColorPickerDialogButtons.CANCEL);
+        setRightButtons(ColorEyedropperDialogButtons.CANCEL);
         setScreen(Screen.getPrimary());
     }
 
@@ -199,7 +199,7 @@ public class ColorPickerDialogViewModel<C extends WindowComposer> extends Abstra
     @Override
     protected void observeStateForConfig() {
         super.observeStateForConfig();
-        ConfigUtils.observe(zoom.getReadOnlyProperty(), getConfig(), ColorPickerDialogConfig::setZoom);
+        ConfigUtils.observe(zoom.getReadOnlyProperty(), getConfig(), ColorEyedropperDialogConfig::setZoom);
     }
 
     ReadOnlyObjectWrapper<Screen> screenWrapper() {

@@ -331,7 +331,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
 
     /**
      * Starts picking a color from the screen: hides the chooser and the palette that has opened it, so that they are
-     * not in the snapshot. The picker is opened by {@code onPickReady} once they have disappeared from the screen.
+     * not in the snapshot. The eyedropper is opened by {@code onPickReady} once they have disappeared from the screen.
      */
     protected void onPickStarted() {
         setVisible(false);
@@ -342,21 +342,21 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     }
 
     /**
-     * Opens the color picker; when it is closed, the chooser and the palette are shown again and the picked color,
+     * Opens the color eyedropper; when it is closed, the chooser and the palette are shown again and the picked color,
      * if any, becomes the current color with the same opacity.
      *
-     * @param screen the screen whose snapshot the picker shows at the start
+     * @param screen the screen whose snapshot the eyedropper shows at the start
      */
     protected void onPickReady(Screen screen) {
-        var pickerConfig = getParams().getConfigManager()
-                .getOrCreateConfig(ColorPickerDialogConfig.class, ColorPickerDialogConfig::new);
-        var params = new ColorPickerDialogParams(pickerConfig, getWindowType(), getSettings());
-        var picker = getComposer().openPickerDialog(params);
-        picker.setScreen(screen);
-        picker.setOnResult((name) -> finishPick(picker,
-                name == ColorPickerDialogButtons.OK ? picker.getColor() : null));
-        picker.setOnCloseRequest(() -> finishPick(picker, null));
-        picker.setVisible(true);
+        var eyedropperConfig = getParams().getConfigManager()
+                .getOrCreateConfig(ColorEyedropperDialogConfig.class, ColorEyedropperDialogConfig::new);
+        var params = new ColorEyedropperDialogParams(eyedropperConfig, getWindowType(), getSettings());
+        var eyedropper = getComposer().openEyedropperDialog(params);
+        eyedropper.setScreen(screen);
+        eyedropper.setOnResult((name) -> finishPick(eyedropper,
+                name == ColorEyedropperDialogButtons.OK ? eyedropper.getColor() : null));
+        eyedropper.setOnCloseRequest(() -> finishPick(eyedropper, null));
+        eyedropper.setVisible(true);
     }
 
     /**
@@ -423,8 +423,8 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
         return modelSource;
     }
 
-    private void finishPick(ColorPickerDialogPort picker, @Nullable Color picked) {
-        picker.closeSafely();
+    private void finishPick(ColorEyedropperDialogPort eyedropper, @Nullable Color picked) {
+        eyedropper.closeSafely();
         var paletteDialogPort = getComposer().getPaletteDialogPort();
         if (paletteDialogPort != null) {
             paletteDialogPort.setVisible(true);

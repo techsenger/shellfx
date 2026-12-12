@@ -86,10 +86,10 @@ public class ColorChooserDialogView<VM extends ColorChooserDialogViewModel<?>> e
         private @Nullable WindowPort paletteDialogPort;
 
         @Override
-        public ColorPickerDialogPort openPickerDialog(ColorPickerDialogParams params) {
-            var picker = createPickerDialog(params);
-            addDialog(picker);
-            return picker.getViewModel();
+        public ColorEyedropperDialogPort openEyedropperDialog(ColorEyedropperDialogParams params) {
+            var eyedropper = createEyedropperDialog(params);
+            addDialog(eyedropper);
+            return eyedropper.getViewModel();
         }
 
         @Override
@@ -102,8 +102,8 @@ public class ColorChooserDialogView<VM extends ColorChooserDialogViewModel<?>> e
             this.paletteDialogPort = paletteDialogPort;
         }
 
-        protected ColorPickerDialogView<?> createPickerDialog(ColorPickerDialogParams params) {
-            return DialogsComponentFactory.createColorPickerDialog(getStylesheetRegistry(), params);
+        protected ColorEyedropperDialogView<?> createEyedropperDialog(ColorEyedropperDialogParams params) {
+            return DialogsComponentFactory.createColorEyedropperDialog(getStylesheetRegistry(), params);
         }
 
         private void addDialog(DialogView<?> dialog) {

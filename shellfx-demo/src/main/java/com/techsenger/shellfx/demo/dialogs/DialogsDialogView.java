@@ -16,24 +16,24 @@
 
 package com.techsenger.shellfx.demo.dialogs;
 
-import com.techsenger.shellfx.core.ShellContext;
-import com.techsenger.shellfx.demo.DemoComponentFactory;
-import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
+import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogPort;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogParams;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogPort;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogPort;
@@ -129,8 +129,8 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         }
 
         @Override
-        public ColorPickerDialogPort openColorPickerDialog(ColorPickerDialogParams params) {
-            var dialogView = DialogsComponentFactory.createColorPickerDialog(getStylesheetRegistry(), params);
+        public ColorEyedropperDialogPort openColorEyedropperDialog(ColorEyedropperDialogParams params) {
+            var dialogView = DialogsComponentFactory.createColorEyedropperDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
             return dialogView.getViewModel();
         }

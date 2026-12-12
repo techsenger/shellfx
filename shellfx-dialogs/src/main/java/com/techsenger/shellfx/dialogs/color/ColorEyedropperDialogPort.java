@@ -31,7 +31,7 @@ import javafx.stage.Screen;
  *
  * @author Pavel Castornii
  */
-public interface ColorPickerDialogPort extends DialogPort {
+public interface ColorEyedropperDialogPort extends DialogPort {
 
     /**
      * Returns the color of the pixel the user has picked by clicking the snapshot of the screen.

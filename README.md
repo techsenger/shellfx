@@ -64,7 +64,7 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [LongTextDialog](#dialog-long-text)
     * [TextChoiceDialog](#dialog-text-choice)
     * [ColorChooserDialog](#dialog-color-chooser)
-    * [ColorPickerDialog](#dialog-color-picker)
+    * [ColorEyedropperDialog](#dialog-color-eyedropper)
 * [Storage Components](#storage-components)
     * [FileChooserDialog](#storage-file-chooser)
     * [DirectoryChooserDialog](#storage-directory-chooser)
@@ -885,17 +885,17 @@ with an enumeration of its models, as `DefaultColorModelName` does. When the use
 the values derived from sRGB, so the color does not change; the opacity does not depend on the model.
 
 The button of the eyedropper hides the chooser, and the palette that has opened it if it was given to the composer, and
-opens the [ColorPickerDialog](#dialog-color-picker) of the same window type on the screen under the cursor. The picked
-color becomes the current color, keeping its opacity.
+opens the [ColorEyedropperDialog](#dialog-color-eyedropper) of the same window type on the screen under the cursor. The
+picked color becomes the current color, keeping its opacity.
 
 The chooser keeps the last model and, for every model, the fixed channel in `ColorChooserDialogConfig` (RGB and the
-first fixable channel by default). The picker has its own config (`ColorPickerDialogConfig`), which the chooser takes
-from the `ConfigManager` of its params.
+first fixable channel by default). The eyedropper has its own config (`ColorEyedropperDialogConfig`), which the chooser
+takes from the `ConfigManager` of its params.
 
-### ColorPickerDialog <a name="dialog-color-picker"></a>
+### ColorEyedropperDialog <a name="dialog-color-eyedropper"></a>
 
-`ColorPickerDialog` (package `dialogs.color`) is a dialog for picking a color from the screen. On the left it shows the
-snapshot of a screen, which the user scrolls and zooms; on the right, the list of the screens, the list of the zooms,
+`ColorEyedropperDialog` (package `dialogs.color`) is a dialog for picking a color from the screen. On the left it shows
+the snapshot of a screen, which the user scrolls and zooms; on the right, the list of the screens, the list of the zooms,
 the magnifier with the pixels around the cursor and the color under the cursor with its hexadecimal text. A click on the
 snapshot picks the color of the pixel under the cursor and closes the dialog with the result `OK`; the client reads it
 from the port (`getColor`), and it is `null` if the user has not picked any. The dialog can be used on its own, and

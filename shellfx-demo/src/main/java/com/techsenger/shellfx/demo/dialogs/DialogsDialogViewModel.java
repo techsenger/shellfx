@@ -33,9 +33,9 @@ import com.techsenger.shellfx.dialogs.alert.AlertDialogType;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogButtons;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogConfig;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogButtons;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogConfig;
-import com.techsenger.shellfx.dialogs.color.ColorPickerDialogParams;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogButtons;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogConfig;
+import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorModels;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueButtons;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogConfig;
@@ -205,7 +205,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.COLOR_CHOOSER, () -> showColorChooserDialog()),
-            Map.entry(DialogType.COLOR_PICKER, () -> showColorPickerDialog()),
+            Map.entry(DialogType.COLOR_EYEDROPPER, () -> showColorEyedropperDialog()),
             Map.entry(DialogType.OPEN_FILE, () -> showFileChooserDialog(FileChooserType.OPEN)),
             Map.entry(DialogType.SAVE_FILE, () -> showFileChooserDialog(FileChooserType.SAVE_AS)),
             Map.entry(DialogType.SAVE_FILE_SLOW, () -> showDemoFileChooserDialog()),
@@ -269,14 +269,15 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
         dialog.setVisible(true);
     }
 
-    private void showColorPickerDialog() {
-        var config = configManager.getOrCreateConfig(ColorPickerDialogConfig.class, ColorPickerDialogConfig::new);
-        var params = new ColorPickerDialogParams(config, selectedWindowType.get(), getSettings());
-        var dialog = getComposer().openColorPickerDialog(params);
+    private void showColorEyedropperDialog() {
+        var config = configManager.getOrCreateConfig(ColorEyedropperDialogConfig.class,
+                ColorEyedropperDialogConfig::new);
+        var params = new ColorEyedropperDialogParams(config, selectedWindowType.get(), getSettings());
+        var dialog = getComposer().openColorEyedropperDialog(params);
         dialog.setScreen(Screen.getPrimary());
         dialog.setOnResult((buttonName) -> {
             var color = dialog.getColor();
-            if (buttonName == ColorPickerDialogButtons.OK && color != null) {
+            if (buttonName == ColorEyedropperDialogButtons.OK && color != null) {
                 System.out.println("Color: " + color);
             }
             dialog.closeSafely();

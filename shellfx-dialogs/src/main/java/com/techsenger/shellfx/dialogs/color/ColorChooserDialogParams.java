@@ -44,7 +44,7 @@ public class ColorChooserDialogParams extends DialogParams {
      * @param config the config of the dialog
      * @param type the type of the window
      * @param settings the settings
-     * @param configManager the manager that gives the dialog the config of the color picker it opens
+     * @param configManager the manager that gives the dialog the config of the color eyedropper it opens
      * @param oldColor the color the user changes; it is shown as the old color and is the current color at the start
      * @param models the models the user can pick, the first being shown at the start, for example the standard ones;
      *     the dialog keeps the state of the color in them, so they must not be shared with another dialog
