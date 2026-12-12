@@ -309,7 +309,7 @@
     -fx-pref-height: 2.30em;
 }
 
-.density-s .combo-box.size-l {
+.density-s .combo-box-base.size-l {
     -fx-min-height: 2.30em;
     -fx-max-height: 2.30em;
     -fx-pref-height: 2.30em;
@@ -326,7 +326,7 @@
     -fx-pref-height: 1.80em;
 }
 
-.density-s .combo-box.size-s {
+.density-s .combo-box-base.size-s {
     -fx-min-height: 1.80em;
     -fx-max-height: 1.80em;
     -fx-pref-height: 1.80em;
@@ -343,7 +343,7 @@
     -fx-pref-height: 1.50em;
 }
 
-.density-s .combo-box.size-xs {
+.density-s .combo-box-base.size-xs {
     -fx-min-height: 1.50em;
     -fx-max-height: 1.50em;
     -fx-pref-height: 1.50em;
@@ -559,7 +559,7 @@
     -fx-pref-height: 2.20em;
 }
 
-.density-xs .combo-box.size-l {
+.density-xs .combo-box-base.size-l {
     -fx-min-height: 2.20em;
     -fx-max-height: 2.20em;
     -fx-pref-height: 2.20em;
@@ -576,7 +576,7 @@
     -fx-pref-height: 1.70em;
 }
 
-.density-xs .combo-box.size-s {
+.density-xs .combo-box-base.size-s {
     -fx-min-height: 1.70em;
     -fx-max-height: 1.70em;
     -fx-pref-height: 1.70em;
@@ -593,7 +593,7 @@
     -fx-pref-height: 1.40em;
 }
 
-.density-xs .combo-box.size-xs {
+.density-xs .combo-box-base.size-xs {
     -fx-min-height: 1.40em;
     -fx-max-height: 1.40em;
     -fx-pref-height: 1.40em;
@@ -737,10 +737,13 @@
 }
 
 /* small */
-.density-s .combo-box {
+.density-s .combo-box-base {
     -fx-max-height: 2.05em;
     -fx-pref-height: 2.05em;
     -fx-min-height: 2.05em;
+}
+
+.density-s .combo-box {
     -fx-alignment: center;
     -fx-padding: 0 0 0 0.85em;
 }
@@ -761,10 +764,13 @@
 }
 
 /* extra small */
-.density-xs .combo-box {
+.density-xs .combo-box-base {
     -fx-max-height: 1.95em;
     -fx-pref-height: 1.95em;
     -fx-min-height: 1.95em;
+}
+
+.density-xs .combo-box {
     -fx-alignment: center;
     -fx-padding: 0 0 0 0.7em;
 }

@@ -19,6 +19,7 @@ package com.techsenger.shellfx.demo.dialogs;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
@@ -85,4 +86,6 @@ public interface DialogsDialogComposer extends WindowComposer {
     BookmarksDialogPort openBookmarksDialog(BookmarksDialogParams params);
 
     DialogPort openPagedDialog(PageDialogParams params);
+
+    DialogPort openDemoDialog(DemoDialogParams params);
 }

@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.material.color.Checkerboard;
 import javafx.geometry.HPos;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;

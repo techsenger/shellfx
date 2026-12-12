@@ -19,7 +19,6 @@ package com.techsenger.shellfx.demo;
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.area.AreaParams;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.page.PageParams;
 import com.techsenger.shellfx.core.popup.PopupParams;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
@@ -32,6 +31,7 @@ import com.techsenger.shellfx.demo.area.DemoAreaViewModel;
 import com.techsenger.shellfx.demo.browser.BrowserMainTabParams;
 import com.techsenger.shellfx.demo.browser.BrowserMainTabView;
 import com.techsenger.shellfx.demo.browser.BrowserMainTabViewModel;
+import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
 import com.techsenger.shellfx.demo.dialog.DemoDialogView;
 import com.techsenger.shellfx.demo.dialog.DemoDialogViewModel;
 import com.techsenger.shellfx.demo.dialogs.DialogsDialogParams;
@@ -255,7 +255,8 @@ public final class DemoComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static DemoDialogView<?> createDemoDialog(StylesheetRegistry stylesheetRegistry, DialogParams params) {
+    public static DemoDialogView<?> createDemoDialog(StylesheetRegistry stylesheetRegistry,
+            DemoDialogParams params) {
         var viewModel = new DemoDialogViewModel<>(params);
         var view = new DemoDialogView<>(viewModel, stylesheetRegistry);
         view.initialize();

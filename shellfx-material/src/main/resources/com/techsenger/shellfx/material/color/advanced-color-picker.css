@@ -1,0 +1,40 @@
+/*
+ * Copyright 2024-2026 Pavel Castornii.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+    Author     : Pavel Castornii
+*/
+
+.advanced-color-picker > .box {
+    -fx-padding: 0 6px 0 6px;
+    -fx-spacing: 6px;
+    -fx-alignment: center-left;
+}
+
+.advanced-color-picker .tile {
+    -fx-min-width: 1.2em;
+    -fx-min-height: 1.2em;
+    -fx-pref-width: 1.2em;
+    -fx-pref-height: 1.2em;
+    -fx-max-width: 1.2em;
+    -fx-max-height: 1.2em;
+}
+
+/* always the arrow down, whatever the theme uses for the combo boxes (some themes use the arrows up and down) */
+.advanced-color-picker > .arrow-button > .arrow {
+    -fx-shape: "M7 10l5 5 5-5z";
+    -fx-scale-shape: false;
+}

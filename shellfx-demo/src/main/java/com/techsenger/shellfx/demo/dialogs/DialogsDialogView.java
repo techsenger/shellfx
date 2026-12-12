@@ -25,6 +25,7 @@ import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
+import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
@@ -181,6 +182,13 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         @Override
         public DialogPort openPagedDialog(PageDialogParams params) {
             var dialogView = DemoComponentFactory.createPageDialog(getStylesheetRegistry(), params);
+            addDialog(dialogView);
+            return dialogView.getViewModel();
+        }
+
+        @Override
+        public DialogPort openDemoDialog(DemoDialogParams params) {
+            var dialogView = DemoComponentFactory.createDemoDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
             return dialogView.getViewModel();
         }

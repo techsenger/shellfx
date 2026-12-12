@@ -58,8 +58,9 @@ public interface WindowManager {
 
     /**
      * Sets the anchors of a window: the distances from the edges of the container the window keeps while the
-     * container is resized. A window without anchors is floating, which is the default, and sits where its
-     * {@code x} and {@code y} say. It can be called before or after the window is added to the manager.
+     * container is resized, or the place beside a rectangle, which the manager keeps on the preferred side of it or,
+     * if there is no room, on the opposite side. A window without anchors is floating, which is the default, and sits
+     * where its {@code x} and {@code y} say. It can be called before or after the window is added to the manager.
      *
      * <p>Any manual positioning of the window (setting {@code x} or {@code y}, aligning, moving or resizing it by the
      * user, arranging) makes it floating again. A maximized or minimized window is placed by the manager, and its

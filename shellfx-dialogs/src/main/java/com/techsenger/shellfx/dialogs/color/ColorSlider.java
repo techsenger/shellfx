@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.material.color.Checkerboard;
 import java.util.function.DoubleFunction;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;

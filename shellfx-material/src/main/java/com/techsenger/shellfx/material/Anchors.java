@@ -17,75 +17,11 @@
 package com.techsenger.shellfx.material;
 
 /**
+ * Tells where a nested window sits in its container, and keeps it there while the container is resized: either at the
+ * given distances from the edges ({@link EdgeAnchors}) or beside a rectangle ({@link BoundsAnchors}).
  *
  * @author Pavel Castornii
  */
-public final class Anchors {
+public sealed interface Anchors permits EdgeAnchors, BoundsAnchors {
 
-    private final Double top;
-
-    private final Double right;
-
-    private final Double bottom;
-
-    private final Double left;
-
-    private Anchors(Double top, Double right, Double bottom, Double left) {
-        this.top = top;
-        this.right = right;
-        this.bottom = bottom;
-        this.left = left;
-    }
-
-    public static Anchors center() {
-        return new Anchors(null, null, null, null);
-    }
-
-    public static Anchors fill() {
-        return new Anchors(0.0, 0.0, 0.0, 0.0);
-    }
-
-    public static Anchors top(double top) {
-        return new Anchors(top, null, null, null);
-    }
-
-    public static Anchors bottom(double bottom) {
-        return new Anchors(null, null, bottom, null);
-    }
-
-    public static Anchors topRight(double top, double right) {
-        return new Anchors(top, right, null, null);
-    }
-
-    public static Anchors topLeft(double top, double left) {
-        return new Anchors(top, null, null, left);
-    }
-
-    public static Anchors bottomRight(double bottom, double right) {
-        return new Anchors(null, right, bottom, null);
-    }
-
-    public static Anchors bottomLeft(double bottom, double left) {
-        return new Anchors(null, null, bottom, left);
-    }
-
-    public static Anchors of(Double top, Double right, Double bottom, Double left) {
-        return new Anchors(top, right, bottom, left);
-    }
-
-    public Double getTop() {
-        return top;
-    }
-
-    public Double getRight() {
-        return right;
-    }
-
-    public Double getBottom() {
-        return bottom;
-    }
-
-    public Double getLeft() {
-        return left;
-    }
 }

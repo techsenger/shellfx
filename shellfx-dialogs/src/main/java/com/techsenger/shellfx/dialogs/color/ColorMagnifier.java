@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.material.color.Checkerboard;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Region;

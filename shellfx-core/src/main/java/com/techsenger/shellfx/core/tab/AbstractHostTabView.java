@@ -29,6 +29,8 @@ import com.techsenger.shellfx.core.window.WindowPosition;
 import com.techsenger.shellfx.core.window.WindowView;
 import com.techsenger.shellfx.material.Anchors;
 import java.util.List;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
 import javafx.scene.input.InputEvent;
 
 /**
@@ -161,6 +163,11 @@ public abstract class AbstractHostTabView<VM extends AbstractHostTabViewModel<?>
     @Override
     public Composer getComposer() {
         return (Composer) super.getComposer();
+    }
+
+    @Override
+    public Bounds toContainerBounds(Node node) {
+        return getWrapperPane().sceneToLocal(node.localToScene(node.getBoundsInLocal()));
     }
 
     @Override

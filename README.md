@@ -63,6 +63,7 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [TextsDialog](#dialog-texts)
     * [LongTextDialog](#dialog-long-text)
     * [TextChoiceDialog](#dialog-text-choice)
+    * [ColorPalettePopup](#dialog-color-palette-popup)
     * [ColorChooserDialog](#dialog-color-chooser)
     * [ColorEyedropperDialog](#dialog-color-eyedropper)
 * [Storage Components](#storage-components)
@@ -688,8 +689,11 @@ the client or the user closes it when the content is no longer needed. While the
 `waiting` property shows a waiting overlay over the content.
 
 Every nested window, a nested popup included, is either floating (the default: it sits where its `x` and `y` say) or
-anchored (it keeps its distances from the edges of the container, see `Anchors`). The container offers `setAnchors` and
-`getAnchors` for that, in any order relative to `addWindow`, and `addPopup(popup, anchors)` as a shortcut for both.
+anchored: `Anchors` is either `EdgeAnchors` (the window keeps its distances from the edges of the container) or
+`BoundsAnchors` (the window is placed beside a rectangle, for example of the control it belongs to, on the preferred
+side of it, or on the opposite side if there is no room, and is kept inside the container). The container offers
+`setAnchors` and `getAnchors` for that, in any order relative to `addWindow`, and `addPopup(popup, anchors)` as a
+shortcut for both.
 Any manual positioning of a window makes it floating again. Nested popups are normally anchored, for example to the
 bottom-right corner for notifications. A top-level popup is placed in screen coordinates instead.
 
@@ -861,6 +865,31 @@ length of the text.
 The texts belong to the client and can be changed while the dialog is open. It is a dumb dialog (see
 [Dialog](#core-dialog)).
 
+### ColorPalettePopup <a name="dialog-color-palette-popup"></a>
+
+`ColorPalettePopup` (package `dialogs.color`) is a popup, nested or top-level by the window type in its params, with one
+palette of colors in two groups: the colors of the user on top, the last of them followed by the button that adds a new
+color, and the default colors below, with the button "More colors…" at the bottom. A click on a color is the choice: the
+popup passes the color to the client (`setOnSubmit`) and closes itself. It also closes itself when it is hidden without
+waiting for a color, for example when the user clicks outside of it. A client opens it when the user clicks
+`AdvancedColorPicker` (package `material.color`), a control that only shows its value and fires an action on a click;
+the popup is a component, so the composer of the client places and shows it, and its texts and its tree are like those
+of any other component.
+
+The popup does not create colors. "Add", "Edit" (the context menu of a color of the user, with "Remove") and "More
+colors…" open a [ColorChooserDialog](#dialog-color-chooser) of the same window type: a nested one is added to the
+container of the popup, a top-level one belongs to the window of the client, with the config of the chooser from the
+`ConfigManager` of the params. While the dialog is open, the popup is hidden but not closed; "Add" and "Edit" show it
+again with the changed colors, "More colors…" submits the chosen color and closes the popup, and a cancel closes it
+without a color.
+
+The colors of the user are kept in `ColorPalettePopupConfig`, one set for the application, as the `ConfigManager` keeps
+a config by its class; a new config has the base colors of `ColorPalettes.createUserColors()`. The default colors are
+given in the params (`ColorPalettes.createDefaultColors()` gives a grid of the shades of OKLCH). A color is a
+`PaletteColor` (package `material.color`), a serializable `ModelColor` with its sRGB. The port gives both lists
+(`getDefaultColors` and `getUserColors`, the latter unmodifiable and observable, which only the popup changes) and the
+current color (`getColor`, `setColor`, `colorProperty`).
+
 ### ColorChooserDialog <a name="dialog-color-chooser"></a>
 
 `ColorChooserDialog` (package `dialogs.color`) is a dialog for choosing a color. On the left it shows the square area
@@ -878,11 +907,12 @@ and the other two are the axes of the area;
 * the stateless converter (`ValueConverter`): the conversions of the channels to sRGB and back, the colors of the
 sliders and the text of the values.
 
-The port gives the color as a `ChooserColor`, an immutable serializable snapshot of the model name, the values and the
-opacity; `setColor` requests to apply such a snapshot, and a snapshot of a model the dialog does not have is ignored.
-The old color is a JavaFX color (`getOldColor`). The name is a `ColorModelName`, an interface that a client implements
-with an enumeration of its models, as `DefaultColorModelName` does. When the user picks another model, its channels get
-the values derived from sRGB, so the color does not change; the opacity does not depend on the model.
+The port gives the color as a `ModelColor` (package `material.color`), an immutable serializable snapshot of the model
+name, the values and the opacity; `setColor` requests to apply such a snapshot, and a snapshot of a model the dialog
+does not have is ignored. The old color is a JavaFX color (`getOldColor`). The name is a `ColorModelName`, an interface
+that a client implements with an enumeration of its models, as `DefaultColorModelName` does. When the user picks another
+model, its channels get the values derived from sRGB, so the color does not change; the opacity does not depend on the
+model.
 
 The button of the eyedropper hides the chooser, and the palette that has opened it if it was given to the composer, and
 opens the [ColorEyedropperDialog](#dialog-color-eyedropper) of the same window type on the screen under the cursor. The

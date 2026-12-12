@@ -16,6 +16,8 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
+import com.techsenger.shellfx.material.color.ColorModelName;
+
 /**
  * The names of the standard color models.
  *

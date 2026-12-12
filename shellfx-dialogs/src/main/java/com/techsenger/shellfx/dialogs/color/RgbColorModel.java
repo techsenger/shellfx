@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.material.color.SRgb;
 import java.util.List;
 
 /**

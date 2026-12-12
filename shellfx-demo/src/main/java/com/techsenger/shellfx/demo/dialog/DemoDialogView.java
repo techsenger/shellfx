@@ -18,19 +18,58 @@ package com.techsenger.shellfx.demo.dialog;
 
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
+import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupParams;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupPort;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupView;
+import com.techsenger.shellfx.material.BoundsAnchors;
 import com.techsenger.shellfx.material.button.ResultButton;
+import com.techsenger.shellfx.material.color.AdvancedColorPicker;
 import com.techsenger.shellfx.material.style.Spacing;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
 
 /**
  *
  * @author Pavel Castornii
  */
 public class DemoDialogView<VM extends DemoDialogViewModel<?>> extends AbstractDialogView<VM> {
+
+    public class Composer extends AbstractFrameWindowView<VM>.Composer implements DemoDialogComposer {
+
+        @Override
+        public ColorPalettePopupPort openColorPalettePopup(ColorPalettePopupParams params) {
+            if (params.getWindowType() == WindowType.NESTED) {
+                var popupView = createColorPalettePopup(params);
+                var container = getParent();
+                var bounds = container.toContainerBounds(colorPicker);
+                // the container puts the popup under the control, over it if there is no room, and keeps it inside
+                container.getComposer().addPopup(popupView, BoundsAnchors.below(bounds, Spacing.getVerticalThird()));
+                return popupView.getViewModel();
+            }
+            var popupView = createColorPalettePopup(params, colorPicker.getScene().getWindow());
+            ColorPalettePopupPort port = popupView.getViewModel();
+            // a top-level popup is placed under the control in the screen coordinates
+            var screenBounds = colorPicker.localToScreen(colorPicker.getBoundsInLocal());
+            port.setX(screenBounds.getMinX());
+            port.setY(screenBounds.getMaxY() + Spacing.getVerticalThird());
+            return port;
+        }
+
+        protected ColorPalettePopupView<?> createColorPalettePopup(ColorPalettePopupParams params) {
+            return DialogsComponentFactory.createColorPalettePopup(getStylesheetRegistry(), params);
+        }
+
+        protected ColorPalettePopupView<?> createColorPalettePopup(ColorPalettePopupParams params, Window owner) {
+            return DialogsComponentFactory.createColorPalettePopup(getStylesheetRegistry(), owner, params);
+        }
+    }
 
     private final Label fooLabel = new Label("Foo");
 
@@ -39,6 +78,10 @@ public class DemoDialogView<VM extends DemoDialogViewModel<?>> extends AbstractD
     private final Label barLabel = new Label("Bar");
 
     private final TextField barTextField = new TextField();
+
+    private final Label colorLabel = new Label("Color");
+
+    private final AdvancedColorPicker colorPicker = new AdvancedColorPicker();
 
     private final GridPane gridPane = new GridPane();
 
@@ -51,9 +94,19 @@ public class DemoDialogView<VM extends DemoDialogViewModel<?>> extends AbstractD
     }
 
     @Override
+    public Composer getComposer() {
+        return (Composer) super.getComposer();
+    }
+
+    @Override
     public void requestFocus() {
         fooTextField.requestFocus();
         fooTextField.deselect();
+    }
+
+    @Override
+    protected Composer createComposer() {
+        return new DemoDialogView.Composer();
     }
 
     @Override
@@ -68,6 +121,7 @@ public class DemoDialogView<VM extends DemoDialogViewModel<?>> extends AbstractD
         gridPane.addRow(1, barLabel, barTextField);
         GridPane.setHgrow(barTextField, Priority.ALWAYS);
         barTextField.setFocusTraversable(true);
+        gridPane.addRow(2, colorLabel, colorPicker);
         VBox.setVgrow(gridPane, Priority.ALWAYS);
 
         okButton.setDefaultButton(true);
@@ -76,5 +130,17 @@ public class DemoDialogView<VM extends DemoDialogViewModel<?>> extends AbstractD
         getContentBox().getChildren().add(gridPane);
         getContentBox().setSpacing(Spacing.getVertical());
         getFocusTrap().activate();
+    }
+
+    @Override
+    protected void bind() {
+        super.bind();
+        colorPicker.valueProperty().bindBidirectional(getViewModel().colorProperty());
+    }
+
+    @Override
+    protected void addHandlers() {
+        super.addHandlers();
+        colorPicker.setOnAction((e) -> getViewModel().onColorPickerAction());
     }
 }

@@ -23,6 +23,8 @@ import com.techsenger.shellfx.core.popup.PopupView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.material.Anchors;
 import java.util.List;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
 import javafx.scene.input.InputEvent;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -179,6 +181,11 @@ public abstract class AbstractHostWindowView<VM extends AbstractHostWindowViewMo
     @Override
     public Composer getComposer() {
         return (Composer) super.getComposer();
+    }
+
+    @Override
+    public Bounds toContainerBounds(Node node) {
+        return getContentPane().sceneToLocal(node.localToScene(node.getBoundsInLocal()));
     }
 
     @Override

@@ -22,33 +22,35 @@ package com.techsenger.shellfx.demo.dialogs;
  */
 enum DialogType {
 
-    INFO,
+    ADD_BOOKMARK,
 
-    INFO_LONG,
-
-    WARNING,
-
-    ERROR,
-
-    CONFIRMATION,
-
-    NAME_VALUE,
-
-    TEXT,
-
-    TEXTS,
-
-    TEXT_CHOICE,
-
-    LONG_TEXT,
-
-    PROGRESS,
+    BOOKMARKS,
 
     COLOR_CHOOSER,
 
     COLOR_EYEDROPPER,
 
+    CONFIRMATION,
+
+    DEMO,
+
+    EDIT_BOOKMARK,
+
+    ERROR,
+
+    INFO,
+
+    INFO_LONG,
+
+    LONG_TEXT,
+
+    NAME_VALUE,
+
     OPEN_FILE,
+
+    PAGE,
+
+    PROGRESS,
 
     SAVE_FILE,
 
@@ -56,13 +58,13 @@ enum DialogType {
 
     SELECT_FOLDER,
 
-    ADD_BOOKMARK,
+    TEXT,
 
-    EDIT_BOOKMARK,
+    TEXTS,
 
-    BOOKMARKS,
+    TEXT_CHOICE,
 
-    PAGE,
+    TREE_PAGE,
 
-    TREE_PAGE
+    WARNING
 }

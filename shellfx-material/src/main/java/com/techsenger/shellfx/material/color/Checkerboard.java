@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.dialogs.color;
+package com.techsenger.shellfx.material.color;
 
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
@@ -25,18 +25,18 @@ import javafx.scene.paint.ImagePattern;
  *
  * @author Pavel Castornii
  */
-final class Checkerboard {
+public final class Checkerboard {
 
     /**
      * The side of one cell of the board.
      */
-    static final int CELL_SIZE = 6;
+    public static final int CELL_SIZE = 6;
 
     private static final Color LIGHT_COLOR = Color.web("#ffffff");
 
     private static final Color DARK_COLOR = Color.web("#cccccc");
 
-    static ImagePattern createPattern() {
+    public static ImagePattern createPattern() {
         var size = CELL_SIZE * 2;
         var image = new WritableImage(size, size);
         var writer = image.getPixelWriter();

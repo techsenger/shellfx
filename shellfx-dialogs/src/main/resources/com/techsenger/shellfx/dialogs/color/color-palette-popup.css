@@ -1,0 +1,41 @@
+/*
+ * Copyright 2024-2026 Pavel Castornii.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+    Author     : Pavel Castornii
+*/
+
+/* the distance to the separator is the spacing of the pane only */
+.color-palette-pane .separator:horizontal {
+    -fx-padding: 0;
+}
+
+.color-palette-pane .color-tile {
+    -fx-pref-width: 1.25em;
+    -fx-pref-height: 1.25em;
+    -fx-cursor: hand;
+}
+
+/* the button is as large as a tile in any density, otherwise it enlarges the cells of the user colors */
+.color-palette-pane .button.add-button {
+    -fx-min-width: 1.25em;
+    -fx-pref-width: 1.25em;
+    -fx-max-width: 1.25em;
+    -fx-min-height: 1.25em;
+    -fx-pref-height: 1.25em;
+    -fx-max-height: 1.25em;
+    -fx-padding: 0;
+}

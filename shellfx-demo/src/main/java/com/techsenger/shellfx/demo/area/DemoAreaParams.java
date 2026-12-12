@@ -19,6 +19,7 @@ package com.techsenger.shellfx.demo.area;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.core.area.AreaConfig;
 import com.techsenger.shellfx.core.area.AreaParams;
+import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 
 /**
@@ -29,12 +30,19 @@ public class DemoAreaParams extends AreaParams {
 
     private final ShellSettings settings;
 
-    public DemoAreaParams(@Nullable AreaConfig config, ShellSettings settings) {
+    private final ConfigManager configManager;
+
+    public DemoAreaParams(@Nullable AreaConfig config, ShellSettings settings, ConfigManager configManager) {
         super(config);
         this.settings = settings;
+        this.configManager = configManager;
     }
 
     public ShellSettings getSettings() {
         return settings;
+    }
+
+    public ConfigManager getConfigManager() {
+        return configManager;
     }
 }

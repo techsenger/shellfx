@@ -23,6 +23,8 @@ import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.popup.PopupView;
 import com.techsenger.shellfx.material.Anchors;
 import java.util.List;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
 
 /**
  *
@@ -184,14 +186,15 @@ public interface WindowContainerView<VM extends WindowContainerViewModel<?>> ext
          * {@link #addWindow(WindowView)} followed by {@link #setAnchors(WindowView, Anchors)}.
          *
          * @param popup the popup component to add
-         * @param anchors the distances of the popup from the edges of the container
+         * @param anchors the distances of the popup from the edges of the container, or its place beside a rectangle
          */
         void addPopup(PopupView<?> popup, Anchors anchors);
 
         /**
          * Sets the anchors of a window: the distances from the edges of the container it keeps while the container is
-         * resized. A window without anchors is floating, which is the default. It can be called before or after the
-         * window is added. Any manual positioning of the window makes it floating again.
+         * resized, or its place beside a rectangle. A window without anchors is floating, which is the default. It can
+         * be called before or after the window is added. Any manual positioning of the window makes it floating
+         * again.
          *
          * @param window the window
          * @param anchors the anchors, or {@code null} to make the window floating
@@ -209,4 +212,13 @@ public interface WindowContainerView<VM extends WindowContainerViewModel<?>> ext
 
     @Override
     Composer getComposer();
+
+    /**
+     * Returns the bounds of a node in the coordinates of the container, which is the system the anchors use, for
+     * example to place a popup beside the control it belongs to.
+     *
+     * @param node the node, which must be in the scene of the container
+     * @return the bounds, as they are now
+     */
+    Bounds toContainerBounds(Node node);
 }

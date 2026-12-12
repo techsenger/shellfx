@@ -23,6 +23,9 @@ import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.material.RequestSetter;
+import com.techsenger.shellfx.material.color.ColorModelName;
+import com.techsenger.shellfx.material.color.ModelColor;
+import com.techsenger.shellfx.material.color.SRgb;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
 import java.util.Arrays;
@@ -61,9 +64,9 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
 
     private final DoubleProperty alpha = new SimpleDoubleProperty();
 
-    private final ReadOnlyObjectWrapper<ChooserColor> color = new ReadOnlyObjectWrapper<>();
+    private final ReadOnlyObjectWrapper<ModelColor> color = new ReadOnlyObjectWrapper<>();
 
-    private final ObservableSource<ChooserColor> colorSource = new SimpleObservableSource<>();
+    private final ObservableSource<ModelColor> colorSource = new SimpleObservableSource<>();
 
     private final ReadOnlyIntegerWrapper fixedChannel = new ReadOnlyIntegerWrapper();
 
@@ -76,12 +79,12 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
         this.oldColor = params.getOldColor();
         this.models = params.getModels();
         var initialModel = findInitialModel(params.getConfig().getModel());
-        var initialColor = ChooserColor.of(oldColor, initialModel);
+        var initialColor = ColorModelUtils.toModelColor(oldColor, initialModel);
         initialModel.setValues(initialColor.getValues());
         this.model.set(initialModel);
         this.alpha.set(initialColor.getAlpha());
         this.fixedChannel.set(findFixedChannel(initialModel));
-        this.color.set(ChooserColor.of(initialModel, alpha.get()));
+        this.color.set(ColorModelUtils.toModelColor(initialModel, alpha.get()));
         // the color is kept, so the channels of the new model get its values; the view sees the new model only
         // after that
         this.model.addListener((ov, oldV, newV) -> change(() -> {
@@ -108,7 +111,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     }
 
     @Override
-    public ChooserColor getColor() {
+    public ModelColor getColor() {
         return color.get();
     }
 
@@ -119,7 +122,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
 
     @Override
     @RequestSetter
-    public void setColor(ChooserColor color) {
+    public void setColor(ModelColor color) {
         models.stream().filter((colorModel) -> colorModel.getName().equals(color.getModelName())).findFirst()
                 .ifPresent((colorModel) -> change(() -> {
                     setModel(colorModel);
@@ -129,7 +132,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     }
 
     @Override
-    public ReadOnlyObjectProperty<ChooserColor> colorProperty() {
+    public ReadOnlyObjectProperty<ModelColor> colorProperty() {
         return color.getReadOnlyProperty();
     }
 
@@ -411,7 +414,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
         return fixedChannelSource;
     }
 
-    ObservableSource<ChooserColor> colorSource() {
+    ObservableSource<ModelColor> colorSource() {
         return colorSource;
     }
 
@@ -466,7 +469,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
      */
     private void update() {
         if (!changing) {
-            color.set(ChooserColor.of(getModel(), alpha.get()));
+            color.set(ColorModelUtils.toModelColor(getModel(), alpha.get()));
             colorSource.next(color.get());
         }
     }

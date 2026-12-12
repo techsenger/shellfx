@@ -16,21 +16,38 @@
 
 package com.techsenger.shellfx.demo.dialog;
 
+import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
+import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
-import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupConfig;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupParams;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupPort;
+import com.techsenger.shellfx.dialogs.color.ColorPalettes;
+import com.techsenger.shellfx.material.color.PaletteColor;
+import java.util.List;
 import java.util.function.Consumer;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 
 /**
  *
  * @author Pavel Castornii
  */
-public class DemoDialogViewModel<C extends WindowComposer> extends AbstractDialogViewModel<C> {
+public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractDialogViewModel<C> {
 
-    public DemoDialogViewModel(DialogParams params) {
+    private final ConfigManager configManager;
+
+    private final List<PaletteColor> defaultColors = ColorPalettes.createDefaultColors();
+
+    private final ObjectProperty<@Nullable PaletteColor> color = new SimpleObjectProperty<>(defaultColors.get(0));
+
+    private @Nullable ColorPalettePopupPort colorPalette;
+
+    public DemoDialogViewModel(DemoDialogParams params) {
         super(params);
+        this.configManager = params.getConfigManager();
     }
 
     @Override
@@ -41,6 +58,31 @@ public class DemoDialogViewModel<C extends WindowComposer> extends AbstractDialo
     @Override
     public void prepareToClose(Consumer<ClosePreparationResult> resultCallback) {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    public ObjectProperty<@Nullable PaletteColor> colorProperty() {
+        return color;
+    }
+
+    /**
+     * Called by the view when the color picker is clicked: shows the palette, or closes it if it is shown.
+     */
+    protected void onColorPickerAction() {
+        var shown = colorPalette;
+        if (shown != null) {
+            shown.closeSafely();
+            return;
+        }
+        var config = configManager.getOrCreateConfig(ColorPalettePopupConfig.class, ColorPalettePopupConfig::new);
+        var params = new ColorPalettePopupParams(config, getWindowType(), getSettings(), configManager,
+                defaultColors);
+        var port = getComposer().openColorPalettePopup(params);
+        port.setColor(color.get());
+        port.setOnSubmit(color::set);
+        port.setOnClosed(() -> colorPalette = null);
+        port.setVisible(true);
+        port.requestFocus();
+        colorPalette = port;
     }
 
     @Override

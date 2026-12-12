@@ -23,6 +23,7 @@ import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
 import com.techsenger.shellfx.demo.page.PageDialogConfig;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.demo.page.PageMenuType;
@@ -214,7 +215,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
             Map.entry(DialogType.EDIT_BOOKMARK, () -> showEditBookmarkDialog()),
             Map.entry(DialogType.BOOKMARKS, () -> showBookmarksDialog()),
             Map.entry(DialogType.PAGE, () -> showPagedDialog(PageMenuType.FLAT)),
-            Map.entry(DialogType.TREE_PAGE, () -> showPagedDialog(PageMenuType.TREE))
+            Map.entry(DialogType.TREE_PAGE, () -> showPagedDialog(PageMenuType.TREE)),
+            Map.entry(DialogType.DEMO, () -> showDemoDialog())
     );
 
     public DialogsDialogViewModel(DialogsDialogParams params) {
@@ -253,6 +255,13 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     protected void onDialogClick(DialogType type) {
         var action = this.dialogActionsByType.get(type);
         action.run();
+    }
+
+    private void showDemoDialog() {
+        var params = new DemoDialogParams(null, selectedWindowType.get(), getSettings(), configManager);
+        var dialog = getComposer().openDemoDialog(params);
+        dialog.setOnResult((buttonName) -> dialog.closeSafely());
+        dialog.setVisible(true);
     }
 
     private void showColorChooserDialog() {

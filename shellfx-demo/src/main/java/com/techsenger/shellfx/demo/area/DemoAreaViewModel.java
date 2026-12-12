@@ -18,11 +18,12 @@ package com.techsenger.shellfx.demo.area;
 
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
-import com.techsenger.shellfx.core.dialog.DialogParams;
+import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.popup.OverlayScope;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.dialog.DemoDailogResultButtons;
+import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
 import com.techsenger.shellfx.layout.dockhost.DockUserPermission;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -56,11 +57,14 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
 
     private final ShellSettings settings;
 
+    private final ConfigManager configManager;
+
     private ObservableSet<DockUserPermission> dockUserPermissions;
 
     public DemoAreaViewModel(DemoAreaParams params) {
         super(params);
         this.settings = params.getSettings();
+        this.configManager = params.getConfigManager();
     }
 
     @Override
@@ -143,8 +147,9 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
     }
 
     protected void onDialogOpen(OverlayScope scope) {
-        var params = new DialogParams(null, WindowType.NESTED, settings);
-        var dialog = getComposer().openDemoDialog(scope, true, params);
+        var params = new DemoDialogParams(null, WindowType.NESTED, settings, configManager);
+        var dialog = getComposer().openDemoDialog(scope, params);
+        dialog.setResizable(true);
         dialog.setOnResult((name) -> {
             if (name == DemoDailogResultButtons.OK) {
                 dialog.closeSafely();

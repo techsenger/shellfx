@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
+import com.techsenger.shellfx.material.color.SRgb;
 import javafx.scene.paint.Color;
 
 /**

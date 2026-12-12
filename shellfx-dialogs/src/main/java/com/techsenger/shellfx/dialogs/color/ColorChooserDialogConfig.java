@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.shellfx.core.dialog.DialogConfig;
+import com.techsenger.shellfx.material.color.ColorModelName;
 import java.io.Serial;
 import java.util.HashMap;
 import java.util.Map;

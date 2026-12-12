@@ -14,47 +14,35 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.dialogs.color;
+package com.techsenger.shellfx.material.color;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
-import javafx.scene.paint.Color;
 
 /**
- * An immutable serializable color of the color chooser: the name of a color model, the values of its channels and the
+ * An immutable serializable color of a color model: the name of a color model, the values of its channels and the
  * opacity. The values are kept as given, so a color of a model that lies outside of sRGB keeps its values. The
  * color does not keep the model itself, so it is read back by a class loader that knows the class of the name.
  *
  * @author Pavel Castornii
  */
-public final class ChooserColor implements Serializable {
+public final class ModelColor implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /**
-     * Creates the chooser color of a JavaFX color in the given model.
+     * Creates a color of a color model.
      *
-     * @param color the color
-     * @param model the model whose values the color gets
-     * @return the chooser color
-     */
-    public static ChooserColor of(Color color, ColorModel model) {
-        var srgb = new SRgb(color.getRed(), color.getGreen(), color.getBlue());
-        return new ChooserColor(model.getName(), model.getValueConverter().fromRgb(srgb, null), color.getOpacity());
-    }
-
-    /**
-     * Creates the chooser color of the current values of the channels of a model, the values being copied.
-     *
-     * @param model the model
+     * @param modelName the name of the model
+     * @param values the values of the channels of the model, in the units of the channels; they are copied
      * @param alpha the opacity, from 0 to 1
-     * @return the chooser color
+     * @return the color
      */
-    public static ChooserColor of(ColorModel model, double alpha) {
-        return new ChooserColor(model.getName(), model.getValues(), alpha);
+    public static ModelColor of(ColorModelName modelName, double[] values, double alpha) {
+        return new ModelColor(modelName, values.clone(), alpha);
     }
 
     private final ColorModelName modelName;
@@ -63,7 +51,7 @@ public final class ChooserColor implements Serializable {
 
     private final double alpha;
 
-    private ChooserColor(ColorModelName modelName, double[] values, double alpha) {
+    private ModelColor(ColorModelName modelName, double[] values, double alpha) {
         this.modelName = Objects.requireNonNull(modelName);
         this.values = values;
         this.alpha = alpha;
@@ -96,7 +84,7 @@ public final class ChooserColor implements Serializable {
         if (this == obj) {
             return true;
         }
-        if (!(obj instanceof ChooserColor other)) {
+        if (!(obj instanceof ModelColor other)) {
             return false;
         }
         return modelName.equals(other.modelName) && Double.compare(alpha, other.alpha) == 0
@@ -110,7 +98,7 @@ public final class ChooserColor implements Serializable {
 
     @Override
     public String toString() {
-        return "ChooserColor{" + "model=" + modelName.getText() + ", values=" + Arrays.toString(values) + ", alpha="
+        return "ModelColor{" + "model=" + modelName.getText() + ", values=" + Arrays.toString(values) + ", alpha="
                 + alpha + '}';
     }
 }

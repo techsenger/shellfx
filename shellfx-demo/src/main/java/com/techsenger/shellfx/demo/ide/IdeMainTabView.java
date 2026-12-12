@@ -46,8 +46,8 @@ public class IdeMainTabView<VM extends IdeMainTabViewModel<?>> extends AbstractH
         }
 
         protected DemoAreaView<?> createArea() {
-            var settings = getShell().getContext().getSettings();
-            var params = new DemoAreaParams(null, settings);
+            var context = getShell().getContext();
+            var params = new DemoAreaParams(null, context.getSettings(), context.getConfigManager());
             // in the IDE application the workspace is the dock host the area is placed in
             var dockHostPort = (DockHostPort) getShell().getViewModel().getComposerAccess().getWorkspacePort();
             return DemoComponentFactory.createDemoArea(getShell(), view, dockHostPort, params);

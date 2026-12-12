@@ -70,6 +70,15 @@ public abstract class AbstractPopupView<VM extends AbstractPopupViewModel<?>> ex
         return (Popup) super.getWindow();
     }
 
+    /**
+     * Returns the window a top-level popup is shown on.
+     *
+     * @return the window, or {@code null} for a nested popup
+     */
+    protected @Nullable Window getOwner() {
+        return owner;
+    }
+
     @Override
     protected void build() {
         super.build();

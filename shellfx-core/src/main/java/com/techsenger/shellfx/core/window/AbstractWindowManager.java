@@ -27,6 +27,8 @@ import static com.techsenger.shellfx.core.window.WindowArrangement.CASCADE;
 import static com.techsenger.shellfx.core.window.WindowArrangement.TILE_HORIZONTAL;
 import static com.techsenger.shellfx.core.window.WindowArrangement.TILE_VERTICAL;
 import com.techsenger.shellfx.material.Anchors;
+import com.techsenger.shellfx.material.BoundsAnchors;
+import com.techsenger.shellfx.material.EdgeAnchors;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +44,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
 import javafx.event.EventHandler;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
@@ -94,12 +97,54 @@ public abstract class AbstractWindowManager implements WindowManager {
         // Reacts to the window being shown or hidden; kept here to be removed together with the window.
         private @Nullable ChangeListener<Boolean> visibilityListener;
 
+        // The place beside a rectangle, which the manager keeps up while the pane is laid out. Null when the window is
+        // anchored to the edges or floating.
+        private @Nullable BoundsAnchors boundsAnchors;
+
         // Centers a dialog that was added invisible, as soon as it is shown for the first time. Null when there is
         // nothing to align: the dialog was aligned already or was added visible.
         private @Nullable Runnable aligner;
 
         private WindowPane(Node... nodes) {
             super(nodes);
+        }
+
+        /**
+         * Finds where the window goes beside its rectangle: on the preferred side of it, or on the opposite side if
+         * the window does not fit on the preferred one and fits on the opposite one.
+         *
+         * @return the position, or {@code null} if the window is not placed beside a rectangle
+         */
+        private @Nullable Point2D placeBesideBounds(double width, double height, double availableWidth,
+                double availableHeight) {
+            if (boundsAnchors == null) {
+                return null;
+            }
+            // the rectangle is in the coordinates of the container, which is the parent of the pane
+            var rectangle = parentToLocal(boundsAnchors.bounds());
+            var gap = boundsAnchors.gap();
+            return switch (boundsAnchors.side()) {
+                case BOTTOM -> {
+                    var y = rectangle.getMaxY() + gap;
+                    var fits = y + height <= availableHeight || rectangle.getMinY() - gap - height < 0;
+                    yield new Point2D(rectangle.getMinX(), fits ? y : rectangle.getMinY() - gap - height);
+                }
+                case TOP -> {
+                    var y = rectangle.getMinY() - gap - height;
+                    var fits = y >= 0 || rectangle.getMaxY() + gap + height > availableHeight;
+                    yield new Point2D(rectangle.getMinX(), fits ? y : rectangle.getMaxY() + gap);
+                }
+                case RIGHT -> {
+                    var x = rectangle.getMaxX() + gap;
+                    var fits = x + width <= availableWidth || rectangle.getMinX() - gap - width < 0;
+                    yield new Point2D(fits ? x : rectangle.getMinX() - gap - width, rectangle.getMinY());
+                }
+                case LEFT -> {
+                    var x = rectangle.getMinX() - gap - width;
+                    var fits = x >= 0 || rectangle.getMaxX() + gap + width > availableWidth;
+                    yield new Point2D(fits ? x : rectangle.getMaxX() + gap, rectangle.getMinY());
+                }
+            };
         }
 
         /**
@@ -147,8 +192,9 @@ public abstract class AbstractWindowManager implements WindowManager {
             var bounds = child.getLayoutBounds();
             var width = Math.min(bounds.getWidth(), availableWidth);
             var height = Math.min(bounds.getHeight(), availableHeight);
-            var x = clamp(child.getLayoutX(), 0, availableWidth - width);
-            var y = clamp(child.getLayoutY(), 0, availableHeight - height);
+            var preferred = placeBesideBounds(width, height, availableWidth, availableHeight);
+            var x = clamp(preferred == null ? child.getLayoutX() : preferred.getX(), 0, availableWidth - width);
+            var y = clamp(preferred == null ? child.getLayoutY() : preferred.getY(), 0, availableHeight - height);
             if (x != child.getLayoutX() || y != child.getLayoutY()
                     || width != bounds.getWidth() || height != bounds.getHeight()) {
                 child.resizeRelocate(x, y, width, height);
@@ -527,7 +573,7 @@ public abstract class AbstractWindowManager implements WindowManager {
     private final Map<WindowView<?>, Anchors> anchorsByWindow = new HashMap<>();
 
     private final EventHandler<Event> eventBlocker = event -> {
-        if (!isEventTargetInsideModal(event)) {
+        if (!isEventTargetInsideModal(event) && !isEventTargetInsidePopupAboveModal(event)) {
             event.consume();
         }
     };
@@ -940,6 +986,8 @@ public abstract class AbstractWindowManager implements WindowManager {
         if (bgPane != null) {
             bgPane.setVisible(true);
             bgPane.setManaged(true);
+            // the place beside a rectangle depends on the size of the window, which is known only now
+            bgPane.requestLayout();
             // a window shown again comes to the top, as a new one does
             bgPane.toFront();
         }
@@ -983,10 +1031,14 @@ public abstract class AbstractWindowManager implements WindowManager {
         }
         var anchors = this.anchorsByWindow.get(window);
         var node = window.getNode();
-        AnchorPane.setTopAnchor(node, anchors == null ? null : anchors.getTop());
-        AnchorPane.setRightAnchor(node, anchors == null ? null : anchors.getRight());
-        AnchorPane.setBottomAnchor(node, anchors == null ? null : anchors.getBottom());
-        AnchorPane.setLeftAnchor(node, anchors == null ? null : anchors.getLeft());
+        var pane = Objects.requireNonNull(getWindowPane(window));
+        var edges = anchors instanceof EdgeAnchors edgeAnchors ? edgeAnchors : null;
+        AnchorPane.setTopAnchor(node, edges == null ? null : edges.getTop());
+        AnchorPane.setRightAnchor(node, edges == null ? null : edges.getRight());
+        AnchorPane.setBottomAnchor(node, edges == null ? null : edges.getBottom());
+        AnchorPane.setLeftAnchor(node, edges == null ? null : edges.getLeft());
+        pane.boundsAnchors = anchors instanceof BoundsAnchors boundsAnchors ? boundsAnchors : null;
+        pane.requestLayout();
     }
 
     private void doAddWindow(WindowView<?> windowView, boolean modal) {
@@ -1062,6 +1114,24 @@ public abstract class AbstractWindowManager implements WindowManager {
             return this.lastWindow;
         }
         return null;
+    }
+
+    /**
+     * Tells whether the event is aimed at a visible popup shown above the last modal component. Such a popup belongs
+     * to the modal component, as a palette opened from a modal dialog does, so it stays usable.
+     */
+    private boolean isEventTargetInsidePopupAboveModal(Event event) {
+        ChildView<?> modalComponent = getLastModal();
+        if (!(modalComponent instanceof WindowView<?> modalWindow) || !windows.contains(modalWindow)) {
+            return false;
+        }
+        for (var above : windows.subList(windows.indexOf(modalWindow) + 1, windows.size())) {
+            if (above instanceof PopupView<?> && above.getViewModel().isVisible()
+                    && isEventTargetInside(event, above.getNode())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isEventTargetInsideModal(Event event) {

@@ -17,10 +17,10 @@
 package com.techsenger.shellfx.demo.area;
 
 import com.techsenger.patternfx.mvvm.ChildComposer;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.popup.OverlayScope;
 import com.techsenger.shellfx.core.popup.PopupPort;
+import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
 import com.techsenger.shellfx.layout.dockhost.DockHostPort;
 
 /**
@@ -29,7 +29,7 @@ import com.techsenger.shellfx.layout.dockhost.DockHostPort;
  */
 public interface DemoAreaComposer extends ChildComposer {
 
-    DialogPort openDemoDialog(OverlayScope scope, boolean resizable, DialogParams params);
+    DialogPort openDemoDialog(OverlayScope scope, DemoDialogParams params);
 
     PopupPort openDemoPopup(OverlayScope scope);
 

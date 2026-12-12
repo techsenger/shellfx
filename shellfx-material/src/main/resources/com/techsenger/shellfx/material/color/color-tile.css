@@ -14,19 +14,16 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.dialogs.color;
+/*
+    Author     : Pavel Castornii
+*/
 
-import java.io.Serializable;
+.color-tile {
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+}
 
-/**
- * The values of a color in sRGB, every channel from 0 to 1. They are not the channels of the RGB model, which are
- * from 0 to 255.
- *
- * @param red the red channel
- * @param green the green channel
- * @param blue the blue channel
- * @author Pavel Castornii
- */
-public record SRgb(double red, double green, double blue) implements Serializable {
-
+.color-tile:selected {
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-width: 2px;
 }

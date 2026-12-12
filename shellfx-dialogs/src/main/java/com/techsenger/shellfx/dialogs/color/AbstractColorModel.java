@@ -17,6 +17,8 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.material.color.ColorModelName;
+import com.techsenger.shellfx.material.color.SRgb;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

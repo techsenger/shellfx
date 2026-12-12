@@ -19,6 +19,7 @@ package com.techsenger.shellfx.dialogs.color;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.material.RequestSetter;
+import com.techsenger.shellfx.material.color.ModelColor;
 import java.util.List;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.scene.paint.Color;
@@ -36,7 +37,7 @@ public interface ColorChooserDialogPort extends DialogPort {
      *
      * @return the current color
      */
-    ChooserColor getColor();
+    ModelColor getColor();
 
     /**
      * Requests to make the values of the color the values of the channels of the model of its name, which becomes the
@@ -48,9 +49,9 @@ public interface ColorChooserDialogPort extends DialogPort {
      * @param color the color
      */
     @RequestSetter
-    void setColor(ChooserColor color);
+    void setColor(ModelColor color);
 
-    ReadOnlyObjectProperty<ChooserColor> colorProperty();
+    ReadOnlyObjectProperty<ModelColor> colorProperty();
 
     /**
      * Returns the color given in the params, which is shown next to the current color for comparison.

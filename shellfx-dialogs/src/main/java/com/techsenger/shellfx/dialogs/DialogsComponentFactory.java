@@ -27,6 +27,9 @@ import com.techsenger.shellfx.dialogs.color.ColorChooserDialogViewModel;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogView;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogViewModel;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupParams;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupView;
+import com.techsenger.shellfx.dialogs.color.ColorPalettePopupViewModel;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogViewModel;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
@@ -44,6 +47,7 @@ import com.techsenger.shellfx.dialogs.text.TextDialogViewModel;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogView;
 import com.techsenger.shellfx.dialogs.text.TextsDialogViewModel;
+import javafx.stage.Window;
 
 /**
  * Creates the components of this module with their default view models and views, already initialized, so that the
@@ -269,6 +273,37 @@ public final class DialogsComponentFactory {
             ColorEyedropperDialogParams params) {
         var viewModel = new ColorEyedropperDialogViewModel<>(params);
         var view = new ColorEyedropperDialogView<>(viewModel, stylesheetRegistry);
+        view.initialize();
+        return view;
+    }
+
+    /**
+     * Creates the nested popup with the palette of colors.
+     *
+     * @param stylesheetRegistry the registry of the stylesheets
+     * @param params the params of the popup
+     * @return the initialized view
+     */
+    public static ColorPalettePopupView<?> createColorPalettePopup(StylesheetRegistry stylesheetRegistry,
+            ColorPalettePopupParams params) {
+        var viewModel = new ColorPalettePopupViewModel<>(params);
+        var view = new ColorPalettePopupView<>(viewModel, stylesheetRegistry);
+        view.initialize();
+        return view;
+    }
+
+    /**
+     * Creates the top-level popup with the palette of colors.
+     *
+     * @param stylesheetRegistry the registry of the stylesheets
+     * @param owner the window the popup belongs to
+     * @param params the params of the popup
+     * @return the initialized view
+     */
+    public static ColorPalettePopupView<?> createColorPalettePopup(StylesheetRegistry stylesheetRegistry,
+            Window owner, ColorPalettePopupParams params) {
+        var viewModel = new ColorPalettePopupViewModel<>(params);
+        var view = new ColorPalettePopupView<>(viewModel, stylesheetRegistry, owner);
         view.initialize();
         return view;
     }

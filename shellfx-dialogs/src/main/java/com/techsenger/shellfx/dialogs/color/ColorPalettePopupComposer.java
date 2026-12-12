@@ -16,21 +16,20 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
-import java.io.Serializable;
+import com.techsenger.shellfx.core.popup.PopupComposer;
 
 /**
- * The name of a color model, by which a saved color finds its model again. A client implements it with an enumeration
- * of its own models; the name is written together with the color, so the class of the enumeration must be available
- * to the class loader that reads it, and its constants must keep their names.
+ * The composer of the popup with the palette of colors.
  *
  * @author Pavel Castornii
  */
-public interface ColorModelName extends Serializable {
+public interface ColorPalettePopupComposer extends PopupComposer {
 
     /**
-     * Returns the text of the name the user sees, for example {@code RGB}.
+     * Opens the dialog that chooses a color, which belongs to the window of the popup.
      *
-     * @return the text of the name
+     * @param params the params of the dialog
+     * @return the port of the dialog, which is not visible yet
      */
-    String getText();
+    ColorChooserDialogPort openColorChooserDialog(ColorChooserDialogParams params);
 }
