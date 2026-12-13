@@ -836,7 +836,7 @@
 .density-xs .tool-bar {
     -fx-min-height: -1;
     -fx-max-height: -1;
-    -fx-padding: 1 4 2 4; /* 3 = 2(padding) + 1(bg-insetts) */
+    -fx-padding: 3 4 4 4; /* 5 = 4(padding) + 1(bg-insetts) */
     -fx-spacing: 5px; /* size m, the default; size-s and size-l only change the spacing */
     -fx-alignment: center-left;
 }
