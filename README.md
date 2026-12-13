@@ -1539,17 +1539,12 @@ application runs.
 * `BundleName` identifies a bundle, for example the bundle of a module. By convention a name is a constant of an enum.
 * `TextKey` is the address of a text: the name of the bundle and the key in that bundle. A key must be unique only
 within its bundle, so bundles of different modules do not clash.
-* `Multilingual` is what has a text for the user: `getTextKey()` tells where the text is, and `getText(bundles)`
+* `Multilingual` is what has a text for the user: `getTextKey()` tells where the text is, and `getText(registry)`
 returns the text. `ActionName` and `ActionGroupName` are `Multilingual`.
-* `TextUtils.getText(bundles, textKey)` returns the text of a key, and is what `Multilingual#getText` calls; use it for
+* `TextUtils.getText(registry, textKey)` returns the text of a key, and is what `Multilingual#getText` calls; use it for
 a `TextKey` that does not belong to an object. If there is no bundle or no such text, it returns the key in the form
 `!key!` and writes a warning to the log, so that a gap is seen in the UI and never fails a control. Take the bundle from
 the registry when you need more than the text, such as `MessageFormat`.
-
-`Multilingual` and `TextUtils` take not the registry but a function from a bundle name to the bundle, which is `null`
-if there is none. The registry hands out its own method as that function, `registry::getBundle`. This way the same call
-works everywhere, in a view model and in a control of the `material` module, which does not know the registry, and a
-test passes `name -> bundle`.
 
 * `BundleRegistry` registers a bundle under a name and returns it with `getBundle(name)`, which is `null` if there is
 no such bundle, for example because its module has been unloaded. Registering a taken name throws
@@ -1589,7 +1584,7 @@ var bundleRegistration = context.getBundleRegistry().register(EditorBundle.EDITO
 var actionRegistration = context.getActionRegistry().register(actions);
 
 // anywhere that has the context, for example in a view model
-var title = EditorAction.SAVE.getText(context.getBundleRegistry()::getBundle);
+var title = EditorAction.SAVE.getText(context.getBundleRegistry());
 
 // deactivation, in the opposite order
 actionRegistration.unregister();

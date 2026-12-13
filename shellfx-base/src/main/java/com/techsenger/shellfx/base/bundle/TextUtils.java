@@ -16,10 +16,8 @@
 
 package com.techsenger.shellfx.base.bundle;
 
-import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import java.util.MissingResourceException;
-import java.util.ResourceBundle;
-import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,14 +34,13 @@ public final class TextUtils {
     /**
      * Returns the text of a key.
      *
-     * @param bundles gives the bundle by its name or {@code null} if there is none, for example
-     *     {@code registry::getBundle}
+     * @param registry the registry of the bundles
      * @param textKey the address of the text
      * @return the text or, if there is no such bundle or text, the key in the form {@code !key!} so that the gap is
      *     seen in the UI; the gap is logged
      */
-    public static String getText(Function<BundleName, @Nullable ResourceBundle> bundles, TextKey textKey) {
-        var bundle = bundles.apply(textKey.bundleName());
+    public static String getText(BundleRegistry registry, TextKey textKey) {
+        var bundle = registry.getBundle(textKey.bundleName());
         if (bundle == null) {
             logger.warn("No bundle {} for the text {}", textKey.bundleName(), textKey.key());
         } else {

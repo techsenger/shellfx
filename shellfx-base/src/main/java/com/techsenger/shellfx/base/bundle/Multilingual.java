@@ -16,9 +16,7 @@
 
 package com.techsenger.shellfx.base.bundle;
 
-import com.techsenger.annotations.Nullable;
-import java.util.ResourceBundle;
-import java.util.function.Function;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 
 /**
  * Something that has a text for the user in the languages of the application, such as the name of an action. The
@@ -38,12 +36,11 @@ public interface Multilingual {
     /**
      * Returns the text of this object.
      *
-     * @param bundles gives the bundle by its name or {@code null} if there is none, for example
-     *     {@code registry::getBundle}
+     * @param registry the registry of the bundles
      * @return the text or, if there is no such bundle or text, the key in the form {@code !key!} so that the gap is
      *     seen in the UI; the gap is logged
      */
-    default String getText(Function<BundleName, @Nullable ResourceBundle> bundles) {
-        return TextUtils.getText(bundles, getTextKey());
+    default String getText(BundleRegistry registry) {
+        return TextUtils.getText(registry, getTextKey());
     }
 }
