@@ -180,9 +180,7 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
         buildGroupTable();
         buildBookmarkTable();
 
-        groupBox.setSpacing(Spacing.getVerticalThird());
         groupBox.setPadding(new Insets(0, Spacing.getHorizontalHalf(), 0, 0));
-        bookmarkBox.setSpacing(Spacing.getVerticalThird());
         bookmarkBox.setPadding(new Insets(0, 0, 0, Spacing.getHorizontalHalf()));
         VBox.setVgrow(groupTableView, Priority.ALWAYS);
         VBox.setVgrow(bookmarkTableView, Priority.ALWAYS);
@@ -252,8 +250,8 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
                 addBookmarkButton, removeBookmarkButton}) {
             button.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
         }
-        groupToolBar.getStyleClass().addAll(StyleClasses.BLEND, "inline", "edge-to-edge");
-        bookmarkToolBar.getStyleClass().addAll(StyleClasses.BLEND, "inline", "edge-to-edge");
+        groupToolBar.getStyleClass().addAll(StyleClasses.BLEND, StyleClasses.LOCAL);
+        bookmarkToolBar.getStyleClass().addAll(StyleClasses.BLEND, StyleClasses.LOCAL);
         addGroupButton.setTooltip(new Tooltip("Add Group"));
         removeGroupButton.setTooltip(new Tooltip("Remove Group"));
         importButton.setTooltip(new Tooltip("Import"));

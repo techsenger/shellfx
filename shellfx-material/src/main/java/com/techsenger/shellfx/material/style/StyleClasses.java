@@ -168,6 +168,12 @@ public interface StyleClasses {
     String BLEND = "blend";
 
     /**
+     * Style class for a blend tool bar that belongs to particular data, such as a table or a list, rather than to the
+     * whole dialog or tab. Such a tool bar has no line under it and only a bottom padding.
+     */
+    String LOCAL = "local";
+
+    /**
      * Use this class for Hyperlinks to make them look like labels.
      */
     String NO_URL = "no-url";

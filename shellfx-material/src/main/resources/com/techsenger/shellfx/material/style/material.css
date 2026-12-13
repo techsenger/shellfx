@@ -836,15 +836,9 @@
 .density-xs .tool-bar {
     -fx-min-height: -1;
     -fx-max-height: -1;
-    -fx-padding: 3 4 4 4; /* 5 = 4(padding) + 1(bg-insetts) */
+    -fx-padding: 1 4 2 4; /* 3 = 2(padding) + 1(bg-insetts) */
     -fx-spacing: 5px; /* size m, the default; size-s and size-l only change the spacing */
     -fx-alignment: center-left;
-}
-
-.density-s .tool-bar.inline {
-    -fx-min-height: -1;
-    -fx-max-height: -1;
-    -fx-padding: 1 0 3 0;
 }
 
 .density-s .tool-bar.size-s,
@@ -857,15 +851,11 @@
     -fx-spacing: 6px;
 }
 
-/*
-    A tool bar without the line under it (the blend tool bar shows its border color through the bottom inset) and
-    without its own padding, so the gap to the control below is set by the container.
-*/
+/* a tool bar without the line under it (the blend tool bar shows its border color through the bottom inset) */
 .density-s .tool-bar.edge-to-edge,
 .density-xs .tool-bar.edge-to-edge {
     -fx-background-color: -color-bg-default;
     -fx-background-insets: 0;
-    -fx-padding: 0;
 }
 
 .tool-bar.blend {
@@ -876,6 +866,23 @@
 .tool-bar.blend > .container > .menu-button,
 .tool-bar.blend > .container > .split-menu-button {
   -color-button-bg: -color-bg-default;
+}
+
+/* a blend tool bar is a part of the content, so it has more room above and below its controls */
+.density-s .tool-bar.blend,
+.density-xs .tool-bar.blend {
+    -fx-padding: 3 4 4 4; /* 5 = 4(padding) + 1(bg-insetts) */
+}
+
+/*
+    A blend tool bar that belongs to particular data, such as a table or a list: it has no line, and its bottom
+    padding is the whole gap to the data.
+*/
+.density-s .tool-bar.blend.local,
+.density-xs .tool-bar.blend.local {
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-padding: 0 0 3 0;
 }
 
 /*

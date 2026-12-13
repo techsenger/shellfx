@@ -153,6 +153,9 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             this.locationBar = view;
             getModifiableChildren().add(view);
             HBox.setHgrow(view.getNode(), Priority.ALWAYS);
+            // the tool bars have 1px more padding at the bottom for their bottom line, so their buttons are centered
+            // 0.5px above the center of the row, and the location bar is centered the same way
+            HBox.setMargin(view.getNode(), new Insets(0, 0, 1, 0));
             locationBox.getChildren().add(1, view.getNode());
         }
 
