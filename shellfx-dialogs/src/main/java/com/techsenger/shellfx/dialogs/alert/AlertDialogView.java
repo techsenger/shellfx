@@ -25,7 +25,6 @@ import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.icon.IconViewBox;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.toolkit.fx.utils.NodeUtils;
-import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -39,22 +38,16 @@ public class AlertDialogView<VM extends AlertDialogViewModel<?>> extends Abstrac
 
     private final IconViewBox messageIconViewBox = new IconViewBox();
 
-    private final Label messageLabel = new Label();
+    // At least as high as the icon, so a shorter text is centered against it and a higher one starts at its top.
+    private final Label messageLabel = new Label() {
 
-    private final HBox messageBox = new HBox(messageIconViewBox, messageLabel) {
-
-         @Override
-        protected void layoutChildren() {
-            super.layoutChildren();
-            double labelHeight = messageLabel.prefHeight(-1);
-            double iconHeight = messageIconViewBox.prefHeight(-1);
-            if (labelHeight >= iconHeight) {
-                setAlignment(Pos.TOP_LEFT);
-            } else {
-                setAlignment(Pos.CENTER_LEFT);
-            }
+        @Override
+        protected double computeMinHeight(double width) {
+            return Math.max(super.computeMinHeight(width), messageIconViewBox.prefHeight(-1));
         }
     };
+
+    private final HBox messageBox = new HBox(messageIconViewBox, messageLabel);
 
     private final ResultButton okButton = new ResultButton(AlertDialogButtons.OK, "OK");
 
