@@ -878,12 +878,6 @@
   -color-button-bg: -color-bg-default;
 }
 
-/* a blend tool bar is a part of the content, so it has more room above and below its controls */
-.density-s .tool-bar.blend,
-.density-xs .tool-bar.blend {
-    -fx-padding: 3 4 4 4; /* 5 = 4(padding) + 1(bg-insetts) */
-}
-
 /*
     StatusBar
 */

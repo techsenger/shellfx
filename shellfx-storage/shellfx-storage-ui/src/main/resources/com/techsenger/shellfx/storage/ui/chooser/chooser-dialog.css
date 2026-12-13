@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+/* the gap between the tool bars and the location bar is the same as between the buttons of a tool bar */
+.chooser-dialog .location-box {
+    -fx-spacing: 5px;
+}
+
 .chooser-dialog .split-pane {
     -fx-background-color: transparent;
 }
