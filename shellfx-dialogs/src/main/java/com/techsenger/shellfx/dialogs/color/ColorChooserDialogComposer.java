@@ -16,9 +16,7 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
-import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.core.window.WindowComposer;
-import com.techsenger.shellfx.core.window.WindowPort;
 
 /**
  * The composer of the color chooser dialog.
@@ -35,14 +33,4 @@ public interface ColorChooserDialogComposer extends WindowComposer {
      * @return the port of the eyedropper
      */
     ColorEyedropperDialogPort openEyedropperDialog(ColorEyedropperDialogParams params);
-
-    /**
-     * Returns the window of the palette that has opened the chooser, which is hidden together with the chooser while
-     * the user picks a color.
-     *
-     * @return the window of the palette, or {@code null} if the chooser was not opened from a palette
-     */
-    @Nullable WindowPort getPaletteDialogPort();
-
-    void setPaletteDialogPort(@Nullable WindowPort paletteDialogPort);
 }

@@ -21,7 +21,6 @@ import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
-import com.techsenger.shellfx.core.window.WindowPort;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
@@ -83,23 +82,11 @@ public class ColorChooserDialogView<VM extends ColorChooserDialogViewModel<?>> e
 
     public class Composer extends AbstractFrameWindowView<VM>.Composer implements ColorChooserDialogComposer {
 
-        private @Nullable WindowPort paletteDialogPort;
-
         @Override
         public ColorEyedropperDialogPort openEyedropperDialog(ColorEyedropperDialogParams params) {
             var eyedropper = createEyedropperDialog(params);
             addDialog(eyedropper);
             return eyedropper.getViewModel();
-        }
-
-        @Override
-        public @Nullable WindowPort getPaletteDialogPort() {
-            return paletteDialogPort;
-        }
-
-        @Override
-        public void setPaletteDialogPort(@Nullable WindowPort paletteDialogPort) {
-            this.paletteDialogPort = paletteDialogPort;
         }
 
         protected ColorEyedropperDialogView<?> createEyedropperDialog(ColorEyedropperDialogParams params) {

@@ -914,9 +914,8 @@ that a client implements with an enumeration of its models, as `DefaultColorMode
 model, its channels get the values derived from sRGB, so the color does not change; the opacity does not depend on the
 model.
 
-The button of the eyedropper hides the chooser, and the palette that has opened it if it was given to the composer, and
-opens the [ColorEyedropperDialog](#dialog-color-eyedropper) of the same window type on the screen under the cursor. The
-picked color becomes the current color, keeping its opacity.
+The button of the eyedropper hides the chooser and opens the [ColorEyedropperDialog](#dialog-color-eyedropper) of the
+same window type on the screen under the cursor. The picked color becomes the current color, keeping its opacity.
 
 The chooser keeps the last model and, for every model, the fixed channel in `ColorChooserDialogConfig` (RGB and the
 first fixable channel by default). The eyedropper has its own config (`ColorEyedropperDialogConfig`), which the chooser

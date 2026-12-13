@@ -333,19 +333,15 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     }
 
     /**
-     * Starts picking a color from the screen: hides the chooser and the palette that has opened it, so that they are
-     * not in the snapshot. The eyedropper is opened by {@code onPickReady} once they have disappeared from the screen.
+     * Starts picking a color from the screen: hides the chooser, so that it is not in the snapshot. The eyedropper is
+     * opened by {@code onPickReady} once the chooser has disappeared from the screen.
      */
     protected void onPickStarted() {
         setVisible(false);
-        var paletteDialogPort = getComposer().getPaletteDialogPort();
-        if (paletteDialogPort != null) {
-            paletteDialogPort.setVisible(false);
-        }
     }
 
     /**
-     * Opens the color eyedropper; when it is closed, the chooser and the palette are shown again and the picked color,
+     * Opens the color eyedropper; when it is closed, the chooser is shown again and the picked color,
      * if any, becomes the current color with the same opacity.
      *
      * @param screen the screen whose snapshot the eyedropper shows at the start
@@ -428,10 +424,6 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
 
     private void finishPick(ColorEyedropperDialogPort eyedropper, @Nullable Color picked) {
         eyedropper.closeSafely();
-        var paletteDialogPort = getComposer().getPaletteDialogPort();
-        if (paletteDialogPort != null) {
-            paletteDialogPort.setVisible(true);
-        }
         setVisible(true);
         if (picked != null) {
             getModel().setSrgb(new SRgb(picked.getRed(), picked.getGreen(), picked.getBlue()));
