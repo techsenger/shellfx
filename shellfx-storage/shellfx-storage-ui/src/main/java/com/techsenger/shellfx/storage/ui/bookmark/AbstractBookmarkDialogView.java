@@ -18,10 +18,12 @@ package com.techsenger.shellfx.storage.ui.bookmark;
 
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.toolkit.fx.value.ValueUtils;
 import java.util.function.Function;
 import javafx.beans.binding.Bindings;
@@ -62,15 +64,15 @@ public abstract class AbstractBookmarkDialogView<VM extends AbstractBookmarkDial
         };
     }
 
-    private final Label groupLabel = new Label("Group");
+    private final Label groupLabel = new Label();
 
     private final ComboBox<StorageFile> groupComboBox = new ComboBox<>();
 
-    private final Label nameLabel = new Label("Name");
+    private final Label nameLabel = new Label();
 
     private final TextField nameTextField = new TextField();
 
-    private final Label uriLabel = new Label("URI");
+    private final Label uriLabel = new Label();
 
     private final TextField uriTextField = new TextField();
 
@@ -83,12 +85,16 @@ public abstract class AbstractBookmarkDialogView<VM extends AbstractBookmarkDial
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        groupLabel.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.GROUP));
+        nameLabel.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.NAME));
+        uriLabel.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.URI));
         groupLabel.setMinWidth(Label.USE_PREF_SIZE);
         nameLabel.setMinWidth(Label.USE_PREF_SIZE);
         uriLabel.setMinWidth(Label.USE_PREF_SIZE);
         groupComboBox.setItems(getViewModel().getGroups());
         groupComboBox.setConverter(converter(StorageFile::getName));
-        groupComboBox.setPromptText("Select a group");
+        groupComboBox.setPromptText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.SELECT_GROUP));
         groupComboBox.setMaxWidth(Double.MAX_VALUE);
         gridPane.addRow(0, groupLabel, groupComboBox);
         gridPane.addRow(1, nameLabel, nameTextField);

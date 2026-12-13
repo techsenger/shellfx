@@ -16,10 +16,13 @@
 
 package com.techsenger.shellfx.devtools.event;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
 import com.techsenger.shellfx.devtools.DevToolsComponentFactory;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import jfx.incubator.scene.control.richtext.RichTextArea;
@@ -48,7 +51,9 @@ public class EventTabView<VM extends EventTabViewModel<?>> extends AbstractTabVi
         }
 
         protected EventToolBarView<?> createToolBar() {
-            var params = new EventToolBarParams(getViewModel().getConfig().getToolBar(), getViewModel(), "Message");
+            var params = new EventToolBarParams(getViewModel().getConfig().getToolBar(),
+                    getShell().getContext().getBundleRegistry(), FindTrigger.ON_TYPE, getViewModel(),
+                    I18nUtils.getText(getShell().getContext().getBundleRegistry(), DevtoolsBundle.Event.MESSAGE));
             return DevToolsComponentFactory.createEventToolBar(params);
         }
     }

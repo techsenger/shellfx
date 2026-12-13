@@ -18,7 +18,10 @@ package com.techsenger.shellfx.demo.styles;
 
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.icon.FontIcon;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
@@ -56,6 +59,7 @@ import javafx.scene.control.TreeView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 
 /**
  *
@@ -88,7 +92,7 @@ final class NodeFactory {
         return b;
     }
 
-    static ToolBar createToolBar(String buttonStyleClass) {
+    static ToolBar createToolBar(BundleRegistry registry, String buttonStyleClass) {
         var toolbar = new ToolBar();
         toolbar.getStyleClass().add(buttonStyleClass);
         toolbar.getItems().addAll(
@@ -97,10 +101,13 @@ final class NodeFactory {
                 createButton(DevToolsIcons.REFRESH, buttonStyleClass),
                 createButton("Test pqjy", buttonStyleClass),
                 createToggleButton(DevToolsIcons.TOOLS, buttonStyleClass),
-                createMenuButton(DevToolsIcons.VIEW, buttonStyleClass),
+                createMenuButton(registry, DevToolsIcons.VIEW, buttonStyleClass),
                 new Separator(Orientation.VERTICAL),
-                sized(createTextField("Search"), buttonStyleClass),
-                sized(createComboBox(List.of("One", "Two", "Three")), buttonStyleClass));
+                sized(createTextField(I18nUtils.getText(registry, DemoBundle.Styles.SEARCH)), buttonStyleClass),
+                sized(createComboBox(List.of(I18nUtils.getText(registry, DemoBundle.Styles.ONE),
+                        I18nUtils.getText(registry, DemoBundle.Styles.TWO),
+                        I18nUtils.getText(registry, DemoBundle.Styles.THREE))),
+                        buttonStyleClass));
 
         return toolbar;
     }
@@ -109,17 +116,19 @@ final class NodeFactory {
      * Creates a row of three tab panes in the sizes L, M and S, each with a tab with an icon and a text, a tab with
      * only a text and a tab with only an icon.
      */
-    static HBox createTabPaneRow(boolean slanted) {
+    static HBox createTabPaneRow(BundleRegistry registry, boolean slanted) {
         var row = new HBox(Spacing.getHorizontal());
         for (var sizeClass : List.of(StyleClasses.SIZE_L, StyleClasses.SIZE_M, StyleClasses.SIZE_S)) {
             var tabPane = slanted ? new SlantedTabPanePro() : new TabPanePro();
             tabPane.getStyleClass().addAll(sizeClass, Styles.BORDERED);
-            var iconAndTextTab = new Tab("Files", new Label("Icon and text"));
+            var iconAndTextTab = new Tab(I18nUtils.getText(registry, DemoBundle.Styles.FILES),
+                    new StackPane(new Label(I18nUtils.getText(registry, DemoBundle.Styles.ICON_AND_TEXT))));
             iconAndTextTab.setGraphic(new FontIconView(DemoIcons.ROCKET));
             var iconTab = new Tab();
-            iconTab.setContent(new Label("Icon"));
+            iconTab.setContent(new StackPane(new Label(I18nUtils.getText(registry, DemoBundle.Styles.ICON))));
             iconTab.setGraphic(new FontIconView(DevToolsIcons.TOOLS));
-            tabPane.getTabs().addAll(iconAndTextTab, new Tab("Text", new Label("Text")), iconTab);
+            tabPane.getTabs().addAll(iconAndTextTab, new Tab(I18nUtils.getText(registry, DemoBundle.Styles.TEXT),
+                    new StackPane(new Label(I18nUtils.getText(registry, DemoBundle.Styles.TEXT)))), iconTab);
             HBox.setHgrow(tabPane, Priority.ALWAYS);
             tabPane.setMaxWidth(Double.MAX_VALUE);
             tabPane.setMinHeight(DATA_NODE_MAX_HEIGHT);
@@ -178,8 +187,8 @@ final class NodeFactory {
         return listView;
     }
 
-    static TreeView<Person> createTreeView(List<Person> persons) {
-        TreeView<Person> treeView = new TreeView<>(createTreeRoot(persons));
+    static TreeView<Person> createTreeView(BundleRegistry registry, List<Person> persons) {
+        TreeView<Person> treeView = new TreeView<>(createTreeRoot(registry, persons));
         treeView.setShowRoot(false);
         treeView.setCellFactory(tv -> new TreeCell<>() {
             @Override
@@ -201,17 +210,20 @@ final class NodeFactory {
         return treeView;
     }
 
-    static TableView<Person> createTable(List<Person> persons) {
+    static TableView<Person> createTable(BundleRegistry registry, List<Person> persons) {
         TableView<Person> table = new TableView<>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
 
-        TableColumn<Person, String> colFirst = new TableColumn<>("First Name");
+        TableColumn<Person, String> colFirst = new TableColumn<>(I18nUtils.getText(registry,
+                DemoBundle.Styles.FIRST_NAME));
         colFirst.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getFirstName()));
 
-        TableColumn<Person, String> colLast = new TableColumn<>("Last Name");
+        TableColumn<Person, String> colLast = new TableColumn<>(I18nUtils.getText(registry,
+                DemoBundle.Styles.LAST_NAME));
         colLast.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getLastName()));
 
-        TableColumn<Person, String> colGender = new TableColumn<>("Gender");
+        TableColumn<Person, String> colGender = new TableColumn<>(I18nUtils.getText(registry,
+                DemoBundle.Styles.GENDER));
         colGender.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getGender()));
 
         table.getColumns().addAll(colFirst, colLast, colGender);
@@ -224,20 +236,23 @@ final class NodeFactory {
         return table;
     }
 
-    static TreeTableView<Person> createTreeTable(List<Person> persons) {
-        var firstNameCol = new TreeTableColumn<Person, String>("First Name");
+    static TreeTableView<Person> createTreeTable(BundleRegistry registry, List<Person> persons) {
+        var firstNameCol = new TreeTableColumn<Person, String>(
+                I18nUtils.getText(registry, DemoBundle.Styles.FIRST_NAME));
         firstNameCol.setCellValueFactory(p ->
             new SimpleStringProperty(p.getValue().getValue().getFirstName()));
 
-        var lastNameCol = new TreeTableColumn<Person, String>("Last Name");
+        var lastNameCol = new TreeTableColumn<Person, String>(
+                I18nUtils.getText(registry, DemoBundle.Styles.LAST_NAME));
         lastNameCol.setCellValueFactory(p ->
             new SimpleStringProperty(p.getValue().getValue().getLastName()));
 
-        var genderCol = new TreeTableColumn<Person, String>("Gender");
+        var genderCol = new TreeTableColumn<Person, String>(
+                I18nUtils.getText(registry, DemoBundle.Styles.GENDER));
         genderCol.setCellValueFactory(p ->
             new SimpleStringProperty(p.getValue().getValue().getGender()));
 
-        var root = createTreeRoot(persons);
+        var root = createTreeRoot(registry, persons);
         var treeTable = new TreeTableView<>(root);
         treeTable.setShowRoot(false);
         treeTable.getColumns().addAll(firstNameCol, lastNameCol, genderCol);
@@ -248,10 +263,13 @@ final class NodeFactory {
         return treeTable;
     }
 
-    private static TreeItem<Person> createTreeRoot(List<Person> persons) {
+    private static TreeItem<Person> createTreeRoot(BundleRegistry registry, List<Person> persons) {
         var root = new TreeItem<Person>();
 
-        var titles = List.of("Software Developer", "Designer", "Manager", "Analyst");
+        var titles = List.of(I18nUtils.getText(registry, DemoBundle.Styles.DEVELOPER),
+                I18nUtils.getText(registry, DemoBundle.Styles.DESIGNER),
+                I18nUtils.getText(registry, DemoBundle.Styles.MANAGER),
+                I18nUtils.getText(registry, DemoBundle.Styles.ANALYST));
         int[] splits = {3, 3, 3, 1};
         int index = 0;
         for (int i = 0; i < titles.size(); i++) {
@@ -308,24 +326,26 @@ final class NodeFactory {
         return button;
     }
 
-    private static MenuButton createMenuButton(FontIcon<?> icon, String styleClass) {
+    private static MenuButton createMenuButton(BundleRegistry registry, FontIcon<?> icon, String styleClass) {
         var button = new MenuButton(null, new FontIconView(icon));
         button.getStyleClass().add(Styles.FLAT);
         if (styleClass != null) {
             button.getStyleClass().add(styleClass);
         }
-        var items = IntStream.range(0, 5).mapToObj(i -> new MenuItem("Item " + i)).toList();
+        var itemText = I18nUtils.getText(registry, DemoBundle.Styles.ITEM);
+        var items = IntStream.range(0, 5).mapToObj(i -> new MenuItem(String.format(itemText, i))).toList();
         button.getItems().addAll(items);
         return button;
     }
 
-    private static MenuButton createMenuButton(String text, @Nullable String styleClass) {
+    private static MenuButton createMenuButton(BundleRegistry registry, String text, @Nullable String styleClass) {
         var button = new MenuButton(text);
         button.getStyleClass().addAll(Styles.FLAT);
         if (styleClass != null) {
             button.getStyleClass().add(styleClass);
         }
-        var items = IntStream.range(0, 5).mapToObj(i -> new MenuItem("Item " + i)).toList();
+        var itemText = I18nUtils.getText(registry, DemoBundle.Styles.ITEM);
+        var items = IntStream.range(0, 5).mapToObj(i -> new MenuItem(String.format(itemText, i))).toList();
         button.getItems().addAll(items);
         return button;
     }

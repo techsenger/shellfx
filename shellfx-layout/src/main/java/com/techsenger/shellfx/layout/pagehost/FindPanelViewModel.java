@@ -18,7 +18,6 @@ package com.techsenger.shellfx.layout.pagehost;
 
 import com.techsenger.patternfx.mvvm.ChildComposer;
 import com.techsenger.shellfx.shared.find.AbstractFindViewModel;
-import com.techsenger.shellfx.shared.find.FindTrigger;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -30,7 +29,7 @@ public class FindPanelViewModel<C extends ChildComposer> extends AbstractFindVie
     private final FindPageHostPort pageHost;
 
     public FindPanelViewModel(FindPanelParams params) {
-        super(params, FindTrigger.ON_TYPE);
+        super(params);
         this.pageHost = params.getPageHost();
     }
 

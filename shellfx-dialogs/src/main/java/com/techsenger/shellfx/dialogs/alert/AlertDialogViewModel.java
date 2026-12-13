@@ -16,7 +16,9 @@
 
 package com.techsenger.shellfx.dialogs.alert;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.icon.Icon;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
@@ -25,6 +27,7 @@ import static com.techsenger.shellfx.dialogs.alert.AlertDialogType.CONFIRMATION;
 import static com.techsenger.shellfx.dialogs.alert.AlertDialogType.ERROR;
 import static com.techsenger.shellfx.dialogs.alert.AlertDialogType.INFO;
 import static com.techsenger.shellfx.dialogs.alert.AlertDialogType.WARNING;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
 import java.util.function.Consumer;
 import javafx.beans.property.ObjectProperty;
@@ -48,6 +51,10 @@ public class AlertDialogViewModel<C extends WindowComposer> extends AbstractDial
     public AlertDialogViewModel(AlertDialogParams params) {
         super(params);
         this.dialogType = params.getDialogType();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -105,19 +112,19 @@ public class AlertDialogViewModel<C extends WindowComposer> extends AbstractDial
         super.postInitialize();
         switch (dialogType) {
             case INFO:
-                setTitle("Info");
+                setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Alert.INFO_TITLE));
                 setMessageIcon(DialogIcons.INFO);
             break;
             case ERROR:
-                setTitle("Error");
+                setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Alert.ERROR_TITLE));
                 setMessageIcon(DialogIcons.ERROR);
             break;
             case WARNING:
-                setTitle("Warning");
+                setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Alert.WARNING_TITLE));
                 setMessageIcon(DialogIcons.WARNING);
             break;
             case CONFIRMATION:
-                setTitle("Confirm");
+                setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Alert.CONFIRM_TITLE));
                 setMessageIcon(DialogIcons.QUESTION);
                 break;
             default:

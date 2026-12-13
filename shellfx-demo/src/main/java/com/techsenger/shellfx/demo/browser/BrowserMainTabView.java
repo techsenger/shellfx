@@ -16,11 +16,13 @@
 
 package com.techsenger.shellfx.demo.browser;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.tab.AbstractHostTabView;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.area.DemoAreaParams;
 import com.techsenger.shellfx.demo.area.DemoAreaView;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.layout.dockhost.DockHostView;
 import com.techsenger.shellfx.layout.dockhost.ModelNodeBuilder;
 import com.techsenger.shellfx.layout.dockhost.TabDockView;
@@ -55,7 +57,8 @@ public class BrowserMainTabView<VM extends BrowserMainTabViewModel<?>> extends A
         @Override
         public void compose() {
             super.compose();
-            this.dockHost = DemoComponentFactory.createDockHost(getViewModel().getConfig().getDockHost());
+            this.dockHost = DemoComponentFactory.createDockHost(getShell().getContext().getBundleRegistry(),
+                    getViewModel().getConfig().getDockHost());
             getModifiableChildren().add(dockHost);
             view.getContentBox().getChildren().add(dockHost.getNode());
             addFooter();
@@ -77,14 +80,16 @@ public class BrowserMainTabView<VM extends BrowserMainTabViewModel<?>> extends A
 
         protected DemoAreaView<?> createDemoArea() {
             var context = getShell().getContext();
-            var params = new DemoAreaParams(null, context.getSettings(), context.getConfigManager());
+            var params = new DemoAreaParams(null, context.getSettings(), context.getBundleRegistry(),
+                    context.getConfigManager());
             return DemoComponentFactory.createDemoArea(getShell(), view, dockHost.getViewModel(), params);
         }
 
         private void addFooter() {
             var lastArea = dockHost.getComposer().getBottomBar().getLastArea();
-            var hBox = new HBox(new Label("Label 1"), new Separator(Orientation.VERTICAL),
-                    new Label("Label 2"));
+            var labelText = I18nUtils.getText(getShell().getContext().getBundleRegistry(), DemoBundle.Browser.LABEL);
+            var hBox = new HBox(new Label(String.format(labelText, 1)), new Separator(Orientation.VERTICAL),
+                    new Label(String.format(labelText, 2)));
             hBox.setRotate(-180);
             hBox.setAlignment(Pos.CENTER_LEFT);
             hBox.setPadding(new Insets(0, 10, 0, 0));
@@ -124,6 +129,5 @@ public class BrowserMainTabView<VM extends BrowserMainTabViewModel<?>> extends A
         var toolbar = new ToolBar(removeButton, addButton);
         toolbar.getStyleClass().add(StyleClasses.BLEND);
         getContentBox().getChildren().add(toolbar);
-
     }
 }

@@ -16,7 +16,9 @@
 
 package com.techsenger.shellfx.storage.ui.bookmark;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 
 /**
  * Asks for the group, the name and the URI of a new bookmark of a directory, filled in from the directory. It changes
@@ -34,7 +36,7 @@ public class AddBookmarkDialogViewModel<C extends WindowComposer> extends Abstra
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Add Bookmark");
+        setTitle(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.ADD_TITLE));
         setRightButtons(AddBookmarkDialogButtons.CANCEL, AddBookmarkDialogButtons.ADD);
         setButtonDefault(AddBookmarkDialogButtons.ADD, true);
         updateAddDisabled();

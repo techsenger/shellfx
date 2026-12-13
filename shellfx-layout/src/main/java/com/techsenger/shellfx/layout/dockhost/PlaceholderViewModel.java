@@ -16,7 +16,7 @@
 
 package com.techsenger.shellfx.layout.dockhost;
 
-import com.techsenger.shellfx.core.area.AreaParams;
+import com.techsenger.shellfx.layout.tabhost.TabHostParams;
 
 /**
  *
@@ -24,7 +24,7 @@ import com.techsenger.shellfx.core.area.AreaParams;
  */
 class PlaceholderViewModel<C extends TabDockComposer> extends TabDockViewModel<C> {
 
-    PlaceholderViewModel(AreaParams params) {
+    PlaceholderViewModel(TabHostParams params) {
         super(params);
     }
 }

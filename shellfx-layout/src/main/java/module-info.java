@@ -33,7 +33,9 @@ module com.techsenger.shellfx.layout {
 
     exports com.techsenger.shellfx.layout;
     exports com.techsenger.shellfx.layout.dockhost;
+    exports com.techsenger.shellfx.layout.i18n;
     exports com.techsenger.shellfx.layout.pagehost;
+    exports com.techsenger.shellfx.layout.registrars;
     exports com.techsenger.shellfx.layout.style;
     exports com.techsenger.shellfx.layout.tabhost;
 }

@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
@@ -57,7 +58,7 @@ final class StylesheetManager {
         int lastSlash = url.lastIndexOf('/');
         var fileName = url.substring(lastSlash + 1);
         fileName = fileName.substring(0, fileName.length() - 4);
-        fileName = fileName + "-" + theme.name().toLowerCase().replace("_", "-") + ".css";
+        fileName = fileName + "-" + theme.name().toLowerCase(Locale.ROOT).replace("_", "-") + ".css";
         var newUrl = url.substring(0, lastSlash + 1) + fileName;
         return newUrl;
     }

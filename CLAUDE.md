@@ -37,7 +37,7 @@ Modules and their dependency direction (all depend on `shellfx-material`, which 
 the UI-free foundation with no in-repo dependencies; `core` builds on both):
 
 ```
-base      (no UI: `base.registry`, `base.registrar`, `base.bundle`; no in-repo dependencies)
+base      (no UI: `base.registry`, `base.registrar`, `base.i18n`; no in-repo dependencies)
 material  (base UI elements, depends on base)
   ├── core      (depends on base; Shell, Window, Tab, Page, Dialog, Popup, registries, settings)
   ├── shared    (depends on core; FindBase/FindPanel, NavigationHistory used by other modules)

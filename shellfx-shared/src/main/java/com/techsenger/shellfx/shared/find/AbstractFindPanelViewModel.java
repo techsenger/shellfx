@@ -18,7 +18,6 @@ package com.techsenger.shellfx.shared.find;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.patternfx.mvvm.ChildComposer;
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import java.util.Objects;
 import javafx.beans.property.BooleanProperty;
@@ -45,8 +44,8 @@ public abstract class AbstractFindPanelViewModel<C extends ChildComposer, R exte
 
     private Runnable onCloseRequest;
 
-    public AbstractFindPanelViewModel(AreaParams params, FindTrigger findTrigger) {
-        super(params, findTrigger);
+    public AbstractFindPanelViewModel(FindParams params) {
+        super(params);
     }
 
     @Override

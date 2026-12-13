@@ -18,6 +18,7 @@ package com.techsenger.shellfx.storage.ui.bookmark;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
@@ -82,6 +83,10 @@ public abstract class AbstractBookmarkDialogViewModel<C extends WindowComposer> 
         this.directory = params.getDirectory();
         this.uri.set(directory.getUri().toString());
         refreshGroups();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override

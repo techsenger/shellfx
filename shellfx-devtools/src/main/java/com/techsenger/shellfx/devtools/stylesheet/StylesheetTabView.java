@@ -24,6 +24,7 @@ import com.techsenger.shellfx.devtools.shared.ToolBarPort;
 import com.techsenger.shellfx.devtools.shared.ToolBarView;
 import com.techsenger.shellfx.devtools.shared.ToolBarViewModel;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -56,7 +57,8 @@ public class StylesheetTabView<VM extends StylesheetTabViewModel<?>> extends Abs
         }
 
         protected ToolBarView<?> createToolBar() {
-            var params = new ToolBarParams(getViewModel().getConfig().getToolBar(), getViewModel(),
+            var params = new ToolBarParams(getViewModel().getConfig().getToolBar(),
+                    getShell().getContext().getBundleRegistry(), FindTrigger.ON_TYPE, getViewModel(),
                     "NodeClass / StyleClass / ID");
             var viewModel = new ToolBarViewModel<ChildComposer>(params);
             var toolBarView = new ToolBarView<>(viewModel);

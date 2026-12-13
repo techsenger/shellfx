@@ -18,6 +18,7 @@ package com.techsenger.shellfx.storage.ui.bookmark;
 
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.icon.FontIcon;
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
@@ -37,6 +38,7 @@ import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import com.techsenger.toolkit.fx.Spacer;
 import com.techsenger.toolkit.fx.value.ValueUtils;
@@ -119,9 +121,9 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
 
     private final TableColumn<StorageFile, StorageFile> groupIconColumn = new TableColumn<>();
 
-    private final TableColumn<StorageFile, String> groupNameColumn = new TableColumn<>("Group");
+    private final TableColumn<StorageFile, String> groupNameColumn = new TableColumn<>();
 
-    private final TableColumn<StorageFile, Integer> countColumn = new TableColumn<>("Count");
+    private final TableColumn<StorageFile, Integer> countColumn = new TableColumn<>();
 
     private final VBox groupBox = new VBox(groupToolBar, groupTableView);
 
@@ -135,15 +137,15 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
 
     private final TableColumn<StorageFile, StorageFile> bookmarkIconColumn = new TableColumn<>();
 
-    private final TableColumn<StorageFile, String> bookmarkNameColumn = new TableColumn<>("Bookmark");
+    private final TableColumn<StorageFile, String> bookmarkNameColumn = new TableColumn<>();
 
-    private final TableColumn<StorageFile, String> uriColumn = new TableColumn<>("Location");
+    private final TableColumn<StorageFile, String> uriColumn = new TableColumn<>();
 
     private final VBox bookmarkBox = new VBox(bookmarkToolBar, bookmarkTableView);
 
     private final SplitPane splitPane = new SplitPane(groupBox, bookmarkBox);
 
-    private final ResultButton closeButton = new ResultButton(BookmarksDialogButtons.CLOSE, "Close");
+    private final ResultButton closeButton = new ResultButton(BookmarksDialogButtons.CLOSE);
 
     private final ShellContext context;
 
@@ -176,6 +178,12 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        groupNameColumn.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.GROUP));
+        countColumn.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.COUNT));
+        bookmarkNameColumn.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.BOOKMARK));
+        uriColumn.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.LOCATION));
+        closeButton.setText(I18nUtils.getText(registry, StorageUiBundle.CLOSE));
         buildToolBars();
         buildGroupTable();
         buildBookmarkTable();
@@ -246,18 +254,20 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
     }
 
     private void buildToolBars() {
+        var registry = getViewModel().getBundleRegistry();
         for (var button : new Button[] {addGroupButton, removeGroupButton, importButton, exportButton,
                 addBookmarkButton, removeBookmarkButton}) {
             button.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_M);
         }
         groupToolBar.getStyleClass().addAll(StyleClasses.BLEND, StyleClasses.LOCAL);
         bookmarkToolBar.getStyleClass().addAll(StyleClasses.BLEND, StyleClasses.LOCAL);
-        addGroupButton.setTooltip(new Tooltip("Add Group"));
-        removeGroupButton.setTooltip(new Tooltip("Remove Group"));
-        importButton.setTooltip(new Tooltip("Import"));
-        exportButton.setTooltip(new Tooltip("Export"));
-        addBookmarkButton.setTooltip(new Tooltip("Add Bookmark"));
-        removeBookmarkButton.setTooltip(new Tooltip("Remove Bookmark"));
+        addGroupButton.setTooltip(new Tooltip(I18nUtils.getText(registry, StorageUiBundle.Bookmark.ADD_GROUP)));
+        removeGroupButton.setTooltip(new Tooltip(I18nUtils.getText(registry, StorageUiBundle.Bookmark.REMOVE_GROUP)));
+        importButton.setTooltip(new Tooltip(I18nUtils.getText(registry, StorageUiBundle.Bookmark.IMPORT)));
+        exportButton.setTooltip(new Tooltip(I18nUtils.getText(registry, StorageUiBundle.Bookmark.EXPORT)));
+        addBookmarkButton.setTooltip(new Tooltip(I18nUtils.getText(registry, StorageUiBundle.Bookmark.ADD_TITLE)));
+        removeBookmarkButton.setTooltip(new Tooltip(I18nUtils.getText(registry,
+                StorageUiBundle.Bookmark.REMOVE_BOOKMARK)));
     }
 
     private void buildGroupTable() {

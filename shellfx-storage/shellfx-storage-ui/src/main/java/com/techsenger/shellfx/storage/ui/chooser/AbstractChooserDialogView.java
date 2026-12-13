@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogResizeEvent;
@@ -56,6 +57,7 @@ import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogPort;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogView;
 import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogPort;
 import com.techsenger.shellfx.storage.ui.bookmark.EditBookmarkDialogView;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.location.LocationBarParams;
 import com.techsenger.shellfx.storage.ui.location.LocationBarPort;
 import com.techsenger.shellfx.storage.ui.location.LocationBarView;
@@ -308,7 +310,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
     private final ContextMenu itemContextMenu = new ContextMenu();
 
-    private final ResultButton cancelButton = new ResultButton(ChooserDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(ChooserDialogButtons.CANCEL);
 
     private final ResultButton mainButton = new ResultButton(getViewModel().getMainButtonName(), "");
 
@@ -360,6 +362,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     protected void build() {
         super.build();
         var viewModel = getViewModel();
+        cancelButton.setText(I18nUtils.getText(viewModel.getBundleRegistry(), StorageUiBundle.CANCEL));
         buildFileTable(viewModel);
         buildFileList();
         buildLocationBox();
@@ -526,8 +529,8 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
             FXCollections.sort(tv.getItems(), decorated);
             return true;
         });
-        var columnBuilder = new FileColumnBuilder(viewModel.getAppearanceSettings().getRegularFont(),
-                fileDecorator);
+        var columnBuilder = new FileColumnBuilder(viewModel.getAppearanceSettings().getRegularFont(), fileDecorator,
+                viewModel.getBundleRegistry());
         fileColumnManager.registerColumnFactory(FileColumns.NAME, () -> {
             var column = columnBuilder.buildNameColumn();
             column.setEditable(false);
@@ -685,7 +688,8 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     }
 
     private MenuItem createRenameMenuItem() {
-        var renameItem = new MenuItem("Rename");
+        var renameItem = new MenuItem(I18nUtils.getText(getViewModel().getBundleRegistry(),
+                StorageUiBundle.Chooser.RENAME));
         renameItem.setOnAction(e -> {
             int index;
             if (getViewModel().getMode() == Mode.LIST) {
@@ -701,7 +705,8 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
     }
 
     private MenuItem createRefreshMenuItem() {
-        var menuItem = new MenuItem("Refresh");
+        var menuItem = new MenuItem(I18nUtils.getText(getViewModel().getBundleRegistry(),
+                StorageUiBundle.REFRESH));
         menuItem.setOnAction(e -> getViewModel().onRefresh());
         return menuItem;
     }

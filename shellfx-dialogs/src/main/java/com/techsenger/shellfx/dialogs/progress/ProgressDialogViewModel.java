@@ -17,10 +17,13 @@
 package com.techsenger.shellfx.dialogs.progress;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import java.util.function.Consumer;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -50,6 +53,10 @@ public class ProgressDialogViewModel<C extends WindowComposer> extends AbstractD
 
     public ProgressDialogViewModel(ProgressDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -150,6 +157,6 @@ public class ProgressDialogViewModel<C extends WindowComposer> extends AbstractD
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Progress Dialog");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Progress.TITLE));
     }
 }

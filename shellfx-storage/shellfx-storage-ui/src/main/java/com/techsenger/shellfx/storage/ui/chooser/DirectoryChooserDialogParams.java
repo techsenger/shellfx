@@ -16,8 +16,7 @@
 
 package com.techsenger.shellfx.storage.ui.chooser;
 
-import com.techsenger.shellfx.core.config.ConfigManager;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 
@@ -33,13 +32,12 @@ public class DirectoryChooserDialogParams extends ChooserDialogParams {
      *
      * @param config the config of the dialog
      * @param windowType the type of the window
-     * @param settings the settings
+     * @param contextAccess the access to the context of the shell
      * @param storageRegistry the registry of the storages the user can choose directories from and that the places
      *     list
-     * @param configManager the manager that gives the configs of the dialogs the dialog opens
      */
     public DirectoryChooserDialogParams(ChooserDialogConfig config, WindowType windowType,
-            ShellSettings settings, FileStorageRegistry storageRegistry, ConfigManager configManager) {
-        super(config, windowType, settings, storageRegistry, configManager);
+            ShellContextAccess contextAccess, FileStorageRegistry storageRegistry) {
+        super(config, windowType, contextAccess, storageRegistry);
     }
 }

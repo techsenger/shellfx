@@ -18,6 +18,9 @@ package com.techsenger.shellfx.material.pane;
 
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.material.i18n.MaterialBundle;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.MaterialIcons;
 import com.techsenger.shellfx.material.style.StyleClasses;
@@ -50,12 +53,15 @@ public class SplitPaneItem<T> {
 
     private final BooleanProperty collapsed = new SimpleBooleanProperty(false);
 
+    private final BundleRegistry bundleRegistry;
+
     private final Button collapseButton;
 
     private @Nullable CollapsibleSplitPane<T> owner;
 
-    public SplitPaneItem(Node content, T value) {
+    public SplitPaneItem(Node content, T value, BundleRegistry bundleRegistry) {
         this.content = content;
+        this.bundleRegistry = bundleRegistry;
         this.value.set(value);
         this.collapseButton = createButton();
         collapseButton.setOnAction(e -> {
@@ -129,6 +135,7 @@ public class SplitPaneItem<T> {
     void updateButton(boolean maximized) {
         ((FontIconView) collapseButton.getGraphic())
                 .setIcon(maximized ? MaterialIcons.CHEVRON_UP : MaterialIcons.CHEVRON_DOWN);
-        collapseButton.setTooltip(new Tooltip(maximized ? "Restore" : "Maximize"));
+        var key = maximized ? MaterialBundle.Pane.RESTORE : MaterialBundle.Pane.MAXIMIZE;
+        collapseButton.setTooltip(new Tooltip(I18nUtils.getText(bundleRegistry, key)));
     }
 }

@@ -17,8 +17,10 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.toolkit.fx.value.ValueUtils;
@@ -101,23 +103,23 @@ public class ColorEyedropperDialogView<VM extends ColorEyedropperDialogViewModel
 
     private final ScrollPane scrollPane = new ScrollPane(imagePane);
 
-    private final Label screenLabel = new Label("Screen");
+    private final Label screenLabel = new Label();
 
     private final ComboBox<Screen> screenComboBox = new ComboBox<>();
 
-    private final Label zoomLabel = new Label("Zoom");
+    private final Label zoomLabel = new Label();
 
     private final ComboBox<Double> zoomComboBox = new ComboBox<>();
 
-    private final Label magnifierLabel = new Label("Magnifier");
+    private final Label magnifierLabel = new Label();
 
     private final ColorMagnifier magnifier = new ColorMagnifier();
 
-    private final Label colorLabel = new Label("Color");
+    private final Label colorLabel = new Label();
 
     private final ColorSwatch colorSwatch = new ColorSwatch();
 
-    private final Label hexLabel = new Label("Hex");
+    private final Label hexLabel = new Label();
 
     private final TextField hexField = new TextField();
 
@@ -127,7 +129,7 @@ public class ColorEyedropperDialogView<VM extends ColorEyedropperDialogViewModel
 
     private final HBox mainBox = new HBox(scrollPane, rightBox);
 
-    private final ResultButton cancelButton = new ResultButton(ColorEyedropperDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(ColorEyedropperDialogButtons.CANCEL);
 
     private @Nullable WritableImage image;
 
@@ -143,6 +145,13 @@ public class ColorEyedropperDialogView<VM extends ColorEyedropperDialogViewModel
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        screenLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.SCREEN));
+        zoomLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.ZOOM));
+        magnifierLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.MAGNIFIER));
+        colorLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.COLOR));
+        hexLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.HEX));
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
         imageView.setSmooth(false);
         imageView.setPreserveRatio(false);
         imageView.setCursor(Cursor.CROSSHAIR);

@@ -36,6 +36,8 @@ module com.techsenger.shellfx.demo {
     requires com.techsenger.shellfx.storage.ui;
     requires com.techsenger.shellfx.storage.icons;
     requires com.techsenger.tabpanepro.core;
+    requires com.techsenger.fontjars.inter;
+    requires com.techsenger.fontjars.jetbrainsmono;
 
     requires org.slf4j;
     requires org.apache.logging.log4j;

@@ -17,8 +17,10 @@
 package com.techsenger.shellfx.demo.page;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.pagehost.AbstractPageHostView;
 import com.techsenger.shellfx.layout.pagehost.PageHostParams;
@@ -45,8 +47,10 @@ public class PageTabView<VM extends PageTabViewModel<?>> extends AbstractTabView
         public void compose() {
             super.compose();
             if (getViewModel().getMenuType() == PageMenuType.FLAT) {
-                var pages = MenuFactory.createFlatMenu(PageHostParent.TAB);
-                var params = new PageHostParams(getViewModel().getConfig().getHostConfig());
+                var pages = MenuFactory.createFlatMenu(PageHostParent.TAB,
+                        getShell().getContext().getBundleRegistry());
+                var params = new PageHostParams(getViewModel().getConfig().getHostConfig(),
+                        getShell().getContext().getBundleRegistry());
                 var pageHost = LayoutComponentFactory.createPageHost(params);
                 pageHost.getComposer().setPages(pages);
                 getModifiableChildren().add(pageHost);
@@ -56,8 +60,10 @@ public class PageTabView<VM extends PageTabViewModel<?>> extends AbstractTabView
                 port.selectPage(0);
                 this.pageHost = pageHost;
             } else {
-                var rootItem = MenuFactory.createTreeMenu(PageHostParent.TAB);
-                var params = new TreePageHostParams(getViewModel().getConfig().getHostConfig());
+                var rootItem = MenuFactory.createTreeMenu(PageHostParent.TAB,
+                        getShell().getContext().getBundleRegistry());
+                var params = new TreePageHostParams(getViewModel().getConfig().getHostConfig(),
+                        getShell().getContext().getBundleRegistry());
                 var pageHost = LayoutComponentFactory.createTreePageHost(params);
                 pageHost.getComposer().setPages(rootItem, false);
                 getModifiableChildren().add(pageHost);
@@ -96,7 +102,8 @@ public class PageTabView<VM extends PageTabViewModel<?>> extends AbstractTabView
     @Override
     protected void build() {
         super.build();
-        var button = new Button("Test");
+        var registry = getComposer().getShell().getContext().getBundleRegistry();
+        var button = new Button(I18nUtils.getText(registry, DemoBundle.Page.TEST));
         button.getStyleClass().addAll(StyleClasses.SIZE_L, Styles.FLAT);
         var toolBar = new ToolBar(button);
         toolBar.getStyleClass().addAll(StyleClasses.BLEND, StyleClasses.SIZE_L);

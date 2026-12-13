@@ -16,14 +16,17 @@
 
 package com.techsenger.shellfx.demo.dialog;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupParams;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupPort;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupView;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.BoundsAnchors;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.color.AdvancedColorPicker;
@@ -79,15 +82,15 @@ public class DemoDialogView<VM extends DemoDialogViewModel<?>> extends AbstractD
 
     private final TextField barTextField = new TextField();
 
-    private final Label colorLabel = new Label("Color");
+    private final Label colorLabel = new Label();
 
     private final AdvancedColorPicker colorPicker = new AdvancedColorPicker();
 
     private final GridPane gridPane = new GridPane();
 
-    private final ResultButton okButton = new ResultButton(DemoDailogResultButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(DemoDailogResultButtons.OK);
 
-    private final ResultButton cancelButton = new ResultButton(DemoDailogResultButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(DemoDailogResultButtons.CANCEL);
 
     public DemoDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -112,10 +115,14 @@ public class DemoDialogView<VM extends DemoDialogViewModel<?>> extends AbstractD
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        colorLabel.setText(I18nUtils.getText(registry, DemoBundle.Dialog.COLOR));
+        okButton.setText(I18nUtils.getText(registry, DialogsBundle.OK));
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
         gridPane.setHgap(Spacing.getHorizontal());
         gridPane.setVgap(Spacing.getVertical());
         gridPane.addRow(0, fooLabel, fooTextField);
-        fooTextField.setText("No closeRequest for Cancel! See ResultAction!");
+        fooTextField.setText(I18nUtils.getText(registry, DemoBundle.Dialog.NO_CLOSE_REQUEST));
         fooTextField.setFocusTraversable(true);
         GridPane.setHgrow(fooTextField, Priority.ALWAYS);
         gridPane.addRow(1, barLabel, barTextField);

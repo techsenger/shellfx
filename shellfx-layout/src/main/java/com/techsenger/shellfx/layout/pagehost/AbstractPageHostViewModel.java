@@ -16,8 +16,8 @@
 
 package com.techsenger.shellfx.layout.pagehost;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.page.PageItem;
 import com.techsenger.shellfx.material.RequestSetter;
@@ -54,7 +54,7 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
 
     private final ReadOnlyBooleanWrapper forwardAvailable = new ReadOnlyBooleanWrapper();
 
-    public AbstractPageHostViewModel(AreaParams params) {
+    public AbstractPageHostViewModel(BasePageHostParams params) {
         super(params);
         // the history can't be used in the find mode
         backAvailable.bind(findMode.not().and(history.backAvailableProperty()));
@@ -184,6 +184,15 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
 
     void setFindMode(boolean findMode) {
         this.findMode.set(findMode);
+    }
+
+    protected BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
+    }
+
+    @Override
+    protected BasePageHostParams getParams() {
+        return (BasePageHostParams) super.getParams();
     }
 
     abstract void navigateHistory(int newIndex);

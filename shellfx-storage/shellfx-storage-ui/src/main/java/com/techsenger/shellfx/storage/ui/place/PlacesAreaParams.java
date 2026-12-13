@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.storage.ui.place;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
@@ -30,14 +31,22 @@ public class PlacesAreaParams extends AreaParams {
 
     private final ShellSettings settings;
 
-    public PlacesAreaParams(FileStorageRegistry storageRegistry, ShellSettings settings) {
+    private final BundleRegistry bundleRegistry;
+
+    public PlacesAreaParams(FileStorageRegistry storageRegistry, ShellSettings settings,
+            BundleRegistry bundleRegistry) {
         super(null);
         this.storageRegistry = storageRegistry;
         this.settings = settings;
+        this.bundleRegistry = bundleRegistry;
     }
 
     public FileStorageRegistry getStorageRegistry() {
         return storageRegistry;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     public ShellSettings getSettings() {

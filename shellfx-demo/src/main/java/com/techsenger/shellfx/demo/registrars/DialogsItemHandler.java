@@ -40,8 +40,7 @@ public class DialogsItemHandler extends AbstractItemHandler {
     public void handle(ActionEvent event) {
         var shell = getComponent();
         var context = shell.getContext();
-        var dialogParams = new DialogsDialogParams(null, context.getSettings(), context.getConfigManager(),
-                storageRegistry);
+        var dialogParams = new DialogsDialogParams(null, context, storageRegistry);
         var dialogView = DemoComponentFactory.createDialogsDialog(context, dialogParams);
         shell.getComposer().addDialog(dialogView);
         DialogPort port = dialogView.getViewModel();

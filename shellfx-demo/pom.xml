@@ -87,6 +87,14 @@
             <artifactId>shellfx-icons</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.techsenger.fontjars</groupId>
+            <artifactId>fontjars-inter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.techsenger.fontjars</groupId>
+            <artifactId>fontjars-jetbrains-mono</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-base</artifactId>
         </dependency>

@@ -16,7 +16,9 @@
 
 package com.techsenger.shellfx.devtools.event;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.devtools.shared.ToolBarParams;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import java.util.Objects;
 
 /**
@@ -25,8 +27,9 @@ import java.util.Objects;
  */
 public class EventToolBarParams extends ToolBarParams {
 
-    public EventToolBarParams(EventToolBarConfig config, EventToolBarAwarePort toolBarAware, String findPrompt) {
-        super(config, toolBarAware, findPrompt);
+    public EventToolBarParams(EventToolBarConfig config, BundleRegistry bundleRegistry, FindTrigger findTrigger,
+            EventToolBarAwarePort toolBarAware, String findPrompt) {
+        super(config, bundleRegistry, findTrigger, toolBarAware, findPrompt);
     }
 
     @Override

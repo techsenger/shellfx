@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.storage.ui.bookmark;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
@@ -29,6 +30,8 @@ import java.util.Objects;
  * @author Pavel Castornii
  */
 public class BookmarkDialogParams extends DialogParams {
+
+    private final BundleRegistry bundleRegistry;
 
     private final BookmarkStorage storage;
 
@@ -45,10 +48,15 @@ public class BookmarkDialogParams extends DialogParams {
      *     at least one
      */
     public BookmarkDialogParams(BookmarkDialogConfig config, WindowType windowType, ShellSettings settings,
-            BookmarkStorage storage, StorageFile directory) {
+            BundleRegistry bundleRegistry, BookmarkStorage storage, StorageFile directory) {
         super(config, windowType, settings);
+        this.bundleRegistry = bundleRegistry;
         this.storage = storage;
         this.directory = directory;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     @Override
@@ -67,6 +75,7 @@ public class BookmarkDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
+        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(storage);
         Objects.requireNonNull(directory);

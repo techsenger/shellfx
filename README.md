@@ -33,8 +33,6 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
 * [Modules](#modules)
 * [Component Elements](#component-elements)
     * [Config](#component-elements-config)
-        * [Config Object](#component-elements-config-object)
-        * [ConfigManager](#component-elements-config-manager)
     * [Port](#component-elements-port)
     * [Factory](#component-elements-factory)
 * [Component Overview](#component-overview)
@@ -228,10 +226,8 @@ queries: a query submitted in one field appears in the drop-down list of the oth
 
 A config is optional. A component that has nothing to keep, or whose state must not be shared, simply works without it.
 
-#### Config Object <a name="component-elements-config-object"></a>
-
-A config is a plain serializable object that extends `AbstractConfig` and contains no logic, only fields with
-getters and setters. Configs follow the same naming as the rest of the component (`ChooserDialogConfig`,
+Technically, a config is a plain serializable object that extends `AbstractConfig` and contains no logic, only fields
+with getters and setters. Configs follow the same naming as the rest of the component (`ChooserDialogConfig`,
 `DockHostConfig`). A config may contain other configs: for example, `DockHostConfig` holds the configs of its side
 bars, and the parent component passes the corresponding part to each child.
 
@@ -257,12 +253,10 @@ is told that the config has changed and may get a hint saying what exactly happe
 changes it is interested in. A component that registers a listener must remove it when it is deinitialized, because a
 config lives as long as the application.
 
-#### ConfigManager <a name="component-elements-config-manager"></a>
-
-`ConfigManager` owns the configs of the application. A config is stored either by its class, and then it is shared
-by all components of that kind, or by the UUID of a component instance, and then it belongs to that instance only.
-For each of the two ways the manager can get a config, create it with a factory if it does not exist yet, put a new
-one and remove it.
+Components do not create their configs: all the configs of the application are owned by `ConfigManager`.
+A config is stored either by its class, and then it is shared by all components of that kind, or by the UUID of a
+component instance, and then it belongs to that instance only. For each of the two ways the manager can get a config,
+create it with a factory if it does not exist yet, put a new one and remove it.
 
 A manager keeps the configs in memory. `DefaultConfigManager` is the only implementation: it is given a `ConfigData`
 and works with it as its live state, so whoever creates the manager chooses where the data comes from and where it is
@@ -1191,7 +1185,7 @@ to those slots without knowing anything about the plugin that declared them.
 The slot registry contains only the structure of the tree. It does not create or store controls. Menu items, buttons,
 and other controls are contributed through the [Control Registry](#registries-control).
 
-**Types.** Generic parameters make invalid slot relationships compile-time errors:
+Generic parameters make invalid slot relationships compile-time errors:
 
 - `V` is the view type of the component the slot belongs to, for example `ShellView<?>`. Two slots used in the same
   registration must have compatible `V` types. `V` also determines the type of component instance passed to a control
@@ -1220,7 +1214,7 @@ directly (see [Port](#component-elements-port)).
 
 A provider can be registered in three ways:
 
-- **For a control slot.** A menu bar, menu, context menu, or tool bar is itself a control and can have one provider.
+- For a control slot. A menu bar, menu, context menu, or tool bar is itself a control and can have one provider.
   A control is passed to the constructor of the provider; one that needs nothing to be hooked onto the view needs no
   more:
 
@@ -1231,7 +1225,7 @@ A provider can be registered in three ways:
   Otherwise `initialize` hooks it onto the view with `getControl()`. A control whose creation depends on the view can
   be created in `initialize` and given to `setControl` instead.
 
-- **For a group.** A group is a `ControlGroup<C>` and has one provider too (`SimpleGroupProvider` gives a plain
+- For a group. A group is a `ControlGroup<C>` and has one provider too (`SimpleGroupProvider` gives a plain
   group), so a custom provider can, for example, create a group that tracks the number of its items. A group without
   a provider is left out by the builder.
 
@@ -1239,7 +1233,7 @@ A provider can be registered in three ways:
   register(ShellSlots.FileMenu.DEMO_GROUP, SimpleGroupProvider::new);
   ```
 
-- **For a group item.** A provider can be registered at a specific position within a `GroupSlot<V, C>`. It creates a
+- For a group item. A provider can be registered at a specific position within a `GroupSlot<V, C>`. It creates a
   control belonging to that group, such as a menu item. The generic type of the group ensures that the provider
   creates a compatible control.
 
@@ -1457,10 +1451,10 @@ Keeping them is the job of the module that declares the actions, so how and wher
 and its plugins; ShellFX only offers the classes below.
 
 * `ActionName` identifies an action independently of its hotkey. By convention a name is a constant of an enum,
-because the choice of the user is saved under the name and found by it after a restart. A name is `Multilingual`: its
-`getTextKey()` gives the `TextKey` a text for the user, such as a title, is to be found by in the bundles.
+because the choice of the user is saved under the name and found by it after a restart. Its `getText()` is the title of
+the action for the user. A name that has translations also implements `Multilingual`.
 * `ActionGroupName` identifies a group of actions that are listed together, for example in a window for reassigning
-hotkeys. By convention it is a constant of an enum too, and it is `Multilingual` as well.
+hotkeys. By convention it is a constant of an enum too, and it has a title and may be `Multilingual` in the same way.
 * `Action` is a name, a group name and a default hotkey, which can be `null`. Its current hotkey is the property
 `hotkeyProperty()`, which starts with the default one; `isCustomHotkey()` tells whether the user has changed it.
 Controls bind to this property, so a change of the hotkey is seen at once. An action carries no behavior.
@@ -1469,7 +1463,7 @@ keeps one record, a name and a hotkey in the form of `KeyCombination#getName()`,
 changed; the records are its own detail. `copyTo(actions)` gives the actions the saved hotkeys, and `copyFrom(actions)`
 takes the changed ones from them; an action that the user has not changed leaves no record, so a new default hotkey
 reaches everyone who has not changed it. It is a `StoreData` and is empty when nothing is changed, so a
-[FileStore](#component-elements-config-manager) deletes its file.
+[FileStore](#component-elements-config) deletes its file.
 
 The whole chain of a module that declares actions looks like this:
 
@@ -1536,51 +1530,62 @@ one the bundle has been loaded for. How the application chooses it is up to the 
 standard system properties `-Duser.language` and `-Duser.country` in the start script; a text does not change while the
 application runs.
 
-* `BundleName` identifies a bundle, for example the bundle of a module. By convention a name is a constant of an enum.
-* `TextKey` is the address of a text: the name of the bundle and the key in that bundle. A key must be unique only
+* `TextBundle` marks a class that stands for a bundle, for example for the bundle of a module. The bundle is registered
+and its texts are addressed by this class, which by convention declares the keys of the texts too.
+* `TextKey` is the address of a text: the class of the bundle and the key in that bundle. A key must be unique only
 within its bundle, so bundles of different modules do not clash.
 * `Multilingual` is what has a text for the user: `getTextKey()` tells where the text is, and `getText(registry)`
-returns the text. `ActionName` and `ActionGroupName` are `Multilingual`.
-* `TextUtils.getText(registry, textKey)` returns the text of a key, and is what `Multilingual#getText` calls; use it for
+returns the text. It is optional: an application in one language does without it.
+* `I18nUtils.getText(registry, textKey)` returns the text of a key, and is what `Multilingual#getText` calls; use it for
 a `TextKey` that does not belong to an object. If there is no bundle or no such text, it returns the key in the form
 `!key!` and writes a warning to the log, so that a gap is seen in the UI and never fails a control. Take the bundle from
 the registry when you need more than the text, such as `MessageFormat`.
 
-* `BundleRegistry` registers a bundle under a name and returns it with `getBundle(name)`, which is `null` if there is
-no such bundle, for example because its module has been unloaded. Registering a taken name throws
-`IllegalStateException`. It is an item registry, which tells its listeners the names of the bundles that have been
+* `BundleRegistry` registers a bundle under its class and returns it with `getBundle(bundleClass)`, which is `null` if
+there is no such bundle, for example because its module has been unloaded. Registering a taken class throws
+`IllegalStateException`. It is an item registry, which tells its listeners the classes of the bundles that have been
 added and removed, and it can be changed from any thread.
 
 A module registers its bundle before the things that use its texts and withdraws it after them:
 
 ```java
-public enum EditorBundle implements BundleName {
-    EDITOR
+public final class EditorBundle implements TextBundle {
+
+    public static final TextKey SAVE = new TextKey(EditorBundle.class, "action.save");
+
+    public static final TextKey FIND = new TextKey(EditorBundle.class, "action.find");
+
+    private EditorBundle() {
+        // empty
+    }
 }
 
-public enum EditorAction implements ActionName {
-    SAVE("action.save"),
-    FIND("action.find");
+public enum EditorAction implements ActionName, Multilingual {
+    SAVE(EditorBundle.SAVE),
+    FIND(EditorBundle.FIND);
 
     private final TextKey textKey;
 
-    EditorAction(String key) {
-        this.textKey = new TextKey(EditorBundle.EDITOR, key);
+    EditorAction(TextKey textKey) {
+        this.textKey = textKey;
+    }
+
+    @Override
+    public String getText() {
+        return name();
     }
 
     @Override
     public TextKey getTextKey() {
         return textKey;
     }
-
-    // getText() of Name is omitted
 }
 ```
 
 ```java
 // activation: the module loads its own bundle for the language of the application, then registers it
 var bundle = ResourceBundle.getBundle("com.example.editor.messages");
-var bundleRegistration = context.getBundleRegistry().register(EditorBundle.EDITOR, bundle);
+var bundleRegistration = context.getBundleRegistry().register(EditorBundle.class, bundle);
 var actionRegistration = context.getActionRegistry().register(actions);
 
 // anywhere that has the context, for example in a view model
@@ -1594,6 +1599,30 @@ bundleRegistration.unregister();
 The files of the bundle are named by the language, for example `messages.properties` with `action.save=Save` and
 `messages_de.properties` with the same keys and their texts in German.
 
+The bundles of ShellFX itself follow the same scheme. Every module that has texts has one bundle and, in its `i18n`
+package, one class that stands for the bundle and declares the keys of its texts, for example `DialogsBundle`. The
+`core` module has no texts, so that an application in one language does not depend on localization. The keys are
+organized by these rules:
+
+1. The texts used in one package are grouped in the nested class named after that package, and their keys start with
+the name of the package: `DockHost.CLOSE` is `dockHost.close` and belongs to the `dockhost` package.
+2. The texts used in several packages, or in the root package of the module, are the constants of the bundle class
+itself, and their keys have no prefix: `DialogsBundle.OK` is `ok`.
+3. The nested classes are listed in alphabetical order, and the keys in the bundle files follow the order of the
+constants in the class.
+
+Why it is done this way:
+
+* One bundle per module. A module is what is delivered, registered and unregistered as a whole, so its texts come
+and go with it, and a translator has one file per module and language. Icons are organized per module too.
+* Groups by package. The package of a text is a fact that the code shows, so there is nothing to decide and a mistake
+is easy to see. Grouping by component is not enough, as texts are also used by operations and helpers that are not
+components. Grouping by subject is a matter of taste, and two developers would put the same text in different groups.
+* No groups by the kind of a text, such as titles, buttons or messages. Such a group collects texts that have nothing
+in common but their look, and scatters the texts of one feature.
+* Shared texts at the top. A text used in several packages has no package of its own, and putting it in one of them
+would make the others depend on a group that is not theirs.
+
 ## FileStorage <a name="storage"></a>
 
 `FileStorage` is an abstraction layer over any disk. It gives one uniform API for listing, reading, writing, creating
@@ -1601,25 +1630,25 @@ and renaming entries, no matter where they live: the local file system, an FTP s
 virtual tree. Entries are addressed by `URI`, every storage has its own root URI, and everything above the layer works
 with `StorageFile` and never with `java.nio.file.Path` or any other technology-specific type.
 
-* **Optional.** The storage modules are not a part of the minimal set of dependencies. An application that does not
+* Optional. The storage modules are not a part of the minimal set of dependencies. An application that does not
 work with files, or works with them in its own way, does not need them, and no component outside the storage modules
 depends on them.
-* **Complete.** The layer is not a minimal abstraction to be filled in by the application, but a ready API for a file
+* Complete. The layer is not a minimal abstraction to be filled in by the application, but a ready API for a file
 manager: listing, reading, writing, creating, renaming, deleting and moving entries, links, two-phase loading, the
 registry of the storages of the machine, recently used files, the personal directories of the user and the appearance
 of files and storages. Ready storages work out of the box: adding `storage-system` and `storage-recent` to an
 application is enough for the registry to find the local disks and the recent files, and adding `storage-bookmark`, the
 bookmarks.
-* **Extensible.** Every part is an interface with a default implementation, so an application can add its own storages
+* Extensible. Every part is an interface with a default implementation, so an application can add its own storages
 (see [Custom Storage](#storage-custom)), replace the loading of files, or the icons and styles they are shown with.
-* **Growing.** Storages for other disks, such as FTP and cloud drives, are planned to be implemented in ShellFX as well.
+* Growing. Storages for other disks, such as FTP and cloud drives, are planned to be implemented in ShellFX as well.
 
 The [FileChooserDialog](#storage-file-chooser) and the [DirectoryChooserDialog](#storage-directory-chooser) are built on
 the layer, which is why a dialog can show Google Drive or an FTP server as easily as the local disk.
 
 ### Core Concepts <a name="storage-concepts"></a>
 
-* **FileStorage** — a source of entries. `FileStorageType` (`BASE`, `HDD`, `SSD`, `REMOVABLE`, `FLOPPY`, `OPTICAL`,
+* `FileStorage` — a source of entries. `FileStorageType` (`BASE`, `HDD`, `SSD`, `REMOVABLE`, `FLOPPY`, `OPTICAL`,
 `NETWORK`, `VIRTUAL`) tells the client what to expect from it, for example that a network storage is slow. A storage
 follows the EAFP principle: it performs the operation at once and investigates only if it failed, so a successful
 operation costs one request. A storage is either a volume or the whole device. A device with a partition table (a hard
@@ -1629,44 +1658,44 @@ the device itself is the storage: it stays when the medium is taken out or repla
 The reader of the API should never assume that one disk means one storage, nor that one storage means one disk. A
 storage carries an `id` that the operating system keeps for the volume across reboots; the system storages take it from
 the drive found by DriveKit. It is a part of `equals`, so a provider can tell the volume found again from another one.
-* **StorageFile** — an entry of a storage. Its structural kind is `FileEntryType`: `DIRECTORY`, `FILE`, `LINK` (a
+* `StorageFile` — an entry of a storage. Its structural kind is `FileEntryType`: `DIRECTORY`, `FILE`, `LINK` (a
 symbolic link, or a junction on Windows) or `OTHER` (a socket, a pipe, a device). A link is a kind of its own and is
 never treated as a directory, so code that walks a tree does not leave it by accident. Where a link leads is described
 by `EntryLink`: the URI it states, the URI at the end of the whole chain and, once it is known, the target file. The
 target may lie in another storage.
-* **URI and location** — an entry has two addresses. The URI is the one the code works with: it identifies the entry
+* URI and location — an entry has two addresses. The URI is the one the code works with: it identifies the entry
 uniquely across all storages and never changes its form (`file:///home/user/`, `bookmarks:///Main`). The location is
 the one the user sees and types, e.g. in a location bar: the text of the path in the syntax of the storage, a native
 path for a local disk (`C:\Users\user`, `/home/user`) and the scheme with the path for other storages
 (`bookmarks://Main`, `recent://`). Each storage converts between the two with its `LocationConverter`; the locations of
 different storages must not overlap, so that a typed text is recognized by one kind of storage only.
-* **OperationType** — every operation says whether it is `PRIMARY`, initiated by the user (open, save, rename), or
+* `OperationType` — every operation says whether it is `PRIMARY`, initiated by the user (open, save, rename), or
 `SECONDARY`, a step of internal machinery (copying a tree, resolving a link). It lets a listener, for example a
 "recently used" tracker, react only to what the user did.
-* **StorageListener** — gets the successful operations of a storage: list, create, update (a new name, index or target
+* `StorageListener` — gets the successful operations of a storage: list, create, update (a new name, index or target
 of a link), read, write, delete.
-* **StorageProvider** — tells which storages there are at the moment. Storages come and go (a removable drive is
+* `StorageProvider` — tells which storages there are at the moment. Storages come and go (a removable drive is
 plugged in or taken out), so the provider, the refiner and the file chooser do not keep a list of storages: they ask the
 `StorageProvider` each time they need one. A client that works with only some of the storages gives a provider that
 returns just those; the interface has one method, so a lambda is enough.
-* **FileStorageRegistry** — keeps all the storages of an application: the system storages, the recent storage, the
+* `FileStorageRegistry` — keeps all the storages of an application: the system storages, the recent storage, the
 bookmark storage and the custom ones. `DefaultFileStorageRegistry` finds them through the `StorageService`s of the layer
 of its module and tells their roles by `StorageCategory`: a storage of the `RECENT` category must be a `RecentStorage`,
 one of the `BOOKMARK` category a `BookmarkStorage`, and there may be one of each. It follows the drives of the machine,
 so the system storages come and go with them, and notifies its listeners of every change. A `StorageProvider` over it is
 a method reference: `registry::getAllStorages`.
-* **Links** — a storage tells which links it can create with `getSupportedLinks` (`LinkType.SOFT`, `HARD`), creates
+* Links — a storage tells which links it can create with `getSupportedLinks` (`LinkType.SOFT`, `HARD`), creates
 them with `createLink` and changes the target of a soft link with `updateLinkTarget`. A storage whose entries have an
 order of their own (`isReorderSupported`) gives each entry its index and moves it with `reorder`.
-* **FileState** — every file is `PENDING`, `READY` or `FAILED`; a failed file tells why with `getFailure`, the class of
+* `FileState` — every file is `PENDING`, `READY` or `FAILED`; a failed file tells why with `getFailure`, the class of
 the exception, such as `NoSuchStorageException` when no storage holds it. See [Two-Phase Loading](#storage-two-phase).
-* **RecentStorage** — the storage of the files the user worked with recently, see
+* `RecentStorage` — the storage of the files the user worked with recently, see
 [Recent Storage](#storage-recent).
-* **BookmarkStorage** — the storage of the bookmarks of the user, see [Bookmark Storage](#storage-bookmark).
-* **PersistentStorage** — a storage that keeps its content in memory, such as the recent and the bookmark storages.
+* `BookmarkStorage` — the storage of the bookmarks of the user, see [Bookmark Storage](#storage-bookmark).
+* `PersistentStorage` — a storage that keeps its content in memory, such as the recent and the bookmark storages.
 The owner of the application decides where the content is kept, with `restore` and `save`, taking the storages from
 the registry.
-* **Appearance of the storage itself** — a storage is loaded dynamically, so only it knows its own icon, which it
+* Appearance of the storage itself — a storage is loaded dynamically, so only it knows its own icon, which it
 gives through its `StorageIconProvider`. A view paints it with a `StorageDecorator` (icon and style resolvers), and it
 is the component that decides whether a root is shown as its storage, with the storage decorator, or as a file, with
 the file decorator.
@@ -1680,12 +1709,12 @@ list, and one slow file would hold the whole directory back.
 
 That is why loading is split into two phases:
 
-1. **The first phase gets what is quick.** `FileProvider` lists the directory on a background thread and completes only
+1. The first phase gets what is quick. `FileProvider` lists the directory on a background thread and completes only
 what costs almost nothing, for example the targets of the links of a storage that is not a network one. The client gets
 the files at once, sorts them and shows them. A file that still needs the second phase is *pending*
 (`FileState.PENDING`) and is shown provisionally, with a pending icon.
-2. **The second phase gets the rest.** `FileRefiner` refines the pending files in the background, a few at a time for
-every storage, and gives each file to the client **as soon as it is refined**, not when all of them are. A refinement
+2. The second phase gets the rest. `FileRefiner` refines the pending files in the background, a few at a time for
+every storage, and gives each file to the client as soon as it is refined, not when all of them are. A refinement
 is a `FileRefinement`: the refiner only prepares the change and never touches a file itself. The client applies it on
 the UI thread (`FileRefinement.apply()`), after which the file is ready or failed, its icon and style are resolved
 again, and the cells that show it follow its observable properties. So a slow file never delays the others, and the
@@ -1693,28 +1722,28 @@ list becomes complete little by little while the user already works with it.
 
 Details that make it safe:
 
-* **Who decides.** Every file has a state, `StorageFile.getState()`: `PENDING`, `READY` or `FAILED`. A storage that
+* Who decides. Every file has a state, `StorageFile.getState()`: `PENDING`, `READY` or `FAILED`. A storage that
 can't tell everything about a file at once lists it as pending (a bookmark, an entry of the recent storage), and the
 provider makes pending what it leaves to the second phase (a file whose name is not enough for its type, a link of a
 network storage). Only the pending files are given to `refineFilesAsync`, and each of them becomes ready or failed. The
 other files are final after the first phase.
-* **Threads.** Every callback of the provider and the refiner runs on a background thread, and the end callback runs
+* Threads. Every callback of the provider and the refiner runs on a background thread, and the end callback runs
 once. All changes of a shown file are made on the UI thread, which is what `apply()` is for.
-* **Cancellation.** Both return an `AsyncTask`. When the user navigates elsewhere, the client cancels the tasks it no
+* Cancellation. Both return an `AsyncTask`. When the user navigates elsewhere, the client cancels the tasks it no
 longer needs, and nothing is given after the cancellation. `AsyncResult` tells how the operation ended: its
 `AsyncStatus` is `SUCCESS`, `FAILED` or `CANCELLED`.
-* **Failures.** A file that can't be completed is failed: `getFailure()` gives the class of the exception that tells
+* Failures. A file that can't be completed is failed: `getFailure()` gives the class of the exception that tells
 why, such as `NoSuchFileException` for a broken link or `NoSuchStorageException` when no storage holds the file, so one
 broken file does not break the list and every view shows it the same way. A storage fails a file it already knows to
 be broken, and the provider and the refiner fail the files they can't complete. If the whole operation fails, for
 example the directory can't be listed, the `AsyncResult` of a failed operation carries the exception, so the client can
 tell the user the reason with `StorageErrors.describe`, which chooses the words by the type of the exception.
-* **Sorting.** Some sort keys are known only after the second phase, so `TwoPhaseSortPolicy` tells when to sort:
+* Sorting. Some sort keys are known only after the second phase, so `TwoPhaseSortPolicy` tells when to sort:
 `ON_REQUEST` (never automatically), `AFTER_FIRST_PHASE` (once, refined values are not known yet and such files go
 last; the default of `FileChooserDialog`), `AFTER_SECOND_PHASE` (once, the list does not move twice) or
 `AFTER_EACH_PHASE` (after both, the order may change when the values become known). A directory whose files are all
 final after the first phase is sorted at once whatever the policy is.
-* **No state.** The provider and the refiner keep no state of the operations, so one instance serves any number of lists
+* No state. The provider and the refiner keep no state of the operations, so one instance serves any number of lists
 at once.
 
 The default implementations, `DefaultFileProvider` and `DefaultFileRefiner`, work for any storage. The type of a
@@ -1853,16 +1882,16 @@ gives with `getRecentStorage()`. Being a storage, it is shown and browsed with t
 the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it without
 knowing about recent files.
 
-* **Structure.** The root, `recent:///`, lists the recent directories and files as one flat list, the most recently used
+* Structure. The root, `recent:///`, lists the recent directories and files as one flat list, the most recently used
 first; the storage holds no files of its own. It keeps up to 50 directories and 100 files; when there are more, the
 entry used least, by how often and how recently, is dropped, as its score decays within about 30 days unused.
-* **Following.** The storage knows no other storage: the registry reports the `PRIMARY` operations of the other storages
+* Following. The storage knows no other storage: the registry reports the `PRIMARY` operations of the other storages
 to it with `onOperation`, so a visited file is recorded and a deleted one is dropped. The roots of the storages are not
 recorded. `remove` and `clear` take files off the list without deleting them; the other operations on the files go to
 the storages that hold them.
-* **Loading.** The storage lists its entries as pending; the second phase gets the real files, or fails an entry if the
+* Loading. The storage lists its entries as pending; the second phase gets the real files, or fails an entry if the
 file or its storage is gone.
-* **Persistence.** It is a `PersistentStorage`: `restore` and `save` read and write an XML file.
+* Persistence. It is a `PersistentStorage`: `restore` and `save` read and write an XML file.
 
 `DefaultRecentStorage` of the `storage-recent` module is contributed through a `StorageService`, so adding the module to
 an application is enough for the registry to find it, and the module exports nothing.
@@ -1874,16 +1903,16 @@ with `getBookmarkStorage()`. Being a storage, it is shown, browsed and changed w
 other: the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it
 without knowing about bookmarks, and every change reaches the listeners of the storage, so all the views follow it.
 
-* **Structure.** The root holds the groups as directories, and a group holds the bookmarks as soft links to directories
+* Structure. The root holds the groups as directories, and a group holds the bookmarks as soft links to directories
 of other storages: `bookmarks:///Group/Name`. A directory may be bookmarked in several groups, but only once in a group.
 The groups and the bookmarks keep the order the user gives them.
-* **Operations.** A group is created with `createDirectory`, a bookmark with `createLink`; both are renamed with
+* Operations. A group is created with `createDirectory`, a bookmark with `createLink`; both are renamed with
 `renameFile` and deleted with `delete`, a bookmark is retargeted with `updateLinkTarget`, moved to another group with
 `move` (to its end) and reordered with `reorder`. The operations on the content of files are not supported.
-* **Loading.** The storage knows no other storage, so it lists a bookmark as pending, with a virtual directory standing
+* Loading. The storage knows no other storage, so it lists a bookmark as pending, with a virtual directory standing
 for its target; the second phase gets the real directory, or fails the bookmark if the directory or its storage is
 gone. A bookmark is entered like any link to a directory, in the storage that holds the target.
-* **Persistence.** It is a `PersistentStorage`: `restore` and `save` read and write an XML file, which the
+* Persistence. It is a `PersistentStorage`: `restore` and `save` read and write an XML file, which the
 [BookmarksDialog](#storage-bookmarks-dialog) also imports and exports. A new storage has one empty group, `Main`, so a
 bookmark can be added at once.
 

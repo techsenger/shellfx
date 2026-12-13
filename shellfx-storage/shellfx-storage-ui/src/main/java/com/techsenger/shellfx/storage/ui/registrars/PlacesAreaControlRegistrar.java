@@ -19,6 +19,7 @@ package com.techsenger.shellfx.storage.ui.registrars;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.patternfx.mvvm.ChildView;
 import com.techsenger.patternfx.mvvm.ParentView;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.registrars.AbstractControlRegistrar;
@@ -32,6 +33,7 @@ import com.techsenger.shellfx.material.menu.DynamicContextMenu;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkSupport;
 import com.techsenger.shellfx.storage.ui.bookmark.SimpleBookmarkDialogOpener;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaView;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.GroupMenu;
 import com.techsenger.shellfx.storage.ui.slots.PlacesAreaSlots.PlaceMenu;
@@ -63,7 +65,7 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
     }
 
     private static MenuItem createEditItem() {
-        return new MenuItem("Edit...", new FontIconView(StorageIcons.BOOKMARKS));
+        return new MenuItem(null, new FontIconView(StorageIcons.BOOKMARKS));
     }
 
     /**
@@ -114,6 +116,7 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
             public void initialize(PlacesAreaView view) {
                 super.initialize(view);
                 var viewModel = view.getViewModel();
+                getControl().setText(I18nUtils.getText(context.getBundleRegistry(), StorageUiBundle.Registrars.EDIT));
                 // the bookmarks as a whole are edited from the header of their group
                 getControl().visibleProperty().bind(
                         viewModel.actionGroupProperty().isEqualTo(viewModel.getBookmarkGroup()));
@@ -133,6 +136,7 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
             public void initialize(PlacesAreaView view) {
                 super.initialize(view);
                 var viewModel = view.getViewModel();
+                getControl().setText(I18nUtils.getText(context.getBundleRegistry(), StorageUiBundle.Registrars.EDIT));
                 var places = viewModel.getBookmarkGroup().getPlaces();
                 // a bookmark group is edited from its row, with the group selected in the dialog
                 getControl().visibleProperty().bind(Bindings.createBooleanBinding(
@@ -158,7 +162,6 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
     private BookmarkSupport createSupport(PlacesAreaView view) {
         var host = findDialogHost(view);
         var opener = new SimpleBookmarkDialogOpener(context, host::addDialog);
-        return new BookmarkSupport(opener, storageRegistry, context.getConfigManager(), context.getSettings(),
-                host.windowType());
+        return new BookmarkSupport(opener, storageRegistry, context, host.windowType());
     }
 }

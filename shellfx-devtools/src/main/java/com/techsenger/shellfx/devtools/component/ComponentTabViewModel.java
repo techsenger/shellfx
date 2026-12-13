@@ -21,20 +21,23 @@ import com.techsenger.connectorfx.scenegraph.Element;
 import com.techsenger.patternfx.mvvm.ParentView;
 import com.techsenger.patternfx.mvvm.View;
 import com.techsenger.patternfx.mvvm.ViewModel;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
 import com.techsenger.shellfx.core.window.AbstractWindowViewModel;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.devtools.DevToolsHostType;
 import com.techsenger.shellfx.devtools.DevToolsTabDockPort;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.IndexedFindResult;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarAwarePort;
 import com.techsenger.shellfx.devtools.shared.ToolBarAwarePort;
 import com.techsenger.shellfx.devtools.shared.TotalFindResult;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueButtons;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.material.UiExecutor;
 import com.techsenger.shellfx.shared.find.FindResult;
@@ -107,17 +110,21 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
     private record InspectorMatchResult(List<InspectorItem> items, int totalMatches) { }
 
     private static InspectorMatchResult matchInspectorItems(Class<? extends View> fxViewClass,
-            Class<? extends ParentView.Composer> fxComposerClass, ViewModel viewModel, Matcher matcher) {
+            Class<? extends ParentView.Composer> fxComposerClass, ViewModel viewModel, Matcher matcher,
+            BundleRegistry registry) {
         var descriptor = viewModel.getDescriptor();
         var totalMatches = 0;
         var items = new ArrayList<InspectorItem>();
         // properties
         var tempItems = new ArrayList<InspectorItem>();
-        items.add(new InspectorItem(InspectorCategory.PROPERTY, "Property", null, List.of("Value"), null));
+        items.add(new InspectorItem(InspectorCategory.PROPERTY, I18nUtils.getText(registry, DevtoolsBundle.PROPERTY),
+                null, List.of(I18nUtils.getText(registry, DevtoolsBundle.VALUE)), null));
         var savedSize = items.size();
-        tempItems.add(new InspectorItem(null, "Name", null, List.of(descriptor.getName().getText()), null));
+        tempItems.add(new InspectorItem(null, I18nUtils.getText(registry, DevtoolsBundle.Component.NAME),
+                null, List.of(descriptor.getName().getText()), null));
         tempItems.add(new InspectorItem(null, "UUID", null, List.of(descriptor.getUuid().toString()), null));
-        tempItems.add(new InspectorItem(null, "State", null, List.of(descriptor.getState().toString()), null));
+        tempItems.add(new InspectorItem(null, I18nUtils.getText(registry, DevtoolsBundle.STATE),
+                null, List.of(descriptor.getState().toString()), null));
         for (var item : tempItems) {
             if (matcher == null || matcher.reset(item.name()).find()) {
                 items.add(item);
@@ -126,20 +133,24 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
         totalMatches += items.size() - savedSize;
         removeCategoryIfRequired(savedSize, items);
 
-        var  categoryItem = new InspectorItem(InspectorCategory.VIEW, "View", null, List.of("Interfaces"), null);
+        var  categoryItem = new InspectorItem(InspectorCategory.VIEW, "View", null,
+                List.of(I18nUtils.getText(registry, DevtoolsBundle.Component.INTERFACES)), null);
         totalMatches += matchInspectorItems(fxViewClass, categoryItem, items, matcher);
 
-        categoryItem = new InspectorItem(InspectorCategory.VIEW_MODEL, "ViewModel", null, List.of("Interfaces"), null);
+        categoryItem = new InspectorItem(InspectorCategory.VIEW_MODEL, "ViewModel", null,
+                List.of(I18nUtils.getText(registry, DevtoolsBundle.Component.INTERFACES)), null);
         totalMatches += matchInspectorItems(viewModel.getClass(), categoryItem, items, matcher);
 
         if (fxComposerClass != null) {
-            categoryItem = new InspectorItem(InspectorCategory.COMPOSER, "Composer", null, List.of("Interfaces"), null);
+            categoryItem = new InspectorItem(InspectorCategory.COMPOSER, "Composer", null,
+                    List.of(I18nUtils.getText(registry, DevtoolsBundle.Component.INTERFACES)), null);
             totalMatches += matchInspectorItems(fxComposerClass, categoryItem, items, matcher);
         }
 
         var configClass = findConfigClass(viewModel);
         if (configClass != null) {
-            categoryItem = new InspectorItem(InspectorCategory.CONFIG, "Config", null, List.of("Interfaces"), null);
+            categoryItem = new InspectorItem(InspectorCategory.CONFIG, "Config", null,
+                    List.of(I18nUtils.getText(registry, DevtoolsBundle.Component.INTERFACES)), null);
             totalMatches += matchInspectorItems(configClass, categoryItem, items, matcher);
         }
         return new InspectorMatchResult(items, totalMatches);
@@ -375,7 +386,7 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Components");
+        setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DevtoolsBundle.Component.TITLE));
         setClosable(false);
         this.tabDock.getSelector().addPostListener((oldUid, newUid, oldNode, newNode) -> {
             if (oldUid != newUid) {
@@ -418,17 +429,20 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
         if (tabDock.getHostType() == DevToolsHostType.WINDOW) {
             type = WindowType.TOP_LEVEL;
         }
-        var params = new DialogParams(null, type, getContextAccess().getSettings());
+        var registry = getContextAccess().getBundleRegistry();
+        var params = new NameValueDialogParams(null, type, getContextAccess().getSettings(), registry);
         NameValueDialogPort dialog;
         if (parent.category() == InspectorCategory.PROPERTY) {
-            dialog = getComposer().addNameValueDialog("Property", "Value", params);
+            dialog = getComposer().addNameValueDialog(I18nUtils.getText(registry, DevtoolsBundle.PROPERTY),
+                    I18nUtils.getText(registry, DevtoolsBundle.VALUE), params);
         } else {
-            dialog = getComposer().addNameValueDialog("Class", "Interfaces", params);
+            dialog = getComposer().addNameValueDialog(I18nUtils.getText(registry, DevtoolsBundle.Component.CLASS),
+                    I18nUtils.getText(registry, DevtoolsBundle.Component.INTERFACES), params);
         }
         dialog.setWidth(600);
         dialog.setHeight(350);
         dialog.setRightButtons(NameValueButtons.OK);
-        dialog.setTitle("Inspector Dialog");
+        dialog.setTitle(I18nUtils.getText(registry, DevtoolsBundle.Component.INSPECTOR_DIALOG_TITLE));
         dialog.setName(item.name());
         var joiner = new StringJoiner(", ");
         item.values().forEach(s -> joiner.add(s));
@@ -519,7 +533,8 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
                     this.componentFxViewClass,
                     this.componentFxComposerClass,
                     this.componentViewModel,
-                    matcher);
+                    matcher,
+                    getContextAccess().getBundleRegistry());
             refreshInspectorSource.next(new InspectorRefreshData(result.items, expandedByCategory));
             return matcher != null ? new TotalFindResult(result.totalMatches) : null;
         } else {

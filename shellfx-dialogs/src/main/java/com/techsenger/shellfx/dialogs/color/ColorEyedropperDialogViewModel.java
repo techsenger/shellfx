@@ -18,11 +18,14 @@ package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
 import com.techsenger.shellfx.material.RequestSetter;
 import com.techsenger.toolkit.fx.value.ObservableSource;
@@ -64,6 +67,10 @@ public class ColorEyedropperDialogViewModel<C extends WindowComposer> extends Ab
 
     public ColorEyedropperDialogViewModel(ColorEyedropperDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -184,7 +191,7 @@ public class ColorEyedropperDialogViewModel<C extends WindowComposer> extends Ab
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Pick Color");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Color.PICK_TITLE));
         setIcon(DialogIcons.EYEDROPPER);
         setRightButtons(ColorEyedropperDialogButtons.CANCEL);
         setScreen(Screen.getPrimary());

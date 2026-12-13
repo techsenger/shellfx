@@ -19,7 +19,9 @@ package com.techsenger.shellfx.layout.dockhost;
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.tab.TabView;
+import com.techsenger.shellfx.layout.i18n.LayoutBundle;
 import com.techsenger.shellfx.layout.style.LayoutIcons;
 import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import com.techsenger.shellfx.material.icon.FontIconView;
@@ -164,9 +166,10 @@ public class TabDockView<VM extends TabDockViewModel<?>> extends TabHostView<VM>
 
         this.dragIconView.getStyleClass().add(StyleClasses.SIZE_S);
         minimizeButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        minimizeButton.setTooltip(new Tooltip("Minimize"));
+        var registry = getViewModel().getBundleRegistry();
+        minimizeButton.setTooltip(new Tooltip(I18nUtils.getText(registry, LayoutBundle.DockHost.MINIMIZE)));
         closeButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        closeButton.setTooltip(new Tooltip("Close"));
+        closeButton.setTooltip(new Tooltip(I18nUtils.getText(registry, LayoutBundle.DockHost.CLOSE)));
 
         this.getNode().getStyleClass().add("tab-dock");
 

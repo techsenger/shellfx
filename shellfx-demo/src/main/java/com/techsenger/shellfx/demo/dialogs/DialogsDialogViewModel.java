@@ -16,14 +16,16 @@
 
 package com.techsenger.shellfx.demo.dialogs;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.base.registry.Registration;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.demo.page.PageDialogConfig;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.demo.page.PageMenuType;
@@ -39,6 +41,7 @@ import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogConfig;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorModels;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueButtons;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogConfig;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
 import com.techsenger.shellfx.dialogs.text.LongTextDialogConfig;
@@ -116,89 +119,91 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private final Map<DialogType, Runnable> dialogActionsByType = Map.ofEntries(
             Map.entry(DialogType.INFO, () -> {
-                var params = new AlertDialogParams(selectedWindowType.get(),
-                        getSettings(), AlertDialogType.INFO);
+                var params = new AlertDialogParams(selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                        AlertDialogType.INFO);
                 var dialog = getComposer().openAlertDialog(params);
-                dialog.setMessage("All done! Time for coffee.");
+                dialog.setMessage(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.ALL_DONE));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.INFO_LONG, () -> {
-                var params = new AlertDialogParams(selectedWindowType.get(),
-                        getSettings(), AlertDialogType.INFO);
+                var params = new AlertDialogParams(selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                        AlertDialogType.INFO);
                 var dialog = getComposer().openAlertDialog(params);
                 dialog.setMessage(LONG_INFO_MESSAGE);
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.WARNING, () -> {
-                var params = new AlertDialogParams(selectedWindowType.get(),
-                        getSettings(), AlertDialogType.WARNING);
+                var params = new AlertDialogParams(selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                        AlertDialogType.WARNING);
                 var dialog = getComposer().openAlertDialog(params);
-                dialog.setMessage("Attention! You shouldn't do it!");
+                dialog.setMessage(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.ATTENTION));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.ERROR, () -> {
-                var params = new AlertDialogParams(selectedWindowType.get(),
-                        getSettings(), AlertDialogType.ERROR);
+                var params = new AlertDialogParams(selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                        AlertDialogType.ERROR);
                 var dialog = getComposer().openAlertDialog(params);
-                dialog.setMessage("Oops! That didn’t work.\nTwice!");
+                dialog.setMessage(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.FAILED_TWICE));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.CONFIRMATION, () -> {
-                var params = new AlertDialogParams(selectedWindowType.get(),
-                        getSettings(), AlertDialogType.CONFIRMATION);
+                var params = new AlertDialogParams(selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                        AlertDialogType.CONFIRMATION);
                 var dialog = getComposer().openAlertDialog(params);
-                dialog.setMessage("Are you really sure?");
+                dialog.setMessage(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SURE));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.NAME_VALUE, () -> {
-                var params = new DialogParams(null, selectedWindowType.get(), getSettings());
+                var params = new NameValueDialogParams(null, selectedWindowType.get(), getSettings(),
+                        getBundleRegistry());
                 var dialog = getComposer().openNameValueDialog(params);
-                dialog.setTitle("Name & Value");
-                dialog.setName("Some Name");
-                dialog.setValue("Some Value");
+                dialog.setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.TYPE_NAME_VALUE));
+                dialog.setName(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SOME_NAME));
+                dialog.setValue(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SOME_VALUE));
                 dialog.setRightButtons(NameValueButtons.OK);
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.TEXT, () -> {
-                var params = new TextDialogParams(new TextDialogConfig(), selectedWindowType.get(),
-                        getSettings());
+                var params = new TextDialogParams(new TextDialogConfig(), selectedWindowType.get(), getSettings(),
+                        getBundleRegistry());
                 var dialog = getComposer().openTextDialog(params);
-                dialog.setTitle("Text");
-                dialog.setText("Some text");
+                dialog.setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.TYPE_TEXT));
+                dialog.setText(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SOME_TEXT));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.TEXTS, () -> {
-                var params = new TextsDialogParams(new TextsDialogConfig(), selectedWindowType.get(),
-                        getSettings());
+                var params = new TextsDialogParams(new TextsDialogConfig(), selectedWindowType.get(), getSettings(),
+                        getBundleRegistry());
                 var dialog = getComposer().openTextsDialog(params);
-                dialog.setTitle("Texts");
-                dialog.getTexts().setAll(List.of("First", "Second", "Third"));
+                dialog.setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.TYPE_TEXTS));
+                dialog.getTexts().setAll(createSampleTexts());
                 dialog.setEditable(false);
-                dialog.setText("Second");
+                dialog.setText(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SECOND));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.TEXT_CHOICE, () -> {
                 var params = new TextChoiceDialogParams(new TextChoiceDialogConfig(), selectedWindowType.get(),
-                        getSettings());
+                        getSettings(), getBundleRegistry());
                 var dialog = getComposer().openTextChoiceDialog(params);
-                dialog.setTitle("Text Choice");
-                dialog.getTexts().setAll(List.of("First", "Second", "Third"));
-                dialog.setText("Second");
+                dialog.setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.TYPE_TEXT_CHOICE));
+                dialog.getTexts().setAll(createSampleTexts());
+                dialog.setText(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SECOND));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.LONG_TEXT, () -> {
                 var params = new LongTextDialogParams(new LongTextDialogConfig(), selectedWindowType.get(),
-                        getSettings());
+                        getSettings(), getBundleRegistry());
                 var dialog = getComposer().openLongTextDialog(params);
-                dialog.setTitle("Long Text");
-                dialog.setText("First line\nSecond line");
+                dialog.setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.TYPE_LONG_TEXT));
+                dialog.setText(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.FIRST_LINE) + "\n"
+                        + I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SECOND_LINE));
                 dialog.setVisible(true);
             }),
             Map.entry(DialogType.PROGRESS, () -> {
                 var params = new ProgressDialogParams(new ProgressDialogConfig(), selectedWindowType.get(),
-                        getSettings());
+                        getSettings(), getBundleRegistry());
                 var dialog = getComposer().openProgressDialog(params);
-                dialog.setMessage("I am working...");
+                dialog.setMessage(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.WORKING));
                 dialog.setStepsVisible(true);
                 dialog.setStepCount(10);
                 dialog.setCurrentStep(3);
@@ -221,8 +226,12 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     public DialogsDialogViewModel(DialogsDialogParams params) {
         super(params);
-        this.configManager = params.getManager();
+        this.configManager = params.getContextAccess().getConfigManager();
         this.storageRegistry = params.getStorageRegistry();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -247,7 +256,7 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Dialogs");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.TITLE));
         setOnResult((result) -> closeSafely());
         setRightButtons(DialogsDialogButtons.CLOSE);
     }
@@ -257,8 +266,15 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
         action.run();
     }
 
+    private List<String> createSampleTexts() {
+        return List.of(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.FIRST),
+                I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.SECOND),
+                I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.THIRD));
+    }
+
     private void showDemoDialog() {
-        var params = new DemoDialogParams(null, selectedWindowType.get(), getSettings(), configManager);
+        var params = new DemoDialogParams(null, selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                configManager);
         var dialog = getComposer().openDemoDialog(params);
         dialog.setOnResult((buttonName) -> dialog.closeSafely());
         dialog.setVisible(true);
@@ -266,8 +282,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private void showColorChooserDialog() {
         var config = configManager.getOrCreateConfig(ColorChooserDialogConfig.class, ColorChooserDialogConfig::new);
-        var params = new ColorChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                configManager, Color.web("#3A7BD5"), ColorModels.createDefault());
+        var params = new ColorChooserDialogParams(config, selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                configManager, ColorModels.createDefault(), Color.web("#3A7BD5"));
         var dialog = getComposer().openColorChooserDialog(params);
         dialog.setOnResult((buttonName) -> {
             if (buttonName == ColorChooserDialogButtons.OK) {
@@ -281,7 +297,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     private void showColorEyedropperDialog() {
         var config = configManager.getOrCreateConfig(ColorEyedropperDialogConfig.class,
                 ColorEyedropperDialogConfig::new);
-        var params = new ColorEyedropperDialogParams(config, selectedWindowType.get(), getSettings());
+        var params = new ColorEyedropperDialogParams(config, selectedWindowType.get(), getSettings(),
+                getBundleRegistry());
         var dialog = getComposer().openColorEyedropperDialog(params);
         dialog.setScreen(Screen.getPrimary());
         dialog.setOnResult((buttonName) -> {
@@ -296,8 +313,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private void showFileChooserDialog(FileChooserType type) {
         var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
-        var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                storageRegistry, configManager, type);
+        var params = new FileChooserDialogParams(config, selectedWindowType.get(), getParams().getContextAccess(),
+                storageRegistry, type);
         var dialog = getComposer().openFileChooserDialog(params);
         var mainButton = type == FileChooserType.OPEN ? FileChooserDialogButtons.OPEN : FileChooserDialogButtons.SAVE;
         setChooserResultHandler(dialog, mainButton, null);
@@ -306,8 +323,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private void showDirectoryChooserDialog() {
         var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
-        var params = new DirectoryChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                storageRegistry, configManager);
+        var params = new DirectoryChooserDialogParams(config, selectedWindowType.get(), getParams().getContextAccess(),
+                storageRegistry);
         var dialog = getComposer().openDirectoryChooserDialog(params);
         setChooserResultHandler(dialog, DirectoryChooserDialogButtons.SELECT, null);
         dialog.setVisible(true);
@@ -324,8 +341,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
         var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
         unregisterDemoStorage();
         this.demoStorageRegistration = storageRegistry.registerCustomStorage(demoStorage);
-        var params = new FileChooserDialogParams(config, selectedWindowType.get(), getSettings(),
-                storageRegistry, configManager, FileChooserType.SAVE_AS);
+        var params = new FileChooserDialogParams(config, selectedWindowType.get(), getParams().getContextAccess(),
+                storageRegistry, FileChooserType.SAVE_AS);
         params.setFileRefiner(new DemoFileRefiner(demoStorages));
         params.setTwoPhaseSortPolicy(TwoPhaseSortPolicy.AFTER_EACH_PHASE);
         // the demo storage is a network one, so the dialog does not pick it as the local default
@@ -382,9 +399,10 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     private void showEditBookmarkDialog() {
         var params = createBookmarkDialogParams();
         if (getBookmarkStorage().getLinks(params.getDirectory().getUri()).isEmpty()) {
-            var alertParams = new AlertDialogParams(selectedWindowType.get(), getSettings(), AlertDialogType.WARNING);
+            var alertParams = new AlertDialogParams(selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                    AlertDialogType.WARNING);
             var alert = getComposer().openAlertDialog(alertParams);
-            alert.setMessage("The directory has no bookmarks yet. Add one first.");
+            alert.setMessage(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialogs.NO_BOOKMARKS));
             alert.setVisible(true);
             return;
         }
@@ -399,8 +417,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
     private BookmarkDialogParams createBookmarkDialogParams() {
         var directory = storageRegistry.getPrimaryStorage().orElseThrow().getRoot();
         var config = configManager.getOrCreateConfig(BookmarkDialogConfig.class, BookmarkDialogConfig::new);
-        return new BookmarkDialogParams(config, selectedWindowType.get(), getSettings(), getBookmarkStorage(),
-                directory);
+        return new BookmarkDialogParams(config, selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                getBookmarkStorage(), directory);
     }
 
     private BookmarkStorage getBookmarkStorage() {
@@ -409,8 +427,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private void showBookmarksDialog() {
         var config = configManager.getOrCreateConfig(BookmarksDialogConfig.class, BookmarksDialogConfig::new);
-        var params = new BookmarksDialogParams(config, selectedWindowType.get(), getSettings(), storageRegistry,
-                configManager);
+        var params = new BookmarksDialogParams(config, selectedWindowType.get(), getParams().getContextAccess(),
+                storageRegistry);
         var dialog = getComposer().openBookmarksDialog(params);
         dialog.setOnResult((buttonName) -> dialog.closeSafely());
         dialog.setVisible(true);
@@ -418,7 +436,8 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
 
     private void showPagedDialog(PageMenuType menuType) {
         var config = configManager.getOrCreateConfig(PageDialogConfig.class, PageDialogConfig::new);
-        var params = new PageDialogParams(config, selectedWindowType.get(), getSettings(), menuType);
+        var params = new PageDialogParams(config, selectedWindowType.get(), getSettings(), getBundleRegistry(),
+                menuType);
         var dialog = getComposer().openPagedDialog(params);
         dialog.setVisible(true);
     }

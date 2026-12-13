@@ -23,11 +23,13 @@ import static com.techsenger.connectorfx.scenegraph.WindowProperties.WindowType.
 import static com.techsenger.connectorfx.scenegraph.WindowProperties.WindowType.MODAL;
 import static com.techsenger.connectorfx.scenegraph.WindowProperties.WindowType.POPUP;
 import static com.techsenger.connectorfx.scenegraph.WindowProperties.WindowType.STAGE;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
 import com.techsenger.shellfx.devtools.DevToolsTabDockPort;
 import com.techsenger.shellfx.devtools.ElementUtils;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.ToolBarAwarePort;
 import com.techsenger.shellfx.devtools.shared.TotalFindResult;
 import com.techsenger.shellfx.material.UiExecutor;
@@ -132,7 +134,7 @@ public class StylesheetTabViewModel<C extends StylesheetTabComposer> extends Abs
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Stylesheets");
+        setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DevtoolsBundle.Stylesheet.TITLE));
         setClosable(false);
         UiExecutor.execute(() -> rebuildTree());
     }

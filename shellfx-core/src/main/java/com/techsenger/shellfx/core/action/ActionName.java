@@ -17,15 +17,18 @@
 package com.techsenger.shellfx.core.action;
 
 import com.techsenger.patternfx.core.Name;
-import com.techsenger.shellfx.base.bundle.Multilingual;
 
 /**
  * Identifies an action, independent of the hotkey it currently has. The action registry finds an action by this
  * name. Implementations are, by convention, enum constants, because a choice of the user is saved under the name and
  * found by it after a restart, which a name compared by reference cannot do.
  *
+ * <p>The text of a name is the title of the action for the user.
+ *
  * @author Pavel Castornii
  */
-public interface ActionName extends Name, Multilingual {
+public interface ActionName extends Name {
 
+    @Override
+    String getText();
 }

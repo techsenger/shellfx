@@ -16,10 +16,12 @@
 
 package com.techsenger.shellfx.devtools.node;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
@@ -68,9 +70,9 @@ public abstract class AbstractEditorDialogView<VM extends AbstractEditorDialogVi
 
     private final HBox rowBox = new HBox(propertyNameLabel);
 
-    private final ResultButton cancelButton = new ResultButton(EditorDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(EditorDialogButtons.CANCEL);
 
-    private final ResultButton okButton = new ResultButton(EditorDialogButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(EditorDialogButtons.OK);
 
     public AbstractEditorDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -89,6 +91,9 @@ public abstract class AbstractEditorDialogView<VM extends AbstractEditorDialogVi
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        cancelButton.setText(I18nUtils.getText(registry, DevtoolsBundle.Node.CANCEL));
+        okButton.setText(I18nUtils.getText(registry, DevtoolsBundle.Node.OK));
         propertyNameLabel.setMinWidth(Label.USE_PREF_SIZE);
 
         rowBox.setSpacing(Spacing.getHorizontal());

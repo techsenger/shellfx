@@ -18,6 +18,7 @@ package com.techsenger.shellfx.storage.ui.bookmark;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.window.WindowComposer;
 import com.techsenger.shellfx.material.RequestSetter;
 import com.techsenger.shellfx.material.UiExecutor;
@@ -27,6 +28,7 @@ import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageListener;
 import com.techsenger.shellfx.storage.base.UriUtils;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
 import java.io.IOException;
@@ -124,7 +126,7 @@ public class EditBookmarkDialogViewModel<C extends WindowComposer> extends Abstr
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Edit Bookmark");
+        setTitle(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.EDIT_TITLE));
         setRightButtons(EditBookmarkDialogButtons.REMOVE, EditBookmarkDialogButtons.CLOSE);
         setButtonDefault(EditBookmarkDialogButtons.CLOSE, true);
         bookmark.addListener((ov, oldV, newV) -> {

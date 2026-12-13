@@ -18,9 +18,11 @@ package com.techsenger.shellfx.storage.ui.bookmark;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.TextKey;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
-import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogButtons;
@@ -41,6 +43,7 @@ import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogButtons;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserType;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
@@ -91,10 +94,6 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
     }
 
     private static final Logger logger = LoggerFactory.getLogger(BookmarksDialogViewModel.class);
-
-    private static final String NEW_GROUP_NAME = "New group";
-
-    private static final String NEW_BOOKMARK_NAME = "New bookmark";
 
     private static final String EXPORT_FILE_NAME = "bookmarks.xml";
 
@@ -174,8 +173,6 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
 
     private final FileStorageRegistry storageRegistry;
 
-    private final ConfigManager configManager;
-
     private final ObservableList<StorageFile> modifiableGroups = FXCollections.observableArrayList();
 
     private final ObservableList<StorageFile> groups = FXCollections.unmodifiableObservableList(modifiableGroups);
@@ -233,7 +230,10 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
         super(params);
         this.storageRegistry = params.getStorageRegistry();
         this.storage = storageRegistry.getBookmarkStorage().orElseThrow();
-        this.configManager = params.getConfigManager();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -336,7 +336,8 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
     protected int onAddGroup() {
         var name = newGroupName;
         if (name == null) {
-            var generated = uniqueName(groups, NEW_GROUP_NAME);
+            var generated = uniqueName(groups,
+                    I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.NEW_GROUP));
             if (!perform(() -> storage.createDirectory(childUri(storage.getRoot(), generated),
                     OperationType.PRIMARY))) {
                 return -1;
@@ -405,10 +406,11 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
             removeGroup(group);
             return;
         }
-        var params = new AlertDialogParams(getWindowType(), getSettings(), AlertDialogType.CONFIRMATION);
+        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
+                AlertDialogType.CONFIRMATION);
         var dialog = getComposer().openAlertDialog(params);
-        dialog.setMessage("Remove the group \"" + group.getName() + "\" with " + count
-                + (count == 1 ? " bookmark?" : " bookmarks?"));
+        dialog.setMessage(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.REMOVE_GROUP_MESSAGE)
+                .formatted(group.getName(), count));
         dialog.setOnResult((buttonName) -> {
             dialog.closeSafely();
             if (buttonName == AlertDialogButtons.YES) {
@@ -444,7 +446,8 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
         }
         var name = newBookmarkName;
         if (name == null) {
-            var generated = uniqueName(bookmarks, NEW_BOOKMARK_NAME);
+            var generated = uniqueName(bookmarks,
+                    I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.NEW_BOOKMARK));
             if (!perform(() -> storage.createLink(childUri(group, generated), LinkType.SOFT, generated, URI.create(""),
                     OperationType.PRIMARY))) {
                 return -1;
@@ -620,7 +623,7 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
             chooser.closeSafely();
             var path = file == null ? null : toLocalPath(file);
             if (path != null) {
-                transfer(() -> storage.save(path), "exported");
+                transfer(() -> storage.save(path), StorageUiBundle.Bookmark.EXPORT_FAILED);
             }
         });
         chooser.setVisible(true);
@@ -646,7 +649,7 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Bookmarks");
+        setTitle(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.TITLE));
         setIcon(StorageIcons.BOOKMARKS);
         setRightButtons(BookmarksDialogButtons.CLOSE);
         group.addListener((ov, oldV, newV) -> onGroupChanged(newV));
@@ -782,12 +785,16 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
     }
 
     private FileChooserDialogPort openFileChooser(FileChooserType type) {
-        var chooserConfig = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
-        var params = new FileChooserDialogParams(chooserConfig, getWindowType(), getSettings(),
-                storageRegistry, configManager, type);
+        var contextAccess = getParams().getContextAccess();
+        var chooserConfig = contextAccess.getConfigManager().getOrCreateConfig(ChooserDialogConfig.class,
+                ChooserDialogConfig::new);
+        var params = new FileChooserDialogParams(chooserConfig, getWindowType(), contextAccess, storageRegistry,
+                type);
         var chooser = getComposer().openFileChooser(params);
-        var bookmarkFilter = new ExtensionFilter("Bookmark files", false, "*.xml");
-        chooser.setExtensionFilters(List.of(bookmarkFilter, new ExtensionFilter("All files", false, "*.*")));
+        var bookmarkFilter = new ExtensionFilter(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.FILES),
+                false, "*.xml");
+        chooser.setExtensionFilters(List.of(bookmarkFilter, new ExtensionFilter(
+                I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.ALL_FILES), false, "*.*")));
         chooser.setExtensionFilter(bookmarkFilter);
         return chooser;
     }
@@ -801,18 +808,19 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
         if ("file".equals(uri.getScheme())) {
             return Path.of(uri);
         }
-        showWarning("The bookmarks can only be imported from and exported to a file of a local disk.");
+        showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.LOCAL_ONLY));
         return null;
     }
 
     private void confirmImport(Path path) {
-        var params = new AlertDialogParams(getWindowType(), getSettings(), AlertDialogType.CONFIRMATION);
+        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
+                AlertDialogType.CONFIRMATION);
         var dialog = getComposer().openAlertDialog(params);
-        dialog.setMessage("Importing replaces all the current bookmarks with the ones of the file. Continue?");
+        dialog.setMessage(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.IMPORT_CONFIRMATION));
         dialog.setOnResult((buttonName) -> {
             dialog.closeSafely();
             if (buttonName == AlertDialogButtons.YES) {
-                transfer(() -> storage.restore(path), "imported");
+                transfer(() -> storage.restore(path), StorageUiBundle.Bookmark.IMPORT_FAILED);
             }
         });
         dialog.setVisible(true);
@@ -822,21 +830,23 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
      * Reads or writes the data file in the background and tells the user if it fails. An import is shown by the
      * listener of the storage, as the storage reports it.
      *
-     * @param verb what is done to the bookmarks, for the warning
+     * @param failureKey the key of the warning, with a placeholder for the reason
      */
-    private void transfer(FileTransfer transfer, String verb) {
+    private void transfer(FileTransfer transfer, TextKey failureKey) {
         Thread.startVirtualThread(() -> {
             try {
                 transfer.run();
             } catch (Exception ex) {
-                logger.warn("{} The bookmarks couldn't be {}", getDescriptor().getLogPrefix(), verb, ex);
-                UiExecutor.execute(() -> showWarning("The bookmarks couldn't be " + verb + ": " + ex.getMessage()));
+                logger.warn("{} The bookmarks couldn't be transferred", getDescriptor().getLogPrefix(), ex);
+                UiExecutor.execute(() -> showWarning(I18nUtils.getText(getBundleRegistry(), failureKey)
+                        .formatted(ex.getMessage())));
             }
         });
     }
 
     private void showWarning(String text) {
-        var params = new AlertDialogParams(getWindowType(), getSettings(), AlertDialogType.WARNING);
+        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
+                AlertDialogType.WARNING);
         var dialog = getComposer().openAlertDialog(params);
         dialog.setMessage(text);
         dialog.setOnResult((buttonName) -> dialog.closeSafely());
@@ -854,7 +864,8 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
             return true;
         } catch (IOException | IllegalArgumentException | UnsupportedOperationException ex) {
             logger.warn("{} The bookmarks couldn't be changed", getDescriptor().getLogPrefix(), ex);
-            showWarning("The bookmarks couldn't be changed: " + ex.getMessage());
+            showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.CHANGE_FAILED)
+                    .formatted(ex.getMessage()));
             return false;
         }
     }

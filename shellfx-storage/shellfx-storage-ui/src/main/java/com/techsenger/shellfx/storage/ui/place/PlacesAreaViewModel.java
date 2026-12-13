@@ -18,6 +18,7 @@ package com.techsenger.shellfx.storage.ui.place;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.patternfx.mvvm.ChildComposer;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.icon.FontIcon;
 import com.techsenger.shellfx.base.registry.ItemRegistryListener;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
@@ -34,6 +35,7 @@ import com.techsenger.shellfx.storage.base.PersonalDirectoryType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageListener;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -74,11 +76,11 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
 
     private final ReadOnlyObjectWrapper<@Nullable PlaceGroup> group = new ReadOnlyObjectWrapper<>();
 
-    private final DefaultPlaceGroup personalGroup = new DefaultPlaceGroup("Personal");
+    private final DefaultPlaceGroup personalGroup;
 
-    private final DefaultPlaceGroup bookmarkGroup = new DefaultPlaceGroup("Bookmarks");
+    private final DefaultPlaceGroup bookmarkGroup;
 
-    private final DefaultPlaceGroup storageGroup = new DefaultPlaceGroup("Storages");
+    private final DefaultPlaceGroup storageGroup;
 
     private final @Nullable FileStorage bookmarkStorage;
 
@@ -131,6 +133,10 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
 
     public PlacesAreaViewModel(PlacesAreaParams params) {
         super(params);
+        var registry = params.getBundleRegistry();
+        this.personalGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.PERSONAL));
+        this.bookmarkGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.BOOKMARKS));
+        this.storageGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.STORAGES));
         this.settings = params.getSettings();
         this.storageRegistry = params.getStorageRegistry();
         this.bookmarkStorage = params.getStorageRegistry().getBookmarkStorage().orElse(null);
@@ -355,7 +361,8 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
             addPersonalPlace(places, personalDirectory);
         }
         storageRegistry.getRecentStorage().ifPresent(storage -> {
-            var place = new Place(storage.getIconProvider().getBaseIcon(), storage.getName(), storage.getRoot());
+            var name = I18nUtils.getText(getParams().getBundleRegistry(), StorageUiBundle.Place.RECENT);
+            var place = new Place(storage.getIconProvider().getBaseIcon(), name, storage.getRoot());
             places.add(place);
         });
         return places;
@@ -380,15 +387,16 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     }
 
     private String labelForPersonalPlace(PersonalDirectoryType type) {
-        return switch (type) {
-            case HOME -> "Home";
-            case DESKTOP -> "Desktop";
-            case DOCUMENTS -> "Documents";
-            case DOWNLOADS -> "Downloads";
-            case MUSIC -> "Music";
-            case PICTURES -> "Pictures";
-            case VIDEOS -> "Videos";
+        var key = switch (type) {
+            case HOME -> StorageUiBundle.Place.HOME;
+            case DESKTOP -> StorageUiBundle.Place.DESKTOP;
+            case DOCUMENTS -> StorageUiBundle.Place.DOCUMENTS;
+            case DOWNLOADS -> StorageUiBundle.Place.DOWNLOADS;
+            case MUSIC -> StorageUiBundle.Place.MUSIC;
+            case PICTURES -> StorageUiBundle.Place.PICTURES;
+            case VIDEOS -> StorageUiBundle.Place.VIDEOS;
         };
+        return I18nUtils.getText(getParams().getBundleRegistry(), key);
     }
 
     /**

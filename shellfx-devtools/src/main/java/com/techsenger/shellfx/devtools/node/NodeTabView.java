@@ -28,6 +28,8 @@ import static com.techsenger.connectorfx.scenegraph.attributes.Attribute.Display
 import com.techsenger.connectorfx.scenegraph.attributes.AttributeCategory;
 import com.techsenger.patternfx.mvvm.ChildComposer;
 import com.techsenger.patternfx.mvvm.ComponentDescriptor;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
@@ -35,6 +37,7 @@ import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.devtools.DevToolsComponentFactory;
 import com.techsenger.shellfx.devtools.ElementUtils;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarParams;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarPort;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarView;
@@ -47,6 +50,7 @@ import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import com.techsenger.toolkit.fx.utils.ScrollPosition;
 import com.techsenger.toolkit.fx.utils.TableUtils;
 import com.techsenger.toolkit.fx.utils.TreeViewUtils;
@@ -245,8 +249,9 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
         }
     }
 
-    protected static String getCategoryText(AttributeCategory category) {
-        return Utils.toPascalCase(category.name()) + " Properties";
+    protected static String getCategoryText(BundleRegistry registry, AttributeCategory category) {
+        var text = I18nUtils.getText(registry, DevtoolsBundle.Node.PROPERTIES);
+        return text.formatted(Utils.toPascalCase(category.name()));
     }
 
     private static PropertyItem.PropertyValueData createValueData(PropertyItem item) {
@@ -551,6 +556,7 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
 
         protected NavigableToolBarView<?> createNodeToolBar() {
             var params = new NavigableToolBarParams(getViewModel().getConfig().getNodeToolBar(),
+                    getShell().getContext().getBundleRegistry(), FindTrigger.ON_TYPE,
                     getViewModel().new NodeToolBarAwarePort(), "NodeClass / StyleClass / ID");
             var viewModel = new NavigableToolBarViewModel<ChildComposer>(params);
             var toolBarView = new NavigableToolBarView<>(viewModel);
@@ -560,7 +566,9 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
 
         protected ToolBarView<?> createPropertyToolBar() {
             var params = new ToolBarParams(getViewModel().getConfig().getPropertyToolBar(),
-                    getViewModel().new PropertyToolBarAwarePort(), "Property");
+                    getShell().getContext().getBundleRegistry(), FindTrigger.ON_TYPE,
+                    getViewModel().new PropertyToolBarAwarePort(),
+                    I18nUtils.getText(getShell().getContext().getBundleRegistry(), DevtoolsBundle.PROPERTY));
             var viewModel = new ToolBarViewModel<ChildComposer>(params);
             var toolBarView = new ToolBarView<>(viewModel);
             toolBarView.initialize();
@@ -634,13 +642,14 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
         nodeTreeView.getStyleClass().add(StyleClasses.NO_BORDER);
         VBox.setVgrow(nodeTreeView, Priority.ALWAYS);
 
-        TreeTableColumn<PropertyItem, String> propertyColumn = new TreeTableColumn<>("Property");
+        TreeTableColumn<PropertyItem, String> propertyColumn = new TreeTableColumn<>(
+                I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(), DevtoolsBundle.PROPERTY));
         propertyColumn.setCellValueFactory(param -> {
             // root is not shown
             var item = param.getValue().getValue();
             String text;
             if (item.getType() == PropertyItemType.CATEGORY) {
-                text = getCategoryText(item.getCategory());
+                text = getCategoryText(getComposer().getShell().getContext().getBundleRegistry(), item.getCategory());
             } else {
                 text = item.getAttribute().name();
             }
@@ -648,7 +657,8 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
         });
         propertyColumn.setCellFactory(col -> new PropertyTableCell());
 
-        TreeTableColumn<PropertyItem, String> valueColumn = new TreeTableColumn<>("Value");
+        TreeTableColumn<PropertyItem, String> valueColumn = new TreeTableColumn<>(
+                I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(), DevtoolsBundle.VALUE));
         valueColumn.setCellValueFactory(param -> {
             // root is not shown
             var item = param.getValue().getValue();
@@ -666,7 +676,8 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
         propertyTableView.setShowRoot(false);
         propertyTableView.setPlaceholder(new Label(""));
         VBox.setVgrow(propertyTableView, Priority.ALWAYS);
-        var viewMenuItem = new MenuItem("View", new FontIconView(DevToolsIcons.VIEW));
+        var viewMenuItem = new MenuItem(I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(),
+                DevtoolsBundle.Node.VIEW), new FontIconView(DevToolsIcons.VIEW));
         viewMenuItem.setAccelerator(new KeyCodeCombination(KeyCode.ENTER));
         viewMenuItem.setOnAction(e -> {
             var treeItem = this.propertyTableView.getSelectionModel().getSelectedItem();
@@ -674,7 +685,8 @@ public class NodeTabView<VM extends NodeTabViewModel<?>> extends AbstractTabView
                 getViewModel().onPropertyRequested(treeItem.getValue());
             }
         });
-        var editMenuItem = new MenuItem("Edit", new FontIconView(DevToolsIcons.EDIT));
+        var editMenuItem = new MenuItem(I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(),
+                DevtoolsBundle.Node.EDIT), new FontIconView(DevToolsIcons.EDIT));
         editMenuItem.setAccelerator(new KeyCodeCombination(KeyCode.ENTER, KeyCombination.CONTROL_DOWN));
         EditPropertyTask<?>[] tasks = new EditPropertyTask[]{null};
         editMenuItem.setOnAction(e -> {

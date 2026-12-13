@@ -17,14 +17,15 @@
 package com.techsenger.shellfx.core.action;
 
 import com.techsenger.patternfx.core.Name;
-import com.techsenger.shellfx.base.bundle.Multilingual;
 
 /**
  * Identifies a group of actions that are listed together, for example in a window for reassigning hotkeys.
- * Implementations are, by convention, enum constants.
+ * Implementations are, by convention, enum constants. The text of a name is the title of the group for the user.
  *
  * @author Pavel Castornii
  */
-public interface ActionGroupName extends Name, Multilingual {
+public interface ActionGroupName extends Name {
 
+    @Override
+    String getText();
 }

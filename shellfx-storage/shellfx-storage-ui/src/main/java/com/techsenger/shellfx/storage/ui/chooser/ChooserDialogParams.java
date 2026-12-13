@@ -17,9 +17,8 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.config.ConfigManager;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.storage.base.async.FileProvider;
 import com.techsenger.shellfx.storage.base.async.FileRefiner;
@@ -38,9 +37,9 @@ import java.util.Objects;
  */
 public class ChooserDialogParams extends DialogParams {
 
-    private final FileStorageRegistry storageRegistry;
+    private final ShellContextAccess contextAccess;
 
-    private final ConfigManager configManager;
+    private final FileStorageRegistry storageRegistry;
 
     private @Nullable FileProvider fileProvider;
 
@@ -57,23 +56,22 @@ public class ChooserDialogParams extends DialogParams {
      *
      * @param config the config of the dialog
      * @param windowType the type of the window
-     * @param settings the settings
+     * @param contextAccess the access to the context of the shell
      * @param storageRegistry the registry of the storages the user can choose from and that the places list
-     * @param configManager the manager that gives the configs of the dialogs the dialog opens
      */
-    public ChooserDialogParams(ChooserDialogConfig config, WindowType windowType,
-            ShellSettings settings, FileStorageRegistry storageRegistry, ConfigManager configManager) {
-        super(config, windowType, settings);
+    public ChooserDialogParams(ChooserDialogConfig config, WindowType windowType, ShellContextAccess contextAccess,
+            FileStorageRegistry storageRegistry) {
+        super(config, windowType, contextAccess.getSettings());
+        this.contextAccess = contextAccess;
         this.storageRegistry = storageRegistry;
-        this.configManager = configManager;
+    }
+
+    public ShellContextAccess getContextAccess() {
+        return contextAccess;
     }
 
     public FileStorageRegistry getStorageRegistry() {
         return storageRegistry;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
     }
 
     public @Nullable FileProvider getFileProvider() {
@@ -153,9 +151,9 @@ public class ChooserDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
+        Objects.requireNonNull(contextAccess);
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(storageRegistry);
-        Objects.requireNonNull(configManager);
         Objects.requireNonNull(twoPhaseSortPolicy);
         Objects.requireNonNull(customGroups);
     }

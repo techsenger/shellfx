@@ -17,8 +17,8 @@
 package com.techsenger.shellfx.storage.ui.bookmark;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.config.ConfigManager;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogButtons;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
@@ -32,6 +32,7 @@ import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.UriUtils;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.StorageErrors;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import java.io.IOException;
 import java.net.URI;
 import org.slf4j.Logger;
@@ -68,9 +69,7 @@ public class BookmarkSupport {
 
     private final FileStorageRegistry storageRegistry;
 
-    private final ConfigManager configManager;
-
-    private final ShellSettings settings;
+    private final ShellContextAccess contextAccess;
 
     private final WindowType windowType;
 
@@ -79,16 +78,14 @@ public class BookmarkSupport {
      *
      * @param opener the opener of the dialogs
      * @param storageRegistry the registry whose bookmark storage keeps the bookmarks
-     * @param configManager the manager that gives the configs of the dialogs
-     * @param settings the settings of the shell
+     * @param contextAccess the access to the context of the shell
      * @param windowType the type of the windows of the dialogs
      */
     public BookmarkSupport(BookmarkDialogOpener opener, FileStorageRegistry storageRegistry,
-            ConfigManager configManager, ShellSettings settings, WindowType windowType) {
+            ShellContextAccess contextAccess, WindowType windowType) {
         this.opener = opener;
         this.storageRegistry = storageRegistry;
-        this.configManager = configManager;
-        this.settings = settings;
+        this.contextAccess = contextAccess;
         this.windowType = windowType;
     }
 
@@ -134,8 +131,9 @@ public class BookmarkSupport {
         if (storageRegistry.getBookmarkStorage().isEmpty()) {
             return;
         }
-        var config = configManager.getOrCreateConfig(BookmarksDialogConfig.class, BookmarksDialogConfig::new);
-        var params = new BookmarksDialogParams(config, windowType, settings, storageRegistry, configManager);
+        var config = contextAccess.getConfigManager().getOrCreateConfig(BookmarksDialogConfig.class,
+                BookmarksDialogConfig::new);
+        var params = new BookmarksDialogParams(config, windowType, contextAccess, storageRegistry);
         var dialog = opener.openBookmarksDialog(params);
         if (group != null) {
             dialog.setGroup(group);
@@ -161,8 +159,9 @@ public class BookmarkSupport {
      * the bookmarks; once a group exists there, the bookmark of the directory is added as was asked.
      */
     private void confirmGroupCreation(BookmarkStorage storage, StorageFile dir) {
-        var dialog = opener.openAlertDialog(new AlertDialogParams(windowType, settings, AlertDialogType.CONFIRMATION));
-        dialog.setMessage("There are no bookmark groups. Open the Bookmarks dialog to create one?");
+        var dialog = opener.openAlertDialog(new AlertDialogParams(windowType, contextAccess.getSettings(),
+                contextAccess.getBundleRegistry(), AlertDialogType.CONFIRMATION));
+        dialog.setMessage(I18nUtils.getText(contextAccess.getBundleRegistry(), StorageUiBundle.Bookmark.NO_GROUPS));
         dialog.setOnResult(buttonName -> {
             dialog.closeSafely();
             if (buttonName == AlertDialogButtons.YES) {
@@ -191,7 +190,9 @@ public class BookmarkSupport {
                                 URI.create(dialog.getUri().trim()), OperationType.PRIMARY);
                     } catch (IOException ex) {
                         logger.warn("Couldn't add the bookmark", ex);
-                        showWarning("The bookmark can't be added: " + StorageErrors.describe(ex) + ".");
+                        var text = I18nUtils.getText(contextAccess.getBundleRegistry(),
+                                StorageUiBundle.Bookmark.ADD_FAILED);
+                        showWarning(text.formatted(StorageErrors.describe(contextAccess.getBundleRegistry(), ex)));
                     }
                 }
             }
@@ -210,12 +211,15 @@ public class BookmarkSupport {
     }
 
     private BookmarkDialogParams createBookmarkDialogParams(BookmarkStorage storage, StorageFile dir) {
-        var config = configManager.getOrCreateConfig(BookmarkDialogConfig.class, BookmarkDialogConfig::new);
-        return new BookmarkDialogParams(config, windowType, settings, storage, dir);
+        var config = contextAccess.getConfigManager().getOrCreateConfig(BookmarkDialogConfig.class,
+                BookmarkDialogConfig::new);
+        return new BookmarkDialogParams(config, windowType, contextAccess.getSettings(),
+                contextAccess.getBundleRegistry(), storage, dir);
     }
 
     private void showWarning(String text) {
-        var dialog = opener.openAlertDialog(new AlertDialogParams(windowType, settings, AlertDialogType.WARNING));
+        var dialog = opener.openAlertDialog(new AlertDialogParams(windowType, contextAccess.getSettings(),
+                contextAccess.getBundleRegistry(), AlertDialogType.WARNING));
         dialog.setMessage(text);
         dialog.setVisible(true);
     }

@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.devtools;
 
 import com.techsenger.shellfx.devtools.node.PropertyItem;
+import java.util.Locale;
 
 /**
  *
@@ -37,7 +38,7 @@ public final class UrlUtils {
     }
 
     public static String getCssPropertyJavadocUrl(String nodeSimpleClass) {
-        return CSS_REFERENCE_URL + "#" + nodeSimpleClass.toLowerCase();
+        return CSS_REFERENCE_URL + "#" + nodeSimpleClass.toLowerCase(Locale.ROOT);
     }
 
     private UrlUtils() {

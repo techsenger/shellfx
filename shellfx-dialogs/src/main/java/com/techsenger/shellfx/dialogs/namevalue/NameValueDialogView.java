@@ -16,8 +16,10 @@
 
 package com.techsenger.shellfx.dialogs.namevalue;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.style.Spacing;
 import javafx.geometry.VPos;
@@ -34,19 +36,19 @@ import javafx.scene.layout.VBox;
  */
 public class NameValueDialogView<VM extends NameValueDialogViewModel<?>> extends AbstractDialogView<VM> {
 
-    private final Label nameLabel = new Label("Name");
+    private final Label nameLabel = new Label();
 
     private final TextField nameTextField = new TextField();
 
-    private final Label valueLabel = new Label("Value");
+    private final Label valueLabel = new Label();
 
     private final TextArea valueTextArea = new TextArea();
 
     private final GridPane gridPane = new GridPane();
 
-    private final ResultButton cancelButton = new ResultButton(NameValueButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(NameValueButtons.CANCEL);
 
-    private final ResultButton okButton = new ResultButton(NameValueButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(NameValueButtons.OK);
 
     public NameValueDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -68,6 +70,16 @@ public class NameValueDialogView<VM extends NameValueDialogViewModel<?>> extends
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        // the label has a text already if it was given to the constructor
+        if (nameLabel.getText().isEmpty()) {
+            nameLabel.setText(I18nUtils.getText(registry, DialogsBundle.NameValue.NAME));
+        }
+        if (valueLabel.getText().isEmpty()) {
+            valueLabel.setText(I18nUtils.getText(registry, DialogsBundle.NameValue.VALUE));
+        }
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
+        okButton.setText(I18nUtils.getText(registry, DialogsBundle.OK));
         nameLabel.setMinWidth(Label.USE_PREF_SIZE);
         gridPane.add(nameLabel, 0, 0);
         gridPane.add(nameTextField, 1, 0);

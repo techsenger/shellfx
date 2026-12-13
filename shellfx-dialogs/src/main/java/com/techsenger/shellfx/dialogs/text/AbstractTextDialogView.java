@@ -17,8 +17,10 @@
 package com.techsenger.shellfx.dialogs.text;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.toolkit.fx.utils.NodeUtils;
 import javafx.scene.control.IndexRange;
@@ -34,11 +36,11 @@ import javafx.scene.control.TextInputControl;
 public abstract class AbstractTextDialogView<VM extends AbstractTextDialogViewModel<?>>
         extends AbstractDialogView<VM> {
 
-    private final Label textLabel = new Label("Text");
+    private final Label textLabel = new Label();
 
-    private final ResultButton cancelButton = new ResultButton(TextDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(TextDialogButtons.CANCEL);
 
-    private final ResultButton okButton = new ResultButton(TextDialogButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(TextDialogButtons.OK);
 
     private @Nullable IndexRange requestedSelection;
 
@@ -64,6 +66,13 @@ public abstract class AbstractTextDialogView<VM extends AbstractTextDialogViewMo
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        // the label has a text already if it was given to the constructor
+        if (textLabel.getText().isEmpty()) {
+            textLabel.setText(I18nUtils.getText(registry, DialogsBundle.Text.LABEL));
+        }
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
+        okButton.setText(I18nUtils.getText(registry, DialogsBundle.OK));
         textLabel.setMinWidth(Label.USE_PREF_SIZE);
         buildContent();
         registerButtons(cancelButton, okButton);

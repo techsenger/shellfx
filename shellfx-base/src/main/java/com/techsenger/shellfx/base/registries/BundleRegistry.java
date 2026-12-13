@@ -17,7 +17,7 @@
 package com.techsenger.shellfx.base.registries;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.base.bundle.BundleName;
+import com.techsenger.shellfx.base.i18n.TextBundle;
 import com.techsenger.shellfx.base.registry.AbstractItemRegistry;
 import com.techsenger.shellfx.base.registry.Registration;
 import java.util.List;
@@ -27,47 +27,47 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Registry of the bundles of texts. A module loads its own bundle, which only it can reach, and registers it under a
- * {@link BundleName}; controls and other modules then get the bundle by its name without knowing where it comes
- * from. The language is the one the bundles have been loaded for, so a text does not change while the application
- * runs.
+ * class that is a {@link TextBundle}; controls and other modules then get the bundle by this class without knowing
+ * where it comes from. The language is the one the bundles have been loaded for, so a text does not change while the
+ * application runs.
  *
  * <p>The registry tells its listeners which bundles have been added and removed. It can be changed from any thread.
  *
  * @author Pavel Castornii
  */
-public final class BundleRegistry extends AbstractItemRegistry<BundleName> {
+public final class BundleRegistry extends AbstractItemRegistry<Class<? extends TextBundle>> {
 
-    private final Map<BundleName, ResourceBundle> bundlesByName = new ConcurrentHashMap<>();
+    private final Map<Class<? extends TextBundle>, ResourceBundle> bundlesByClass = new ConcurrentHashMap<>();
 
     /**
      * Registers a bundle.
      *
-     * @param name the name of the bundle, unique in the application
+     * @param bundleClass the class that stands for the bundle
      * @param bundle the bundle, already loaded for the language of the application
      * @return a {@link Registration} that can be used to undo this registration
-     * @throws IllegalStateException if a bundle with the same name is already registered
+     * @throws IllegalStateException if a bundle is already registered under this class
      */
-    public Registration register(BundleName name, ResourceBundle bundle) {
-        if (bundlesByName.putIfAbsent(name, bundle) != null) {
-            throw new IllegalStateException("Bundle is already registered: " + name);
+    public Registration register(Class<? extends TextBundle> bundleClass, ResourceBundle bundle) {
+        if (bundlesByClass.putIfAbsent(bundleClass, bundle) != null) {
+            throw new IllegalStateException("Bundle is already registered: " + bundleClass.getName());
         }
         // the listeners are told after the registration is undoable, so a listener may undo it
         var registration = (Registration) () -> {
-            if (bundlesByName.remove(name, bundle)) {
-                notifyChanged(List.of(), List.of(name));
+            if (bundlesByClass.remove(bundleClass, bundle)) {
+                notifyChanged(List.of(), List.of(bundleClass));
             }
         };
-        notifyChanged(List.of(name), List.of());
+        notifyChanged(List.of(bundleClass), List.of());
         return registration;
     }
 
     /**
-     * Returns the bundle registered under a name.
+     * Returns the bundle registered under a class.
      *
-     * @param name the name of the bundle
+     * @param bundleClass the class that stands for the bundle
      * @return the bundle or {@code null} if there is none, for example because its module has been unloaded
      */
-    public @Nullable ResourceBundle getBundle(BundleName name) {
-        return bundlesByName.get(name);
+    public @Nullable ResourceBundle getBundle(Class<? extends TextBundle> bundleClass) {
+        return bundlesByClass.get(bundleClass);
     }
 }

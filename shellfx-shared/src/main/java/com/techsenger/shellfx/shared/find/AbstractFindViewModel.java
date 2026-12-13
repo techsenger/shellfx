@@ -19,9 +19,9 @@ package com.techsenger.shellfx.shared.find;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.patternfx.mvvm.ChildComposer;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.Debouncer;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.config.ConfigListener;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.material.UiExecutor;
@@ -119,9 +119,9 @@ public abstract class AbstractFindViewModel<C extends ChildComposer, R extends F
 
     private @Nullable CompletableFuture<R> currentFind;
 
-    public AbstractFindViewModel(AreaParams params, FindTrigger findTrigger) {
+    public AbstractFindViewModel(FindParams params) {
         super(params);
-        this.findTrigger = findTrigger;
+        this.findTrigger = params.getFindTrigger();
         this.debouncer = findTrigger == FindTrigger.ON_TYPE ? new Debouncer(getDebounceMillis()) : null;
         this.findTextDebouncer = findTrigger == FindTrigger.ON_TYPE
                 ? new Debouncer(getFindTextDebounceMillis()) : null;
@@ -300,6 +300,15 @@ public abstract class AbstractFindViewModel<C extends ChildComposer, R extends F
      * gating.
      */
     protected abstract CompletableFuture<R> onFind();
+
+    protected BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
+    }
+
+    @Override
+    protected FindParams getParams() {
+        return (FindParams) super.getParams();
+    }
 
     protected abstract void onFindCleared();
 

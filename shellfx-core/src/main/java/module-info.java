@@ -45,9 +45,9 @@ module com.techsenger.shellfx.core {
     exports com.techsenger.shellfx.core.traits;
     exports com.techsenger.shellfx.core.window;
 
-    opens com.techsenger.shellfx.core.style;
     // to get access to component config in component inspector
     opens com.techsenger.shellfx.core.area to com.techsenger.shellfx.devtools;
+    opens com.techsenger.shellfx.core.style;
     opens com.techsenger.shellfx.core.tab to com.techsenger.shellfx.devtools;
     opens com.techsenger.shellfx.core.window to com.techsenger.shellfx.devtools;
 }

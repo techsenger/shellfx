@@ -17,12 +17,14 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.icon.FontIconView;
@@ -128,15 +130,15 @@ public class ColorChooserDialogView<VM extends ColorChooserDialogViewModel<?>> e
 
     private final ColorSwatch oldSwatch = new ColorSwatch();
 
-    private final Label newLabel = new Label("New");
+    private final Label newLabel = new Label();
 
-    private final Label oldLabel = new Label("Old");
+    private final Label oldLabel = new Label();
 
-    private final Label modelLabel = new Label("Model");
+    private final Label modelLabel = new Label();
 
     private final ComboBox<ColorModel> modelComboBox = new ComboBox<>();
 
-    private final Label hexLabel = new Label("Hex");
+    private final Label hexLabel = new Label();
 
     private final TextField hexField = new TextField();
 
@@ -146,11 +148,11 @@ public class ColorChooserDialogView<VM extends ColorChooserDialogViewModel<?>> e
 
     private final ColorPane colorPane = new ColorPane(square, verticalSlider, swatchPane);
 
-    private final Label valueLabel = new Label("Value");
+    private final Label valueLabel = new Label();
 
     private final TextField valueField = new TextField();
 
-    private final Label alphaLabel = new Label("Alpha");
+    private final Label alphaLabel = new Label();
 
     private final ColorSlider alphaSlider = new ColorSlider(Orientation.HORIZONTAL, true);
 
@@ -174,9 +176,9 @@ public class ColorChooserDialogView<VM extends ColorChooserDialogViewModel<?>> e
 
     private final ColorChooserPane mainBox = new ColorChooserPane(colorPane, rightBox);
 
-    private final ResultButton cancelButton = new ResultButton(ColorChooserDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(ColorChooserDialogButtons.CANCEL);
 
-    private final ResultButton okButton = new ResultButton(ColorChooserDialogButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(ColorChooserDialogButtons.OK);
 
     /**
      * The model whose channels the rows show.
@@ -205,6 +207,15 @@ public class ColorChooserDialogView<VM extends ColorChooserDialogViewModel<?>> e
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        newLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.NEW));
+        oldLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.OLD));
+        modelLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.MODEL));
+        hexLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.HEX));
+        valueLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.VALUE));
+        alphaLabel.setText(I18nUtils.getText(registry, DialogsBundle.Color.ALPHA));
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
+        okButton.setText(I18nUtils.getText(registry, DialogsBundle.OK));
         newSwatch.getStyleClass().add("new-swatch");
         oldSwatch.getStyleClass().add("old-swatch");
         // the colors touch each other, whatever width their whole cells take

@@ -17,15 +17,16 @@
 package com.techsenger.shellfx.devtools;
 
 import com.techsenger.connectorfx.Connector;
-import com.techsenger.shellfx.core.area.AreaParams;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.layout.tabhost.TabHostParams;
 import java.util.Objects;
 
 /**
  *
  * @author Pavel Castornii
  */
-public class DevToolsTabDockParams extends AreaParams {
+public class DevToolsTabDockParams extends TabHostParams {
 
     private final DevToolsHostType hostType;
 
@@ -35,9 +36,9 @@ public class DevToolsTabDockParams extends AreaParams {
 
     private final int shellWindowUid;
 
-    public DevToolsTabDockParams(DevToolsTabDockConfig config, DevToolsHostType hostType, ShellSettings settings,
-            Connector connector, int shellWindowUid) {
-        super(config);
+    public DevToolsTabDockParams(DevToolsTabDockConfig config, BundleRegistry bundleRegistry, DevToolsHostType hostType,
+            ShellSettings settings, Connector connector, int shellWindowUid) {
+        super(config, bundleRegistry);
         this.hostType = hostType;
         this.settings = settings;
         this.connector = connector;

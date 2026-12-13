@@ -17,6 +17,8 @@
 package com.techsenger.shellfx.devtools.event;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.ToolBarView;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
@@ -52,9 +54,9 @@ public class EventToolBarView<VM extends EventToolBarViewModel<?>> extends ToolB
     private final ToggleButton selectedOnlyButton =
             new ToggleButton(null, new FontIconView(DevToolsIcons.SELECTED_ONLY));
 
-    private final MenuButton eventTypesButton = new MenuButton("Event Types");
+    private final MenuButton eventTypesButton = new MenuButton();
 
-    private final Label statisticsLabel = new Label("Statistics: ");
+    private final Label statisticsLabel = new Label();
 
     private final Label statisticsDataLabel = new Label();
 
@@ -65,14 +67,18 @@ public class EventToolBarView<VM extends EventToolBarViewModel<?>> extends ToolB
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        eventTypesButton.setText(I18nUtils.getText(registry, DevtoolsBundle.Event.TYPES));
+        statisticsLabel.setText(I18nUtils.getText(registry, DevtoolsBundle.Event.STATISTICS) + ": ");
         this.recordButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        this.recordButton.setTooltip(new Tooltip("Start/Stop"));
+        this.recordButton.setTooltip(new Tooltip(I18nUtils.getText(registry, DevtoolsBundle.Event.START_STOP)));
         this.clearButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        this.clearButton.setTooltip(new Tooltip("Clear"));
+        this.clearButton.setTooltip(new Tooltip(I18nUtils.getText(registry, DevtoolsBundle.Event.CLEAR)));
         this.filterButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        this.filterButton.setTooltip(new Tooltip("Enable/Disable Filter"));
+        this.filterButton.setTooltip(new Tooltip(I18nUtils.getText(registry, DevtoolsBundle.Event.TOGGLE_FILTER)));
         this.selectedOnlyButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        this.selectedOnlyButton.setTooltip(new Tooltip("Selected Node Only"));
+        var tooltip = new Tooltip(I18nUtils.getText(registry, DevtoolsBundle.Event.SELECTED_NODE_ONLY));
+        this.selectedOnlyButton.setTooltip(tooltip);
 
         eventTypesButton.getStyleClass().addAll(Styles.FLAT, StyleClasses.SIZE_S);
         List<MenuItem> items = new ArrayList<>();
@@ -84,15 +90,15 @@ public class EventToolBarView<VM extends EventToolBarViewModel<?>> extends ToolB
         items.sort(Comparator.comparing(MenuItem::getText));
         this.eventTypesButton.getItems().addAll(items);
 
-        var selectAllTypesItem = new MenuItem("Select All Types");
+        var selectAllTypesItem = new MenuItem(I18nUtils.getText(registry, DevtoolsBundle.Event.SELECT_ALL));
         selectAllTypesItem.setOnAction(e -> getViewModel().selectAllEventTypes());
-        var deselectAllTypesItem = new MenuItem("Deselect All Types");
+        var deselectAllTypesItem = new MenuItem(I18nUtils.getText(registry, DevtoolsBundle.Event.DESELECT_ALL));
         deselectAllTypesItem.setOnAction(e -> getViewModel().deselectAllEventTypes());
         eventTypesButton.getItems().addAll(new SeparatorMenuItem(), selectAllTypesItem, deselectAllTypesItem);
 
         statisticsLabel.setMinWidth(Label.USE_PREF_SIZE);
         statisticsDataLabel.setStyle("-fx-min-width: 6em");
-        statisticsDataLabel.setTooltip(new Tooltip("Matched Events / Total Events"));
+        statisticsDataLabel.setTooltip(new Tooltip(I18nUtils.getText(registry, DevtoolsBundle.Event.MATCHED_TOTAL)));
         getNode().getItems().clear();
         getNode().getItems().addAll(recordButton, clearButton, new Separator(Orientation.VERTICAL),
             filterButton, selectedOnlyButton, getFindComboBoxWrapper(), getMatchCaseButton(),

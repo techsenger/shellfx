@@ -17,8 +17,10 @@
 package com.techsenger.shellfx.shared.find;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.i18n.SharedBundle;
 import com.techsenger.shellfx.shared.style.SharedIcons;
 import javafx.scene.control.Button;
 import javafx.scene.control.Tooltip;
@@ -41,11 +43,12 @@ public abstract class AbstractNavigableFindView<VM extends AbstractNavigableFind
     @Override
     protected void build() {
         super.build();
-        this.findNextButton.setTooltip(new Tooltip("Next"));
+        var registry = getViewModel().getBundleRegistry();
+        this.findNextButton.setTooltip(new Tooltip(I18nUtils.getText(registry, SharedBundle.Find.NEXT)));
         this.findNextButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
         this.findNextButton.setFocusTraversable(false);
 
-        this.findPreviousButton.setTooltip(new Tooltip("Previous"));
+        this.findPreviousButton.setTooltip(new Tooltip(I18nUtils.getText(registry, SharedBundle.Find.PREVIOUS)));
         this.findPreviousButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
         this.findPreviousButton.setFocusTraversable(false);
     }

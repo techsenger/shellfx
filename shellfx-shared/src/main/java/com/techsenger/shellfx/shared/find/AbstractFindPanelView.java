@@ -17,9 +17,11 @@
 package com.techsenger.shellfx.shared.find;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.i18n.SharedBundle;
 import com.techsenger.shellfx.shared.style.SharedIcons;
 import com.techsenger.toolkit.fx.FocusTrap;
 import com.techsenger.toolkit.fx.Spacer;
@@ -47,7 +49,7 @@ public abstract class AbstractFindPanelView<VM extends AbstractFindPanelViewMode
 
     private final GridPane gridPane = new GridPane();
 
-    private final Label findLabel = new Label("Find");
+    private final Label findLabel = new Label();
 
     private final HBox findLabelWrapper = new HBox(findLabel);
 
@@ -100,6 +102,8 @@ public abstract class AbstractFindPanelView<VM extends AbstractFindPanelViewMode
         column2.setHgrow(Priority.NEVER);
         this.gridPane.getColumnConstraints().addAll(column0, column1, column2);
 
+        var registry = getViewModel().getBundleRegistry();
+        this.findLabel.setText(I18nUtils.getText(registry, SharedBundle.Find.LABEL));
         this.findLabel.setMinWidth(Label.USE_PREF_SIZE);
         // 3 = 2(padding) + 1(bg-insetts)
         this.findLabelWrapper.setPadding(new Insets(2, Spacing.getHorizontal(), 3, Spacing.getHorizontal()));
@@ -107,15 +111,15 @@ public abstract class AbstractFindPanelView<VM extends AbstractFindPanelViewMode
         GridPane.setVgrow(this.findLabelWrapper, Priority.ALWAYS);
         GridPane.setVgrow(getFindComboBoxWrapper(), Priority.ALWAYS);
 
-        this.wholeWordButton.setTooltip(new Tooltip("Whole Word"));
+        this.wholeWordButton.setTooltip(new Tooltip(I18nUtils.getText(registry, SharedBundle.Find.WHOLE_WORD)));
         this.wholeWordButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
         this.wholeWordButton.setFocusTraversable(false);
 
-        this.regExpButton.setTooltip(new Tooltip("Regular Expression"));
+        this.regExpButton.setTooltip(new Tooltip(I18nUtils.getText(registry, SharedBundle.Find.REGULAR_EXPRESSION)));
         this.regExpButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
         this.regExpButton.setFocusTraversable(false);
 
-        this.highlightButton.setTooltip(new Tooltip("Highlight All"));
+        this.highlightButton.setTooltip(new Tooltip(I18nUtils.getText(registry, SharedBundle.Find.HIGHLIGHT_ALL)));
         this.highlightButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
         this.highlightButton.setFocusTraversable(false);
 

@@ -17,14 +17,17 @@
 package com.techsenger.shellfx.layout.pagehost;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.page.ContainerPagePort;
 import com.techsenger.shellfx.core.page.PageView;
 import com.techsenger.shellfx.layout.LayoutComponentFactory;
+import com.techsenger.shellfx.layout.i18n.LayoutBundle;
 import com.techsenger.shellfx.layout.style.LayoutIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import com.techsenger.toolkit.fx.Spacer;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
@@ -68,7 +71,8 @@ public abstract class AbstractPageHostView<VM extends AbstractPageHostViewModel<
         }
 
         protected FindPanelView<?> createFindPanel() {
-            var params = new FindPanelParams(getViewModel().getConfig().getFindPanel(), getViewModel());
+            var params = new FindPanelParams(getViewModel().getConfig().getFindPanel(),
+                    getViewModel().getBundleRegistry(), FindTrigger.ON_TYPE, getViewModel());
             return LayoutComponentFactory.createFindPanel(params);
         }
 
@@ -130,9 +134,10 @@ public abstract class AbstractPageHostView<VM extends AbstractPageHostViewModel<
         this.headerBox.setPadding(new Insets(0, Spacing.getHorizontal(), 0, Spacing.getHorizontal()));
 
         backButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        backButton.setTooltip(new Tooltip("Back"));
+        var registry = getViewModel().getBundleRegistry();
+        backButton.setTooltip(new Tooltip(I18nUtils.getText(registry, LayoutBundle.PageHost.BACK)));
         forwardButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        forwardButton.setTooltip(new Tooltip("Forward"));
+        forwardButton.setTooltip(new Tooltip(I18nUtils.getText(registry, LayoutBundle.PageHost.FORWARD)));
 
         historyBox.setSpacing(Spacing.getHorizontal());
         historyBox.getStyleClass().add("history-box");

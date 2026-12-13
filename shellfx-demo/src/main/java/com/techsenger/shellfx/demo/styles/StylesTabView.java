@@ -17,6 +17,8 @@
 package com.techsenger.shellfx.demo.styles;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.page.DefaultPageDescriptor;
 import com.techsenger.shellfx.core.page.PageDescriptor;
@@ -26,6 +28,7 @@ import com.techsenger.shellfx.core.page.PageParams;
 import com.techsenger.shellfx.core.page.PageView;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.layout.pagehost.BasePageHostConfig;
 import com.techsenger.shellfx.layout.pagehost.PageHostParams;
 import com.techsenger.shellfx.layout.pagehost.PageHostView;
@@ -45,9 +48,15 @@ public class StylesTabView<VM extends StylesTabViewModel<?>> extends AbstractTab
 
         private static final class VariantPageFactory implements PageFactory<PageItem> {
 
+            private final BundleRegistry registry;
+
+            VariantPageFactory(BundleRegistry registry) {
+                this.registry = registry;
+            }
+
             @Override
             public PageView<?> create(PageItem t) {
-                return DemoComponentFactory.createVariantPage(new PageParams(null, t));
+                return DemoComponentFactory.createVariantPage(new PageParams(null, t), registry);
             }
         }
 
@@ -55,27 +64,25 @@ public class StylesTabView<VM extends StylesTabViewModel<?>> extends AbstractTab
 
             private final String styleName;
 
-            SetPageFactory(String styleName) {
+            private final BundleRegistry registry;
+
+            SetPageFactory(String styleName, BundleRegistry registry) {
                 this.styleName = styleName;
+                this.registry = registry;
             }
 
             @Override
             public PageView<?> create(PageItem t) {
-                return DemoComponentFactory.createSetPage(styleName, new PageParams(null, t));
+                return DemoComponentFactory.createSetPage(styleName, new PageParams(null, t), registry);
             }
        }
-
-        private final List<PageDescriptor> pages = List.of(
-                new DefaultPageDescriptor("Density Variants", new VariantPageFactory()),
-                new DefaultPageDescriptor("Default Set", new SetPageFactory(null)),
-                new DefaultPageDescriptor("Small Set", new SetPageFactory(StyleClasses.DENSITY_S)),
-                new DefaultPageDescriptor("Extra Small Set", new SetPageFactory(StyleClasses.DENSITY_XS)));
 
         @Override
         public void compose() {
             super.compose();
 
-            var params = new PageHostParams(new BasePageHostConfig());
+            var registry = getShell().getContext().getBundleRegistry();
+            var params = new PageHostParams(new BasePageHostConfig(), registry);
             var pageHostViewModel = new PageHostViewModel<>(params);
             var pageHost = new PageHostView<>(pageHostViewModel) {
                 {
@@ -84,6 +91,15 @@ public class StylesTabView<VM extends StylesTabViewModel<?>> extends AbstractTab
             };
             pageHost.initialize();
 
+            List<PageDescriptor> pages = List.of(
+                    new DefaultPageDescriptor(I18nUtils.getText(registry, DemoBundle.Styles.DENSITY_VARIANTS),
+                            new VariantPageFactory(registry)),
+                    new DefaultPageDescriptor(I18nUtils.getText(registry, DemoBundle.Styles.DEFAULT_SET),
+                            new SetPageFactory(null, registry)),
+                    new DefaultPageDescriptor(I18nUtils.getText(registry, DemoBundle.Styles.SMALL_SET),
+                            new SetPageFactory(StyleClasses.DENSITY_S, registry)),
+                    new DefaultPageDescriptor(I18nUtils.getText(registry, DemoBundle.Styles.EXTRA_SMALL_SET),
+                            new SetPageFactory(StyleClasses.DENSITY_XS, registry)));
             pageHost.getComposer().setPages(pages);
             getModifiableChildren().add(pageHost);
 

@@ -17,11 +17,13 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.popup.AbstractPopupView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.color.ColorTile;
 import com.techsenger.shellfx.material.color.PaletteColor;
 import com.techsenger.shellfx.material.style.Spacing;
@@ -88,7 +90,7 @@ public class ColorPalettePopupView<VM extends ColorPalettePopupViewModel<?>> ext
 
     private final Button addButton = new Button("+");
 
-    private final Button moreButton = new Button("More colors…");
+    private final Button moreButton = new Button();
 
     private final VBox content = new VBox(userPane, new Separator(), defaultPane, moreButton);
 
@@ -131,6 +133,8 @@ public class ColorPalettePopupView<VM extends ColorPalettePopupViewModel<?>> ext
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        moreButton.setText(I18nUtils.getText(registry, DialogsBundle.Color.MORE));
         var css = ColorPalettePopupView.class.getResource("color-palette-popup.css").toExternalForm();
         content.getStylesheets().add(css);
         content.getStyleClass().add("color-palette-pane");
@@ -178,9 +182,10 @@ public class ColorPalettePopupView<VM extends ColorPalettePopupViewModel<?>> ext
 
     private ColorTile createUserTile(PaletteColor color) {
         var tile = createTile(color);
-        var editItem = new MenuItem("Edit");
+        var registry = getViewModel().getBundleRegistry();
+        var editItem = new MenuItem(I18nUtils.getText(registry, DialogsBundle.Color.EDIT));
         editItem.setOnAction((e) -> getViewModel().onEditRequested(color));
-        var removeItem = new MenuItem("Remove");
+        var removeItem = new MenuItem(I18nUtils.getText(registry, DialogsBundle.Color.REMOVE));
         removeItem.setOnAction((e) -> getViewModel().onRemoveRequested(color));
         var menu = new ContextMenu(editItem, removeItem);
         tile.setOnContextMenuRequested((e) -> {

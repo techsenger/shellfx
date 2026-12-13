@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.dialogs.text;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
@@ -53,6 +54,8 @@ public abstract class AbstractTextDialogViewModel<C extends WindowComposer> exte
     public AbstractTextDialogViewModel(DialogParams params) {
         super(params);
     }
+
+    public abstract BundleRegistry getBundleRegistry();
 
     @Override
     public CloseCheckResult isReadyToClose() {

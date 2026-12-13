@@ -16,16 +16,19 @@
 
 package com.techsenger.shellfx.demo.area;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.TextKey;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.popup.OverlayScope;
-import com.techsenger.shellfx.core.popup.PopupParams;
 import com.techsenger.shellfx.core.popup.PopupPort;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
+import com.techsenger.shellfx.demo.popup.DemoPopupParams;
 import com.techsenger.shellfx.layout.dockhost.DockHostPort;
 import com.techsenger.shellfx.layout.dockhost.DockUserPermission;
 import com.techsenger.shellfx.material.EdgeAnchors;
@@ -79,7 +82,8 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
 
         @Override
         public PopupPort openDemoPopup(OverlayScope scope) {
-            var params = new PopupParams(null, WindowType.NESTED, shell.getContext().getSettings());
+            var params = new DemoPopupParams(null, WindowType.NESTED, shell.getContext().getSettings(),
+                    shell.getContext().getBundleRegistry());
             var popupView = DemoComponentFactory.createDemoPopup(shell.getContext().getStylesheetRegistry(), params);
             if (scope == OverlayScope.WINDOW) {
                 shell.getComposer().addPopup(popupView, EdgeAnchors.topRight(20, 20));
@@ -104,26 +108,32 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
         }
     }
 
-    private final CheckBox fooDisabledCheckBox = new CheckBox("Foo Item Disabled");
+    private final CheckBox fooDisabledCheckBox = new CheckBox();
 
-    private final CheckBox barIncludedCheckBox = new CheckBox("Bar Item Included");
+    private final CheckBox barIncludedCheckBox = new CheckBox();
 
-    private final CheckBox barDisabledCheckBox = new CheckBox("Bar Item Disabled");
+    private final CheckBox barDisabledCheckBox = new CheckBox();
 
-    private final Button shellDialogButton = new Button("Shell");
+    private final Button shellDialogButton = new Button();
 
-    private final Button tabDialogButton = new Button("Tab");
+    private final Button tabDialogButton = new Button();
 
     private final HBox dialogHBox = new HBox(shellDialogButton, tabDialogButton);
 
-    private final Button shellPopupButton = new Button("Shell");
+    private final Button shellPopupButton = new Button();
 
-    private final Button tabPopupButton = new Button("Tab");
+    private final Button tabPopupButton = new Button();
 
     private final HBox popupHBox = new HBox(shellPopupButton, tabPopupButton);
 
-    private final VBox vBox = new VBox(new Label("Main Menu -> Extra:"), fooDisabledCheckBox, barIncludedCheckBox,
-            barDisabledCheckBox, new Label("Nested Dialogs:"), dialogHBox, new Label("Nested Popups:"), popupHBox);
+    private final Label extraMenuLabel = new Label();
+
+    private final Label dialogsLabel = new Label();
+
+    private final Label popupsLabel = new Label();
+
+    private final VBox vBox = new VBox(extraMenuLabel, fooDisabledCheckBox, barIncludedCheckBox,
+            barDisabledCheckBox, dialogsLabel, dialogHBox, popupsLabel, popupHBox);
 
     private final StackPane stackPane = new StackPane(vBox);
 
@@ -131,7 +141,7 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
 
     private final Separator userPermissionsSeparator = new Separator();
 
-    private final Label userPermissionsLabel = new Label("Dock User Permissions:");
+    private final Label userPermissionsLabel = new Label();
 
     private final GridPane userPermissionsGridPane = new GridPane();
 
@@ -175,6 +185,18 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        extraMenuLabel.setText(I18nUtils.getText(registry, DemoBundle.Area.EXTRA_MENU));
+        fooDisabledCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Area.FOO_DISABLED));
+        barIncludedCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Area.BAR_INCLUDED));
+        barDisabledCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Area.BAR_DISABLED));
+        dialogsLabel.setText(I18nUtils.getText(registry, DemoBundle.Area.NESTED_DIALOGS));
+        shellDialogButton.setText(I18nUtils.getText(registry, DemoBundle.Area.SHELL));
+        tabDialogButton.setText(I18nUtils.getText(registry, DemoBundle.Area.TAB));
+        popupsLabel.setText(I18nUtils.getText(registry, DemoBundle.Area.NESTED_POPUPS));
+        shellPopupButton.setText(I18nUtils.getText(registry, DemoBundle.Area.SHELL));
+        tabPopupButton.setText(I18nUtils.getText(registry, DemoBundle.Area.TAB));
+        userPermissionsLabel.setText(I18nUtils.getText(registry, DemoBundle.Area.USER_PERMISSIONS));
         StackPane.setAlignment(vBox, Pos.CENTER);
         // the content stays centered while it fits and is scrolled when it does not
         scrollPane.setFitToWidth(true);
@@ -194,7 +216,7 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
         userPermissionsGridPane.setHgap(Spacing.getHorizontal());
         userPermissionsGridPane.setVgap(Spacing.getVertical());
         for (var permission : DockUserPermission.values()) {
-            var checkBox = new CheckBox(permission.name());
+            var checkBox = new CheckBox(I18nUtils.getText(registry, getTextKey(permission)));
             checkBoxesByPermission.put(permission, checkBox);
             var index = permission.ordinal();
             userPermissionsGridPane.add(checkBox, index % 2, index / 2);
@@ -224,6 +246,14 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
         this.tabDialogButton.setOnAction(e -> getViewModel().onDialogOpen(OverlayScope.TAB));
         this.shellPopupButton.setOnAction(e -> getViewModel().onPopupOpen(OverlayScope.WINDOW));
         this.tabPopupButton.setOnAction(e -> getViewModel().onPopupOpen(OverlayScope.TAB));
+    }
+
+    private TextKey getTextKey(DockUserPermission permission) {
+        return switch (permission) {
+            case CREATE -> DemoBundle.Area.CREATE;
+            case MOVE -> DemoBundle.Area.MOVE;
+            case MINIMIZE -> DemoBundle.Area.MINIMIZE;
+        };
     }
 
     private void setupButton(Button button) {

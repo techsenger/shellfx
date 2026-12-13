@@ -16,10 +16,12 @@
 
 package com.techsenger.shellfx.demo.shared;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
 import com.techsenger.shellfx.core.tab.TabComposer;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import java.util.function.Consumer;
 
 /**
@@ -53,6 +55,7 @@ public class DockableTabViewModel<C extends TabComposer> extends AbstractTabView
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Tab " + index);
+        var title = I18nUtils.getText(getContextAccess().getBundleRegistry(), DemoBundle.Shared.TAB_TITLE);
+        setTitle(String.format(title, index));
     }
 }

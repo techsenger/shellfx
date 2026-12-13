@@ -17,9 +17,11 @@
 package com.techsenger.shellfx.storage.ui.bookmark;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.toolkit.fx.utils.NodeUtils;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -33,13 +35,13 @@ import javafx.scene.layout.Priority;
  */
 public class EditBookmarkDialogView<VM extends EditBookmarkDialogViewModel<?>> extends AbstractBookmarkDialogView<VM> {
 
-    private final Label bookmarkLabel = new Label("Bookmark");
+    private final Label bookmarkLabel = new Label();
 
     private final ComboBox<StorageFile> bookmarkComboBox = new ComboBox<>();
 
-    private final ResultButton removeButton = new ResultButton(EditBookmarkDialogButtons.REMOVE, "Remove");
+    private final ResultButton removeButton = new ResultButton(EditBookmarkDialogButtons.REMOVE);
 
-    private final ResultButton closeButton = new ResultButton(EditBookmarkDialogButtons.CLOSE, "Close");
+    private final ResultButton closeButton = new ResultButton(EditBookmarkDialogButtons.CLOSE);
 
     public EditBookmarkDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -53,6 +55,10 @@ public class EditBookmarkDialogView<VM extends EditBookmarkDialogViewModel<?>> e
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        bookmarkLabel.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.BOOKMARK));
+        removeButton.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.REMOVE));
+        closeButton.setText(I18nUtils.getText(registry, StorageUiBundle.CLOSE));
         buildBookmarkRow();
         registerButtons(removeButton, closeButton);
         getButtonWidthGroup().add(removeButton, closeButton);

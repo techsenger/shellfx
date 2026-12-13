@@ -16,7 +16,10 @@
 
 package com.techsenger.shellfx.dialogs.text;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 
 /**
  * Collects a single line of text.
@@ -28,6 +31,10 @@ public class TextDialogViewModel<C extends WindowComposer> extends AbstractTextD
 
     public TextDialogViewModel(TextDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -43,6 +50,6 @@ public class TextDialogViewModel<C extends WindowComposer> extends AbstractTextD
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Text");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Text.TITLE));
     }
 }

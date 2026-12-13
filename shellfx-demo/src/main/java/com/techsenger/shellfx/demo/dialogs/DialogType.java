@@ -16,55 +16,68 @@
 
 package com.techsenger.shellfx.demo.dialogs;
 
+import com.techsenger.shellfx.base.i18n.TextKey;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
+
 /**
  *
  * @author Pavel Castornii
  */
 enum DialogType {
 
-    ADD_BOOKMARK,
+    ADD_BOOKMARK(DemoBundle.Dialogs.TYPE_ADD_BOOKMARK),
 
-    BOOKMARKS,
+    BOOKMARKS(DemoBundle.Dialogs.TYPE_BOOKMARKS),
 
-    COLOR_CHOOSER,
+    COLOR_CHOOSER(DemoBundle.Dialogs.TYPE_COLOR_CHOOSER),
 
-    COLOR_EYEDROPPER,
+    COLOR_EYEDROPPER(DemoBundle.Dialogs.TYPE_COLOR_EYEDROPPER),
 
-    CONFIRMATION,
+    CONFIRMATION(DemoBundle.Dialogs.TYPE_CONFIRMATION),
 
-    DEMO,
+    DEMO(DemoBundle.Dialogs.TYPE_DEMO),
 
-    EDIT_BOOKMARK,
+    EDIT_BOOKMARK(DemoBundle.Dialogs.TYPE_EDIT_BOOKMARK),
 
-    ERROR,
+    ERROR(DemoBundle.Dialogs.TYPE_ERROR),
 
-    INFO,
+    INFO(DemoBundle.Dialogs.TYPE_INFO),
 
-    INFO_LONG,
+    INFO_LONG(DemoBundle.Dialogs.TYPE_INFO_LONG),
 
-    LONG_TEXT,
+    LONG_TEXT(DemoBundle.Dialogs.TYPE_LONG_TEXT),
 
-    NAME_VALUE,
+    NAME_VALUE(DemoBundle.Dialogs.TYPE_NAME_VALUE),
 
-    OPEN_FILE,
+    OPEN_FILE(DemoBundle.Dialogs.TYPE_OPEN_FILE),
 
-    PAGE,
+    PAGE(DemoBundle.Dialogs.TYPE_PAGE),
 
-    PROGRESS,
+    PROGRESS(DemoBundle.Dialogs.TYPE_PROGRESS),
 
-    SAVE_FILE,
+    SAVE_FILE(DemoBundle.Dialogs.TYPE_SAVE_FILE),
 
-    SAVE_FILE_SLOW,
+    SAVE_FILE_SLOW(DemoBundle.Dialogs.TYPE_SAVE_FILE_SLOW),
 
-    SELECT_FOLDER,
+    SELECT_FOLDER(DemoBundle.Dialogs.TYPE_SELECT_FOLDER),
 
-    TEXT,
+    TEXT(DemoBundle.Dialogs.TYPE_TEXT),
 
-    TEXTS,
+    TEXTS(DemoBundle.Dialogs.TYPE_TEXTS),
 
-    TEXT_CHOICE,
+    TEXT_CHOICE(DemoBundle.Dialogs.TYPE_TEXT_CHOICE),
 
-    TREE_PAGE,
+    TREE_PAGE(DemoBundle.Dialogs.TYPE_TREE_PAGE),
 
-    WARNING
+    WARNING(DemoBundle.Dialogs.TYPE_WARNING);
+
+    private final TextKey textKey;
+
+    DialogType(TextKey textKey) {
+        this.textKey = textKey;
+    }
+
+    TextKey getTextKey() {
+        return textKey;
+    }
 }

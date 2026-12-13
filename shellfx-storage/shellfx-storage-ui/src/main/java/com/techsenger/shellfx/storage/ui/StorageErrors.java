@@ -17,6 +17,9 @@
 package com.techsenger.shellfx.storage.ui;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemLoopException;
 import java.nio.file.NoSuchFileException;
@@ -37,18 +40,19 @@ public final class StorageErrors {
      * Describes the reason of a failure by the type of the exception. The text goes after the action that failed,
      * e.g. {@code "Couldn't open 'x': " + describe(cause)}.
      *
+     * @param registry the registry of the texts
      * @param cause the exception the operation failed with, or {@code null} if it is not known
      * @return the reason as a short phrase without the final period
      */
-    public static String describe(@Nullable Exception cause) {
+    public static String describe(BundleRegistry registry, @Nullable Exception cause) {
         if (cause == null) {
-            return "unknown error";
+            return I18nUtils.getText(registry, StorageUiBundle.UNKNOWN_ERROR);
         }
         return switch (cause) {
-            case NoSuchFileException e -> "it doesn't exist, or its storage is not available";
-            case AccessDeniedException e -> "access is denied";
-            case NotDirectoryException e -> "it is not a directory";
-            case FileSystemLoopException e -> "its links form a loop";
+            case NoSuchFileException e -> I18nUtils.getText(registry, StorageUiBundle.NOT_FOUND_ERROR);
+            case AccessDeniedException e -> I18nUtils.getText(registry, StorageUiBundle.ACCESS_DENIED_ERROR);
+            case NotDirectoryException e -> I18nUtils.getText(registry, StorageUiBundle.NOT_DIRECTORY_ERROR);
+            case FileSystemLoopException e -> I18nUtils.getText(registry, StorageUiBundle.LINK_LOOP_ERROR);
             default -> cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();
         };
     }

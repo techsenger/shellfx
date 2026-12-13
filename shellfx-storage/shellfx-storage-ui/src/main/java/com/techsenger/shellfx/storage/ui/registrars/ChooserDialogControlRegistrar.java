@@ -18,7 +18,10 @@ package com.techsenger.shellfx.storage.ui.registrars;
 
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.TextKey;
 import com.techsenger.shellfx.base.icon.FontIcon;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.registrars.AbstractControlRegistrar;
 import com.techsenger.shellfx.core.registries.ControlRegistry;
 import com.techsenger.shellfx.core.registries.SimpleControlProvider;
@@ -31,9 +34,11 @@ import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.chooser.AbstractChooserDialogView;
 import com.techsenger.shellfx.storage.ui.chooser.AbstractChooserDialogViewModel;
 import com.techsenger.shellfx.storage.ui.chooser.Mode;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.slots.ChooserDialogSlots.LeadingToolBar;
 import com.techsenger.shellfx.storage.ui.slots.ChooserDialogSlots.TrailingToolBar;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.beans.value.ChangeListener;
@@ -58,13 +63,13 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
 
         private final FontIcon<?> icon;
 
-        private final String tooltip;
+        private final TextKey tooltip;
 
         private final @Nullable Function<AbstractChooserDialogViewModel<?>, ObservableValue<Boolean>> disabled;
 
         private final Consumer<AbstractChooserDialogViewModel<?>> action;
 
-        ButtonProvider(FontIcon<?> icon, String tooltip,
+        ButtonProvider(FontIcon<?> icon, TextKey tooltip,
                 @Nullable Function<AbstractChooserDialogViewModel<?>, ObservableValue<Boolean>> disabled,
                 Consumer<AbstractChooserDialogViewModel<?>> action) {
             this.icon = icon;
@@ -79,7 +84,7 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
             var viewModel = view.getViewModel();
             var button = new Button(null, new FontIconView(icon));
             button.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
-            button.setTooltip(new Tooltip(tooltip));
+            button.setTooltip(new Tooltip(I18nUtils.getText(viewModel.getBundleRegistry(), tooltip)));
             if (disabled != null) {
                 button.disableProperty().bind(disabled.apply(viewModel));
             }
@@ -104,13 +109,13 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
 
         private final FontIcon<?> icon;
 
-        private final String tooltip;
+        private final TextKey tooltip;
 
         private final Mode mode;
 
         private final ChangeListener<Mode> modeListener;
 
-        ModeButtonProvider(FontIcon<?> icon, String tooltip, Mode mode) {
+        ModeButtonProvider(FontIcon<?> icon, TextKey tooltip, Mode mode) {
             this.icon = icon;
             this.tooltip = tooltip;
             this.mode = mode;
@@ -123,7 +128,7 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
             var viewModel = view.getViewModel();
             var button = new ToggleButton(null, new FontIconView(icon));
             button.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
-            button.setTooltip(new Tooltip(tooltip));
+            button.setTooltip(new Tooltip(I18nUtils.getText(viewModel.getBundleRegistry(), tooltip)));
             button.setSelected(viewModel.getMode() == mode);
             button.setOnAction(e -> {
                 viewModel.setMode(mode);
@@ -151,6 +156,8 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
 
         private final ChangeListener<Boolean> bookmarkedListener = (ov, oldV, newV) -> updateBookmarked(newV);
 
+        private @Nullable BundleRegistry registry;
+
         @Override
         public void initialize(AbstractChooserDialogView<?> view) {
             super.initialize(view);
@@ -164,6 +171,7 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
                 button.setSelected(viewModel.isBookmarked());
             });
             setControl(button);
+            this.registry = viewModel.getBundleRegistry();
             viewModel.bookmarkedProperty().addListener(bookmarkedListener);
             updateBookmarked(viewModel.isBookmarked());
         }
@@ -179,7 +187,8 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
         private void updateBookmarked(boolean bookmarked) {
             var button = getControl();
             button.setSelected(bookmarked);
-            button.setTooltip(new Tooltip(bookmarked ? "Remove Bookmark" : "Bookmark This Directory"));
+            var key = bookmarked ? StorageUiBundle.Registrars.REMOVE_BOOKMARK : StorageUiBundle.Registrars.ADD_BOOKMARK;
+            button.setTooltip(new Tooltip(I18nUtils.getText(Objects.requireNonNull(registry), key)));
         }
     }
 
@@ -203,28 +212,32 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
         register(LeadingToolBar.DEFAULT_GROUP, SimpleGroupProvider::new);
         register(TrailingToolBar.DEFAULT_GROUP, SimpleGroupProvider::new);
 
-        register(LeadingToolBar.DEFAULT_GROUP, 100, () -> new ButtonProvider(StorageIcons.BACK, "Back",
+        register(LeadingToolBar.DEFAULT_GROUP, 100, () -> new ButtonProvider(StorageIcons.BACK,
+                StorageUiBundle.Registrars.BACK,
                 viewModel -> viewModel.getHistory().backAvailableProperty().not(),
                 AbstractChooserDialogViewModel::onBack));
-        register(LeadingToolBar.DEFAULT_GROUP, 200, () -> new ButtonProvider(StorageIcons.FORWARD, "Forward",
+        register(LeadingToolBar.DEFAULT_GROUP, 200, () -> new ButtonProvider(StorageIcons.FORWARD,
+                StorageUiBundle.Registrars.FORWARD,
                 viewModel -> viewModel.getHistory().forwardAvailableProperty().not(),
                 AbstractChooserDialogViewModel::onForward));
-        register(LeadingToolBar.DEFAULT_GROUP, 300, () -> new ButtonProvider(StorageIcons.UP, "Up One Level",
-                null, AbstractChooserDialogViewModel::onNavigateUp));
-        register(LeadingToolBar.DEFAULT_GROUP, 400, () -> new ButtonProvider(StorageIcons.REFRESH, "Refresh",
-                null, AbstractChooserDialogViewModel::onRefresh));
+        register(LeadingToolBar.DEFAULT_GROUP, 300, () -> new ButtonProvider(StorageIcons.UP,
+                StorageUiBundle.Registrars.UP, null,
+                AbstractChooserDialogViewModel::onNavigateUp));
+        register(LeadingToolBar.DEFAULT_GROUP, 400, () -> new ButtonProvider(StorageIcons.REFRESH,
+                StorageUiBundle.REFRESH, null,
+                AbstractChooserDialogViewModel::onRefresh));
 
         // the button is registered only if there is a bookmark storage, which is found once, with the registry
         if (storageRegistry.getBookmarkStorage().isPresent()) {
             register(TrailingToolBar.DEFAULT_GROUP, 100, BookmarkButtonProvider::new);
         }
         register(TrailingToolBar.DEFAULT_GROUP, 200, () -> new ButtonProvider(DialogIcons.ADD_DIRECTORY,
-                "Create New Folder", null, AbstractChooserDialogViewModel::onNewDirectory));
+                StorageUiBundle.Registrars.CREATE_FOLDER, null, AbstractChooserDialogViewModel::onNewDirectory));
 
         register(TrailingToolBar.DEFAULT_GROUP, 300,
-                () -> new ModeButtonProvider(DialogIcons.GRID_VIEW, "List", Mode.LIST));
+                () -> new ModeButtonProvider(DialogIcons.GRID_VIEW, StorageUiBundle.Registrars.LIST, Mode.LIST));
         register(TrailingToolBar.DEFAULT_GROUP, 400,
-                () -> new ModeButtonProvider(DialogIcons.LIST_VIEW, "Details", Mode.DETAILS));
+                () -> new ModeButtonProvider(DialogIcons.LIST_VIEW, StorageUiBundle.Registrars.DETAILS, Mode.DETAILS));
     }
 
     private void registerToolBar(ToolBarSlot<AbstractChooserDialogView<?>> slot) {

@@ -16,9 +16,12 @@
 
 package com.techsenger.shellfx.devtools.node;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogType;
@@ -42,6 +45,10 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
     public AbstractEditorDialogViewModel(EditorDialogParams params) {
         super(params);
         this.task = params.getTask();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -83,7 +90,7 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
         super.postInitialize();
         setRightButtons(EditorDialogButtons.CANCEL, EditorDialogButtons.OK);
         setButtonDefault(EditorDialogButtons.OK, true);
-        setTitle("Property Editor");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DevtoolsBundle.Node.PROPERTY_EDITOR_TITLE));
         setIcon(DevToolsIcons.EDIT);
         setPropertyName(task.getAttribute().name());
     }
@@ -108,9 +115,10 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
     }
 
     void openErrorDialog() {
-        var alertParams = new AlertDialogParams(getWindowType(), getSettings(), AlertDialogType.ERROR);
+        var alertParams = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
+                AlertDialogType.ERROR);
         var alertDialog = getComposer().openAlertDialog(alertParams);
-        alertDialog.setMessage("Failed to apply the value.");
+        alertDialog.setMessage(I18nUtils.getText(getBundleRegistry(), DevtoolsBundle.Node.APPLY_FAILED));
         alertDialog.setOnClosed(() -> requestFocus());
         alertDialog.setVisible(true);
     }

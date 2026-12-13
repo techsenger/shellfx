@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
@@ -32,11 +33,13 @@ import javafx.scene.paint.Color;
  */
 public class ColorChooserDialogParams extends DialogParams {
 
+    private final BundleRegistry bundleRegistry;
+
     private final ConfigManager configManager;
 
-    private final Color oldColor;
-
     private final List<ColorModel> models;
+
+    private final Color oldColor;
 
     /**
      * Creates the parameters.
@@ -45,28 +48,33 @@ public class ColorChooserDialogParams extends DialogParams {
      * @param type the type of the window
      * @param settings the settings
      * @param configManager the manager that gives the dialog the config of the color eyedropper it opens
-     * @param oldColor the color the user changes; it is shown as the old color and is the current color at the start
      * @param models the models the user can pick, the first being shown at the start, for example the standard ones;
      *     the dialog keeps the state of the color in them, so they must not be shared with another dialog
+     * @param oldColor the color the user changes; it is shown as the old color and is the current color at the start
      */
     public ColorChooserDialogParams(ColorChooserDialogConfig config, WindowType type, ShellSettings settings,
-            ConfigManager configManager, Color oldColor, List<ColorModel> models) {
+            BundleRegistry bundleRegistry, ConfigManager configManager, List<ColorModel> models, Color oldColor) {
         super(config, type, settings);
+        this.bundleRegistry = bundleRegistry;
         this.configManager = configManager;
-        this.oldColor = oldColor;
         this.models = List.copyOf(models);
+        this.oldColor = oldColor;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     public ConfigManager getConfigManager() {
         return configManager;
     }
 
-    public Color getOldColor() {
-        return oldColor;
-    }
-
     public @Unmodifiable List<ColorModel> getModels() {
         return models;
+    }
+
+    public Color getOldColor() {
+        return oldColor;
     }
 
     @Override
@@ -77,11 +85,12 @@ public class ColorChooserDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
+        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(configManager);
-        Objects.requireNonNull(oldColor);
         if (models.isEmpty()) {
             throw new IllegalArgumentException("The color chooser needs at least one model");
         }
+        Objects.requireNonNull(oldColor);
     }
 }

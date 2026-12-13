@@ -19,6 +19,7 @@ package com.techsenger.shellfx.dialogs.color;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.patternfx.core.ComponentState;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.popup.AbstractPopupViewModel;
@@ -58,6 +59,10 @@ public class ColorPalettePopupViewModel<C extends ColorPalettePopupComposer> ext
     public ColorPalettePopupViewModel(ColorPalettePopupParams params) {
         super(params);
         this.defaultColors = params.getDefaultColors();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -187,8 +192,8 @@ public class ColorPalettePopupViewModel<C extends ColorPalettePopupComposer> ext
         var color = initialColor == null ? Color.WHITE : initialColor.toColor();
         var configManager = getParams().getConfigManager();
         var config = configManager.getOrCreateConfig(ColorChooserDialogConfig.class, ColorChooserDialogConfig::new);
-        var params = new ColorChooserDialogParams(config, getWindowType(), getSettings(), configManager, color,
-                models);
+        var params = new ColorChooserDialogParams(config, getWindowType(), getSettings(), getBundleRegistry(),
+                configManager, models, color);
         var dialog = getComposer().openColorChooserDialog(params);
         suspended = true;
         setVisible(false);

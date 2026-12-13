@@ -16,27 +16,15 @@
 
 package com.techsenger.shellfx.layout.pagehost;
 
-import com.techsenger.shellfx.core.area.AreaParams;
-import java.util.Objects;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 
 /**
  *
  * @author Pavel Castornii
  */
-public class TreePageHostParams extends AreaParams {
+public class TreePageHostParams extends BasePageHostParams {
 
-    public TreePageHostParams(BasePageHostConfig config) {
-        super(config);
-    }
-
-    @Override
-    public BasePageHostConfig getConfig() {
-        return (BasePageHostConfig) super.getConfig();
-    }
-
-    @Override
-    public void validate() {
-        super.validate();
-        Objects.requireNonNull(getConfig());
+    public TreePageHostParams(BasePageHostConfig config, BundleRegistry bundleRegistry) {
+        super(config, bundleRegistry);
     }
 }

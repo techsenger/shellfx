@@ -16,11 +16,11 @@
 
 package com.techsenger.shellfx.demo.popup;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.popup.AbstractPopupViewModel;
 import com.techsenger.shellfx.core.popup.PopupComposer;
-import com.techsenger.shellfx.core.popup.PopupParams;
 import java.util.function.Consumer;
 
 /**
@@ -29,8 +29,15 @@ import java.util.function.Consumer;
  */
 public class DemoPopupViewModel<C extends PopupComposer> extends AbstractPopupViewModel<C> {
 
-    public DemoPopupViewModel(PopupParams params) {
+    private final BundleRegistry bundleRegistry;
+
+    public DemoPopupViewModel(DemoPopupParams params) {
         super(params);
+        this.bundleRegistry = params.getBundleRegistry();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     @Override

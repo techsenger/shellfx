@@ -17,10 +17,9 @@
 package com.techsenger.shellfx.demo.dialogs;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.config.ConfigManager;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogConfig;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.util.Objects;
@@ -31,26 +30,19 @@ import java.util.Objects;
  */
 public class DialogsDialogParams extends DialogParams {
 
-    private final ShellSettings settings;
-
-    private final ConfigManager manager;
+    private final ShellContextAccess contextAccess;
 
     private final FileStorageRegistry storageRegistry;
 
-    public DialogsDialogParams(@Nullable DialogConfig config, ShellSettings settings, ConfigManager manager,
+    public DialogsDialogParams(@Nullable DialogConfig config, ShellContextAccess contextAccess,
             FileStorageRegistry storageRegistry) {
-        super(config, WindowType.NESTED, settings);
-        this.settings = settings;
-        this.manager = manager;
+        super(config, WindowType.NESTED, contextAccess.getSettings());
+        this.contextAccess = contextAccess;
         this.storageRegistry = storageRegistry;
     }
 
-    public ShellSettings getSettings() {
-        return settings;
-    }
-
-    public ConfigManager getManager() {
-        return manager;
+    public ShellContextAccess getContextAccess() {
+        return contextAccess;
     }
 
     public FileStorageRegistry getStorageRegistry() {
@@ -60,8 +52,7 @@ public class DialogsDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(settings);
-        Objects.requireNonNull(manager);
+        Objects.requireNonNull(contextAccess);
         Objects.requireNonNull(storageRegistry);
     }
 }

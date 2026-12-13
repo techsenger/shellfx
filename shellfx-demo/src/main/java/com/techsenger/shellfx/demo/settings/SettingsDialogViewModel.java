@@ -16,10 +16,13 @@
 
 package com.techsenger.shellfx.demo.settings;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.material.RequestSetter;
 import com.techsenger.shellfx.material.icon.PlainFontIcon;
 import com.techsenger.shellfx.material.style.Density;
@@ -46,6 +49,10 @@ public class SettingsDialogViewModel<C extends WindowComposer> extends AbstractD
 
     public SettingsDialogViewModel(SettingsDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -97,7 +104,7 @@ public class SettingsDialogViewModel<C extends WindowComposer> extends AbstractD
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Settings");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Settings.TITLE));
         setIcon(new PlainFontIcon(0xF08BB));
         setResizable(false);
         var appearance = getSettings().getAppearance();

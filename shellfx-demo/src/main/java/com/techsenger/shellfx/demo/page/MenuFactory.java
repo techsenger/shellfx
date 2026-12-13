@@ -18,6 +18,8 @@ package com.techsenger.shellfx.demo.page;
 
 import com.techsenger.patternfx.core.DefaultComponentName;
 import com.techsenger.patternfx.mvvm.ComponentDescriptor;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.page.DefaultPageDescriptor;
 import com.techsenger.shellfx.core.page.DefaultTreePageDescriptor;
 import com.techsenger.shellfx.core.page.PageDescriptor;
@@ -26,6 +28,7 @@ import com.techsenger.shellfx.core.page.PageItem;
 import com.techsenger.shellfx.core.page.PageParams;
 import com.techsenger.shellfx.core.page.PageView;
 import com.techsenger.shellfx.core.page.TreePageDescriptor;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.material.style.Spacing;
 import java.util.List;
 import javafx.geometry.Insets;
@@ -69,34 +72,38 @@ final class MenuFactory {
         }
     }
 
-    static List<PageDescriptor> createFlatMenu(PageHostParent parentType) {
+    static List<PageDescriptor> createFlatMenu(PageHostParent parentType, BundleRegistry registry) {
         return List.of(
-                new DefaultPageDescriptor("Page 0", new PageFactoryImpl(parentType)),
-                new DefaultPageDescriptor("Page 1", new PageFactoryImpl(parentType)),
-                new DefaultPageDescriptor("Page 2", new PageFactoryImpl(parentType)),
-                new DefaultPageDescriptor("Page 3", new PageFactoryImpl(parentType)),
-                new DefaultPageDescriptor("Page 4", new PageFactoryImpl(parentType)),
-                new DefaultPageDescriptor("Page 5", new PageFactoryImpl(parentType))
+                new DefaultPageDescriptor(getPageText(registry, 0), new PageFactoryImpl(parentType)),
+                new DefaultPageDescriptor(getPageText(registry, 1), new PageFactoryImpl(parentType)),
+                new DefaultPageDescriptor(getPageText(registry, 2), new PageFactoryImpl(parentType)),
+                new DefaultPageDescriptor(getPageText(registry, 3), new PageFactoryImpl(parentType)),
+                new DefaultPageDescriptor(getPageText(registry, 4), new PageFactoryImpl(parentType)),
+                new DefaultPageDescriptor(getPageText(registry, 5), new PageFactoryImpl(parentType))
         );
     }
 
-    static TreePageDescriptor createTreeMenu(PageHostParent parentType) {
+    static TreePageDescriptor createTreeMenu(PageHostParent parentType, BundleRegistry registry) {
         var root = new DefaultTreePageDescriptor();
-        var item0 = new DefaultTreePageDescriptor("Page 0", new PageFactoryImpl(parentType));
+        var item0 = new DefaultTreePageDescriptor(getPageText(registry, 0), new PageFactoryImpl(parentType));
         root.addChild(item0);
-        var item1 = new DefaultTreePageDescriptor("Page 1", new PageFactoryImpl(parentType));
+        var item1 = new DefaultTreePageDescriptor(getPageText(registry, 1), new PageFactoryImpl(parentType));
         item0.addChild(item1);
-        var item2 = new DefaultTreePageDescriptor("Page 2", new PageFactoryImpl(parentType));
+        var item2 = new DefaultTreePageDescriptor(getPageText(registry, 2), new PageFactoryImpl(parentType));
         item1.addChild(item2);
 
-        var item3 = new DefaultTreePageDescriptor("Page 3", new PageFactoryImpl(parentType));
+        var item3 = new DefaultTreePageDescriptor(getPageText(registry, 3), new PageFactoryImpl(parentType));
         root.addChild(item3);
-        var item4 = new DefaultTreePageDescriptor("Page 4", new PageFactoryImpl(parentType));
+        var item4 = new DefaultTreePageDescriptor(getPageText(registry, 4), new PageFactoryImpl(parentType));
         item3.addChild(item4);
 
-        var item5 = new DefaultTreePageDescriptor("Page 5", new PageFactoryImpl(parentType));
+        var item5 = new DefaultTreePageDescriptor(getPageText(registry, 5), new PageFactoryImpl(parentType));
         root.addChild(item5);
         return root;
+    }
+
+    private static String getPageText(BundleRegistry registry, int index) {
+        return String.format(I18nUtils.getText(registry, DemoBundle.Page.PAGE), index);
     }
 
     private MenuFactory() {

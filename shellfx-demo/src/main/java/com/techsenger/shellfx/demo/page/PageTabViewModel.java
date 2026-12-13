@@ -16,10 +16,12 @@
 
 package com.techsenger.shellfx.demo.page;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
 import com.techsenger.shellfx.core.tab.TabComposer;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import java.util.function.Consumer;
 
 /**
@@ -62,6 +64,6 @@ public class PageTabViewModel<C extends TabComposer> extends AbstractTabViewMode
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Page Tab");
+        setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DemoBundle.Page.TAB_TITLE));
     }
 }

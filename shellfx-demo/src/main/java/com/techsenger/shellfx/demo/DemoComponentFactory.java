@@ -16,11 +16,10 @@
 
 package com.techsenger.shellfx.demo;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.ShellView;
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.page.PageParams;
-import com.techsenger.shellfx.core.popup.PopupParams;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.tab.TabPort;
 import com.techsenger.shellfx.core.window.FrameWindowParams;
@@ -49,6 +48,7 @@ import com.techsenger.shellfx.demo.page.PageDialogViewModel;
 import com.techsenger.shellfx.demo.page.PageTabParams;
 import com.techsenger.shellfx.demo.page.PageTabView;
 import com.techsenger.shellfx.demo.page.PageTabViewModel;
+import com.techsenger.shellfx.demo.popup.DemoPopupParams;
 import com.techsenger.shellfx.demo.popup.DemoPopupView;
 import com.techsenger.shellfx.demo.popup.DemoPopupViewModel;
 import com.techsenger.shellfx.demo.settings.SettingsDialogParams;
@@ -75,6 +75,7 @@ import com.techsenger.shellfx.layout.dockhost.DockHostViewModel;
 import com.techsenger.shellfx.layout.dockhost.SideBarPolicy;
 import com.techsenger.shellfx.layout.dockhost.TabDockPort;
 import com.techsenger.shellfx.layout.dockhost.TabDockView;
+import com.techsenger.shellfx.layout.tabhost.TabHostParams;
 import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import com.techsenger.shellfx.layout.tabhost.TabHostViewModel;
 import com.techsenger.shellfx.material.style.StyleClasses;
@@ -166,10 +167,11 @@ public final class DemoComponentFactory {
      * Creates the page of the styles tab that shows the variants of the controls.
      *
      * @param params the params of the page
+     * @param bundleRegistry the registry of the texts
      * @return the initialized view
      */
-    public static VariantPageView<?> createVariantPage(PageParams params) {
-        var viewModel = new VariantPageViewModel<>(params);
+    public static VariantPageView<?> createVariantPage(PageParams params, BundleRegistry bundleRegistry) {
+        var viewModel = new VariantPageViewModel<>(params, bundleRegistry);
         var view = new VariantPageView<>(viewModel);
         view.initialize();
         return view;
@@ -180,10 +182,11 @@ public final class DemoComponentFactory {
      *
      * @param styleName the name of the style the controls are shown with
      * @param params the params of the page
+     * @param bundleRegistry the registry of the texts
      * @return the initialized view
      */
-    public static SetPageView<?> createSetPage(String styleName, PageParams params) {
-        var viewModel = new SetPageViewModel<>(params);
+    public static SetPageView<?> createSetPage(String styleName, PageParams params, BundleRegistry bundleRegistry) {
+        var viewModel = new SetPageViewModel<>(params, bundleRegistry);
         var view = new SetPageView<>(viewModel, styleName);
         view.initialize();
         return view;
@@ -206,14 +209,13 @@ public final class DemoComponentFactory {
     /**
      * Creates the dialog that shows the pages of the demo in a page host with a flat or a hierarchical menu.
      *
-     * @param stylesheetRegistry the registry of the stylesheets
+     * @param context the context of the shell
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static PageDialogView<?> createPageDialog(StylesheetRegistry stylesheetRegistry,
-            PageDialogParams params) {
+    public static PageDialogView<?> createPageDialog(ShellContext context, PageDialogParams params) {
         var viewModel = new PageDialogViewModel<>(params);
-        var view = new PageDialogView<>(viewModel, stylesheetRegistry);
+        var view = new PageDialogView<>(viewModel, context);
         view.initialize();
         return view;
     }
@@ -236,13 +238,14 @@ public final class DemoComponentFactory {
      * Creates the window of the demo, which shows one of the demo contents chosen by its index.
      *
      * @param stylesheetRegistry the registry of the stylesheets
+     * @param bundleRegistry the registry of the texts
      * @param contentIndex the index of the content of the window
      * @param params the params of the window
      * @return the initialized view
      */
-    public static DemoWindowView<?> createDemoWindow(StylesheetRegistry stylesheetRegistry, int contentIndex,
-            FrameWindowParams params) {
-        var viewModel = new DemoWindowViewModel<>(params, contentIndex);
+    public static DemoWindowView<?> createDemoWindow(StylesheetRegistry stylesheetRegistry,
+            BundleRegistry bundleRegistry, int contentIndex, FrameWindowParams params) {
+        var viewModel = new DemoWindowViewModel<>(params, contentIndex, bundleRegistry);
         var view = new DemoWindowView<>(viewModel, stylesheetRegistry);
         view.initialize();
         return view;
@@ -270,7 +273,7 @@ public final class DemoComponentFactory {
      * @param params the params of the popup
      * @return the initialized view
      */
-    public static DemoPopupView<?> createDemoPopup(StylesheetRegistry stylesheetRegistry, PopupParams params) {
+    public static DemoPopupView<?> createDemoPopup(StylesheetRegistry stylesheetRegistry, DemoPopupParams params) {
         var viewModel = new DemoPopupViewModel<>(params);
         var view = new DemoPopupView<>(viewModel, stylesheetRegistry);
         view.initialize();
@@ -326,10 +329,11 @@ public final class DemoComponentFactory {
      * Creates the workspace of the browser-like application: a host with slanted, draggable tabs whose header is shown
      * only while there are tabs.
      *
+     * @param bundleRegistry the registry of the texts
      * @return the initialized view
      */
-    public static TabHostView<?> createSlantedTabHost() {
-        var params = new AreaParams(null);
+    public static TabHostView<?> createSlantedTabHost(BundleRegistry bundleRegistry) {
+        var params = new TabHostParams(null, bundleRegistry);
         var viewModel = new TabHostViewModel<>(params);
         var view = new TabHostView<>(viewModel, SlantedTabPanePro::new) {
             @Override
@@ -352,11 +356,12 @@ public final class DemoComponentFactory {
      * Creates the dock host of the demo, whose tab docks can be minimized and dragged and whose bottom side bar always
      * exists.
      *
+     * @param bundleRegistry the registry of the texts
      * @param config the config of the dock host
      * @return the initialized view
      */
-    public static DockHostView<?> createDockHost(DockHostConfig config) {
-        var params = new DockHostParams(config);
+    public static DockHostView<?> createDockHost(BundleRegistry bundleRegistry, DockHostConfig config) {
+        var params = new DockHostParams(config, bundleRegistry);
         var viewModel = new DockHostViewModel<>(params);
         var view = new DockHostView<>(viewModel) {
             public class Composer extends DockHostView<?>.Composer {

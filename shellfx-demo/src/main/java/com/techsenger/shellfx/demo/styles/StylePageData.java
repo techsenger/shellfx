@@ -16,7 +16,11 @@
 
 package com.techsenger.shellfx.demo.styles;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import java.util.List;
+import java.util.Locale;
 
 /**
  *
@@ -30,17 +34,28 @@ final class StylePageData {
 
     static final List<String> TEXTS = List.of(TEXT, TEXT, TEXT, TEXT, TEXT);
 
-    static final List<Person> PERSONS = List.of(
-            new Person("Alice",   "Martin",   "Female", "United States"),
-            new Person("Bob",     "Johnson",  "Male",   "United Kingdom"),
-            new Person("Carol",   "Williams", "Female", "France"),
-            new Person("David",   "Brown",    "Male",   "Germany"),
-            new Person("Eva",     "Davis",    "Female", "Japan"),
-            new Person("Frank",   "Miller",   "Male",   "Australia"),
-            new Person("Grace",   "Wilson",   "Female", "Italy"),
-            new Person("Henry",   "Moore",    "Male",   "Spain"),
-            new Person("Isla",    "Taylor",   "Female", "Italy"),
-            new Person("Jack",    "Anderson", "Male",   "Netherlands"));
+    static List<Person> createPersons(BundleRegistry registry) {
+        var female = I18nUtils.getText(registry, DemoBundle.Styles.FEMALE);
+        var male = I18nUtils.getText(registry, DemoBundle.Styles.MALE);
+        return List.of(
+                new Person("Alice", "Martin", female, getCountry("US")),
+                new Person("Bob", "Johnson", male, getCountry("GB")),
+                new Person("Carol", "Williams", female, getCountry("FR")),
+                new Person("David", "Brown", male, getCountry("DE")),
+                new Person("Eva", "Davis", female, getCountry("JP")),
+                new Person("Frank", "Miller", male, getCountry("AU")),
+                new Person("Grace", "Wilson", female, getCountry("IT")),
+                new Person("Henry", "Moore", male, getCountry("ES")),
+                new Person("Isla", "Taylor", female, getCountry("IT")),
+                new Person("Jack", "Anderson", male, getCountry("NL")));
+    }
+
+    /**
+     * Returns the name of the country in the current locale.
+     */
+    static String getCountry(String code) {
+        return Locale.of("", code).getDisplayCountry();
+    }
 
     private StylePageData() {
         // empty

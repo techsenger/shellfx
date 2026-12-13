@@ -17,10 +17,12 @@
 package com.techsenger.shellfx.dialogs.alert;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.WindowType;
 import static com.techsenger.shellfx.dialogs.alert.AlertDialogType.ERROR;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.icon.IconViewBox;
 import com.techsenger.shellfx.material.style.Spacing;
@@ -49,13 +51,13 @@ public class AlertDialogView<VM extends AlertDialogViewModel<?>> extends Abstrac
 
     private final HBox messageBox = new HBox(messageIconViewBox, messageLabel);
 
-    private final ResultButton okButton = new ResultButton(AlertDialogButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(AlertDialogButtons.OK);
 
-    private final ResultButton cancelButton = new ResultButton(AlertDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(AlertDialogButtons.CANCEL);
 
-    private final ResultButton yesButton = new ResultButton(AlertDialogButtons.YES, "Yes");
+    private final ResultButton yesButton = new ResultButton(AlertDialogButtons.YES);
 
-    private final ResultButton noButton = new ResultButton(AlertDialogButtons.NO, "No");
+    private final ResultButton noButton = new ResultButton(AlertDialogButtons.NO);
 
     public AlertDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -70,6 +72,11 @@ public class AlertDialogView<VM extends AlertDialogViewModel<?>> extends Abstrac
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        okButton.setText(I18nUtils.getText(registry, DialogsBundle.OK));
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
+        yesButton.setText(I18nUtils.getText(registry, DialogsBundle.Alert.YES));
+        noButton.setText(I18nUtils.getText(registry, DialogsBundle.Alert.NO));
         getContentBox().getStylesheets().add(AlertDialogView.class.getResource("alert.css").toExternalForm());
         messageIconViewBox.getStyleClass().add("icon-view-box");
         switch (getViewModel().getDialogType()) {

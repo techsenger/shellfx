@@ -18,10 +18,13 @@ package com.techsenger.shellfx.dialogs.color;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.RequestSetter;
 import com.techsenger.shellfx.material.color.ColorModelName;
 import com.techsenger.shellfx.material.color.ModelColor;
@@ -98,6 +101,10 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
             }
         }
         this.alpha.addListener((ov, oldV, newV) -> update());
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -349,7 +356,8 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     protected void onPickReady(Screen screen) {
         var eyedropperConfig = getParams().getConfigManager()
                 .getOrCreateConfig(ColorEyedropperDialogConfig.class, ColorEyedropperDialogConfig::new);
-        var params = new ColorEyedropperDialogParams(eyedropperConfig, getWindowType(), getSettings());
+        var params = new ColorEyedropperDialogParams(eyedropperConfig, getWindowType(), getSettings(),
+                getBundleRegistry());
         var eyedropper = getComposer().openEyedropperDialog(params);
         eyedropper.setScreen(screen);
         eyedropper.setOnResult((name) -> finishPick(eyedropper,
@@ -385,7 +393,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Choose Color");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Color.CHOOSE_TITLE));
         setRightButtons(ColorChooserDialogButtons.CANCEL, ColorChooserDialogButtons.OK);
         setButtonDefault(ColorChooserDialogButtons.OK, true);
         setMinWidth(650);

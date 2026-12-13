@@ -16,10 +16,13 @@
 
 package com.techsenger.shellfx.storage.ui;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.table.NamedTableColumn;
 import com.techsenger.shellfx.material.table.TextFieldTableCell;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.FileDecorator;
 import com.techsenger.toolkit.core.file.FileUtils;
 import java.time.Year;
@@ -41,9 +44,12 @@ public class FileColumnBuilder {
 
     private final FileDecorator decorator;
 
-    public FileColumnBuilder(Font font, FileDecorator decorator) {
+    private final BundleRegistry bundleRegistry;
+
+    public FileColumnBuilder(Font font, FileDecorator decorator, BundleRegistry bundleRegistry) {
         this.font = font;
         this.decorator = decorator;
+        this.bundleRegistry = bundleRegistry;
     }
 
     /**
@@ -52,7 +58,8 @@ public class FileColumnBuilder {
      * @return
      */
     public NamedTableColumn<StorageFile, StorageFile> buildNameColumn() {
-        var nameColumn = new NamedTableColumn<StorageFile, StorageFile>(FileColumns.NAME, "Name");
+        var nameColumn = new NamedTableColumn<StorageFile, StorageFile>(FileColumns.NAME,
+                I18nUtils.getText(bundleRegistry, StorageUiBundle.NAME_COLUMN));
         nameColumn.setCellValueFactory(data -> new ReadOnlyObjectWrapper(data.getValue()));
         var converter = new FileStringConverter();
         nameColumn.setCellFactory(col -> new TextFieldTableCell<StorageFile, StorageFile>(converter) {
@@ -113,7 +120,8 @@ public class FileColumnBuilder {
      * @return
      */
     public NamedTableColumn<StorageFile, StorageFile> buildSizeColumn() {
-        var sizeColumn = new NamedTableColumn<StorageFile, StorageFile>(FileColumns.SIZE, "Size");
+        var sizeColumn = new NamedTableColumn<StorageFile, StorageFile>(FileColumns.SIZE,
+                I18nUtils.getText(bundleRegistry, StorageUiBundle.SIZE_COLUMN));
         sizeColumn.setCellValueFactory(data -> new ReadOnlyObjectWrapper(data.getValue()));
         sizeColumn.setCellFactory(callBack -> new TableCell<StorageFile, StorageFile>() {
 
@@ -149,8 +157,8 @@ public class FileColumnBuilder {
      * @return
      */
     public NamedTableColumn<StorageFile, StorageFile> buildLastModifiedColumn() {
-        var lastModifiedColumn =
-                new NamedTableColumn<StorageFile, StorageFile>(FileColumns.LAST_MODIFIED, "Modified");
+        var lastModifiedColumn = new NamedTableColumn<StorageFile, StorageFile>(FileColumns.LAST_MODIFIED,
+                I18nUtils.getText(bundleRegistry, StorageUiBundle.MODIFIED_COLUMN));
         lastModifiedColumn.setCellValueFactory(data -> new ReadOnlyObjectWrapper(data.getValue()));
 
         final var currentYear = Year.now();

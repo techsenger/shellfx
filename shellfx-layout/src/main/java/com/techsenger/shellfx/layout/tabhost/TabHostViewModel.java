@@ -16,8 +16,8 @@
 
 package com.techsenger.shellfx.layout.tabhost;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.tab.ContainerTabPort;
 import com.techsenger.shellfx.core.tab.TabContainerViewModel;
 import com.techsenger.toolkit.fx.value.ObservableSource;
@@ -37,8 +37,12 @@ public class TabHostViewModel<C extends TabHostComposer> extends AbstractAreaVie
 
     private final ObservableSource<Integer> selectTabSource = new SimpleObservableSource<>();
 
-    public TabHostViewModel(AreaParams params) {
+    public TabHostViewModel(TabHostParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -66,6 +70,11 @@ public class TabHostViewModel<C extends TabHostComposer> extends AbstractAreaVie
     @Override
     public BooleanProperty tabHeaderVisibleProperty() {
         return tabHeaderVisible;
+    }
+
+    @Override
+    protected TabHostParams getParams() {
+        return (TabHostParams) super.getParams();
     }
 
     protected void onCloseOtherTabs(ContainerTabPort tab) {

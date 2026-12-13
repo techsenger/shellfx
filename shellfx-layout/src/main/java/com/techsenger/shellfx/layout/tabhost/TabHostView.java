@@ -21,11 +21,13 @@ import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.patternfx.mvvm.ChildView;
 import com.techsenger.patternfx.mvvm.ViewUtils;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.area.AreaView;
 import com.techsenger.shellfx.core.tab.ContainerTabPort;
 import com.techsenger.shellfx.core.tab.TabContainerView;
 import com.techsenger.shellfx.core.tab.TabView;
+import com.techsenger.shellfx.layout.i18n.LayoutBundle;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.tabpanepro.core.TabEvent;
 import com.techsenger.tabpanepro.core.TabPanePro;
@@ -389,7 +391,8 @@ public class TabHostView<VM extends TabHostViewModel<?>> extends AbstractAreaVie
         // we use a weak reference as a workaround for JDK-8283449
         contextMenu.getProperties().put(TAB_KEY, new WeakReference<Tab>(tab));
 
-        MenuItem close = new MenuItem("Close Tab");
+        var registry = getViewModel().getBundleRegistry();
+        MenuItem close = new MenuItem(I18nUtils.getText(registry, LayoutBundle.TabHost.CLOSE_TAB));
         close.setOnAction((e) -> {
             var t = getTab(contextMenu);
             if (t != null) {
@@ -397,11 +400,11 @@ public class TabHostView<VM extends TabHostViewModel<?>> extends AbstractAreaVie
                 getViewModel().onCloseTab(tabFxView.getViewModel());
             }
         });
-        MenuItem closeAll = new MenuItem("Close All Tabs");
+        MenuItem closeAll = new MenuItem(I18nUtils.getText(registry, LayoutBundle.TabHost.CLOSE_ALL_TABS));
         closeAll.setOnAction((e) -> {
             getViewModel().onCloseAllTabs();
         });
-        MenuItem closeOther = new MenuItem("Close Other Tabs");
+        MenuItem closeOther = new MenuItem(I18nUtils.getText(registry, LayoutBundle.TabHost.CLOSE_OTHER_TABS));
         closeOther.setOnAction((e) -> {
             var t = getTab(contextMenu);
             if (t != null) {
@@ -409,7 +412,7 @@ public class TabHostView<VM extends TabHostViewModel<?>> extends AbstractAreaVie
                 getViewModel().onCloseOtherTabs(tabFxView.getViewModel());
             }
         });
-        MenuItem closeRight = new MenuItem("Close Tabs to the Right");
+        MenuItem closeRight = new MenuItem(I18nUtils.getText(registry, LayoutBundle.TabHost.CLOSE_TABS_TO_RIGHT));
         closeRight.setOnAction((e) -> {
             var t = getTab(contextMenu);
             if (t != null) {
@@ -417,7 +420,7 @@ public class TabHostView<VM extends TabHostViewModel<?>> extends AbstractAreaVie
                 getViewModel().onCloseRightTabs(tabFxView.getViewModel());
             }
         });
-        MenuItem closeLeft = new MenuItem("Close Tabs to the Left");
+        MenuItem closeLeft = new MenuItem(I18nUtils.getText(registry, LayoutBundle.TabHost.CLOSE_TABS_TO_LEFT));
         closeLeft.setOnAction((e) -> {
             var t = getTab(contextMenu);
             if (t != null) {

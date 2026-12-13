@@ -17,20 +17,23 @@
 package com.techsenger.shellfx.layout.pagehost;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.area.AreaParams;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.shared.find.FindPanelConfig;
+import com.techsenger.shellfx.shared.find.FindParams;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import java.util.Objects;
 
 /**
  *
  * @author Pavel Castornii
  */
-public class FindPanelParams extends AreaParams {
+public class FindPanelParams extends FindParams {
 
     private final FindPageHostPort pageHost;
 
-    public FindPanelParams(@Nullable FindPanelConfig config, FindPageHostPort pageHost) {
-        super(config);
+    public FindPanelParams(@Nullable FindPanelConfig config, BundleRegistry bundleRegistry,
+            FindTrigger findTrigger, FindPageHostPort pageHost) {
+        super(config, bundleRegistry, findTrigger);
         this.pageHost = pageHost;
     }
 

@@ -38,7 +38,8 @@ public class SettingsItemHandler extends AbstractItemHandler {
     public void handle(ActionEvent event) {
         var shell = getComponent();
         var settings = shell.getContext().getSettings();
-        var params = new SettingsDialogParams(new SettingsDialogConfig(), WindowType.NESTED, settings);
+        var params = new SettingsDialogParams(new SettingsDialogConfig(), WindowType.NESTED, settings,
+                shell.getContext().getBundleRegistry());
         var view = DemoComponentFactory.createSettingsDialog(shell.getContext().getStylesheetRegistry(), params);
         shell.getComposer().addDialog(view);
         DialogPort port = view.getViewModel();

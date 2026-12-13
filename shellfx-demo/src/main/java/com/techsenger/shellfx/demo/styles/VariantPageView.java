@@ -16,11 +16,13 @@
 
 package com.techsenger.shellfx.demo.styles;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.page.AbstractPageView;
 import static com.techsenger.shellfx.demo.styles.StylePageData.DEFAULT_STYLE_NAME;
-import static com.techsenger.shellfx.demo.styles.StylePageData.PERSONS;
 import static com.techsenger.shellfx.demo.styles.StylePageData.TEXT;
 import static com.techsenger.shellfx.demo.styles.StylePageData.TEXTS;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import java.util.List;
@@ -133,17 +135,17 @@ public class VariantPageView<VM extends VariantPageViewModel<?>> extends Abstrac
         return box;
     }
 
-    private static VBox createToolBars() {
-        var w0 = createToolBars(DEFAULT_STYLE_NAME);
-        var w1 = createToolBars(StyleClasses.DENSITY_S);
-        var w2 = createToolBars(StyleClasses.DENSITY_XS);
+    private static VBox createToolBars(BundleRegistry registry) {
+        var w0 = createToolBars(registry, DEFAULT_STYLE_NAME);
+        var w1 = createToolBars(registry, StyleClasses.DENSITY_S);
+        var w2 = createToolBars(registry, StyleClasses.DENSITY_XS);
         return new VBox(Spacing.getVertical(), w0, w1, w2);
     }
 
-    private static VBox createToolBars(String densityStyleClass) {
-        var large = wrapWithName(NodeFactory.createToolBar(StyleClasses.SIZE_L), StyleClasses.SIZE_L);
-        var medium = wrapWithName(NodeFactory.createToolBar(StyleClasses.SIZE_M), StyleClasses.SIZE_M);
-        var small = wrapWithName(NodeFactory.createToolBar(StyleClasses.SIZE_S), StyleClasses.SIZE_S);
+    private static VBox createToolBars(BundleRegistry registry, String densityStyleClass) {
+        var large = wrapWithName(NodeFactory.createToolBar(registry, StyleClasses.SIZE_L), StyleClasses.SIZE_L);
+        var medium = wrapWithName(NodeFactory.createToolBar(registry, StyleClasses.SIZE_M), StyleClasses.SIZE_M);
+        var small = wrapWithName(NodeFactory.createToolBar(registry, StyleClasses.SIZE_S), StyleClasses.SIZE_S);
         var box = createSpacedHBox(large, medium, small);
         return wrapWithDensityName(box, densityStyleClass);
     }
@@ -162,37 +164,37 @@ public class VariantPageView<VM extends VariantPageViewModel<?>> extends Abstrac
         return createSpacedHBox(w0, w1, w2);
     }
 
-    private static GridPane createTableViewPane() {
-        var w0 = wrapWithDensityName(NodeFactory.createTable(PERSONS), DEFAULT_STYLE_NAME);
-        var w1 = wrapWithDensityName(NodeFactory.createTable(PERSONS), StyleClasses.DENSITY_S);
-        var w2 = wrapWithDensityName(NodeFactory.createTable(PERSONS), StyleClasses.DENSITY_XS);
+    private static GridPane createTableViewPane(BundleRegistry registry, List<Person> persons) {
+        var w0 = wrapWithDensityName(NodeFactory.createTable(registry, persons), DEFAULT_STYLE_NAME);
+        var w1 = wrapWithDensityName(NodeFactory.createTable(registry, persons), StyleClasses.DENSITY_S);
+        var w2 = wrapWithDensityName(NodeFactory.createTable(registry, persons), StyleClasses.DENSITY_XS);
         var grid = createDensityGrid(w0, w1, w2);
         grid.setMaxHeight(450);
         return grid;
     }
 
-    private static GridPane createTreeTableViewPane() {
-        var w0 = wrapWithDensityName(NodeFactory.createTreeTable(PERSONS), DEFAULT_STYLE_NAME);
-        var w1 = wrapWithDensityName(NodeFactory.createTreeTable(PERSONS), StyleClasses.DENSITY_S);
-        var w2 = wrapWithDensityName(NodeFactory.createTreeTable(PERSONS), StyleClasses.DENSITY_XS);
+    private static GridPane createTreeTableViewPane(BundleRegistry registry, List<Person> persons) {
+        var w0 = wrapWithDensityName(NodeFactory.createTreeTable(registry, persons), DEFAULT_STYLE_NAME);
+        var w1 = wrapWithDensityName(NodeFactory.createTreeTable(registry, persons), StyleClasses.DENSITY_S);
+        var w2 = wrapWithDensityName(NodeFactory.createTreeTable(registry, persons), StyleClasses.DENSITY_XS);
         var grid = createDensityGrid(w0, w1, w2);
         grid.setMaxHeight(450);
         return grid;
     }
 
-    private static GridPane createListViewPane() {
-        var w0 = wrapWithDensityName(NodeFactory.createListView(PERSONS), DEFAULT_STYLE_NAME);
-        var w1 = wrapWithDensityName(NodeFactory.createListView(PERSONS), StyleClasses.DENSITY_S);
-        var w2 = wrapWithDensityName(NodeFactory.createListView(PERSONS), StyleClasses.DENSITY_XS);
+    private static GridPane createListViewPane(BundleRegistry registry, List<Person> persons) {
+        var w0 = wrapWithDensityName(NodeFactory.createListView(persons), DEFAULT_STYLE_NAME);
+        var w1 = wrapWithDensityName(NodeFactory.createListView(persons), StyleClasses.DENSITY_S);
+        var w2 = wrapWithDensityName(NodeFactory.createListView(persons), StyleClasses.DENSITY_XS);
         var grid = createDensityGrid(w0, w1, w2);
         grid.setMaxHeight(450);
         return grid;
     }
 
-    private static GridPane createTreeViewPane() {
-        var w0 = wrapWithDensityName(NodeFactory.createTreeView(PERSONS), DEFAULT_STYLE_NAME);
-        var w1 = wrapWithDensityName(NodeFactory.createTreeView(PERSONS), StyleClasses.DENSITY_S);
-        var w2 = wrapWithDensityName(NodeFactory.createTreeView(PERSONS), StyleClasses.DENSITY_XS);
+    private static GridPane createTreeViewPane(BundleRegistry registry, List<Person> persons) {
+        var w0 = wrapWithDensityName(NodeFactory.createTreeView(registry, persons), DEFAULT_STYLE_NAME);
+        var w1 = wrapWithDensityName(NodeFactory.createTreeView(registry, persons), StyleClasses.DENSITY_S);
+        var w2 = wrapWithDensityName(NodeFactory.createTreeView(registry, persons), StyleClasses.DENSITY_XS);
         var grid = createDensityGrid(w0, w1, w2);
         grid.setMaxHeight(450);
         return grid;
@@ -238,15 +240,19 @@ public class VariantPageView<VM extends VariantPageViewModel<?>> extends Abstrac
                 Spacing.getVertical(), Spacing.getHorizontal()));
         mainBox.setSpacing(Spacing.getVertical());
 
-        addToBox(NodeFactory.createSection("Icon Button"), createIconedButtons());
-        addToBox(NodeFactory.createSection("Text Button"), createTextButtons());
-        addToBox(NodeFactory.createSection("ToolBar"), createToolBars());
+        var registry = getViewModel().getBundleRegistry();
+        var persons = StylePageData.createPersons(registry);
+        addToBox(NodeFactory.createSection(I18nUtils.getText(registry, DemoBundle.Styles.ICON_BUTTON)),
+                createIconedButtons());
+        addToBox(NodeFactory.createSection(I18nUtils.getText(registry, DemoBundle.Styles.TEXT_BUTTON)),
+                createTextButtons());
+        addToBox(NodeFactory.createSection("ToolBar"), createToolBars(registry));
         addToBox(NodeFactory.createSection("TextField"), createTextFields());
         addToBox(NodeFactory.createSection("ComboBox"), createComboBoxes());
-        addToBox(NodeFactory.createSection("ListView"), createListViewPane());
-        addToBox(NodeFactory.createSection("TreeView"), createTreeViewPane());
-        addToBox(NodeFactory.createSection("TableView"), createTableViewPane());
-        addToBox(NodeFactory.createSection("TreeTableView"), createTreeTableViewPane());
+        addToBox(NodeFactory.createSection("ListView"), createListViewPane(registry, persons));
+        addToBox(NodeFactory.createSection("TreeView"), createTreeViewPane(registry, persons));
+        addToBox(NodeFactory.createSection("TableView"), createTableViewPane(registry, persons));
+        addToBox(NodeFactory.createSection("TreeTableView"), createTreeTableViewPane(registry, persons));
     }
 
     private void addToBox(Node... nodes) {

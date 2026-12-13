@@ -17,10 +17,13 @@
 package com.techsenger.shellfx.demo.dialog;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupConfig;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupParams;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupPort;
@@ -50,6 +53,10 @@ public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractD
         this.configManager = params.getConfigManager();
     }
 
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
+    }
+
     @Override
     public CloseCheckResult isReadyToClose() {
         return CloseCheckResult.READY;
@@ -67,6 +74,11 @@ public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractD
     /**
      * Called by the view when the color picker is clicked: shows the palette, or closes it if it is shown.
      */
+    @Override
+    protected DemoDialogParams getParams() {
+        return (DemoDialogParams) super.getParams();
+    }
+
     protected void onColorPickerAction() {
         var shown = colorPalette;
         if (shown != null) {
@@ -74,8 +86,8 @@ public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractD
             return;
         }
         var config = configManager.getOrCreateConfig(ColorPalettePopupConfig.class, ColorPalettePopupConfig::new);
-        var params = new ColorPalettePopupParams(config, getWindowType(), getSettings(), configManager,
-                defaultColors);
+        var params = new ColorPalettePopupParams(config, getWindowType(), getSettings(), getBundleRegistry(),
+                configManager, defaultColors);
         var port = getComposer().openColorPalettePopup(params);
         port.setColor(color.get());
         port.setOnSubmit(color::set);
@@ -89,7 +101,7 @@ public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractD
     protected void postInitialize() {
         super.postInitialize();
         setResizable(true);
-        setTitle("Demo Dialog");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Dialog.TITLE));
         setRightButtons(DemoDailogResultButtons.CANCEL, DemoDailogResultButtons.OK);
         setWidth(500);
     }

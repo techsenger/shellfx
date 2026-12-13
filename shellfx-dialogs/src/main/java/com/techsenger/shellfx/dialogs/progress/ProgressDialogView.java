@@ -16,8 +16,10 @@
 
 package com.techsenger.shellfx.dialogs.progress;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.toolkit.fx.Spacer;
@@ -49,7 +51,7 @@ public class ProgressDialogView<VM extends ProgressDialogViewModel<?>> extends A
 
     private final VBox mainBox = new VBox(Spacing.getVertical() * 3, textBox, progressBar);
 
-    private final ResultButton cancelButton = new ResultButton(ProgressDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(ProgressDialogButtons.CANCEL);
 
     public ProgressDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -63,6 +65,8 @@ public class ProgressDialogView<VM extends ProgressDialogViewModel<?>> extends A
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
         progressBar.setMaxWidth(Double.MAX_VALUE);
         getContentBox().getChildren().add(mainBox);
         registerButtons(cancelButton);

@@ -16,10 +16,10 @@
 
 package com.techsenger.shellfx.dialogs.namevalue;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.window.WindowComposer;
 import java.util.function.Consumer;
 import javafx.beans.property.BooleanProperty;
@@ -42,8 +42,12 @@ public class NameValueDialogViewModel<C extends WindowComposer> extends Abstract
 
     private final BooleanProperty valueEditable = new SimpleBooleanProperty();
 
-    public NameValueDialogViewModel(DialogParams params) {
+    public NameValueDialogViewModel(NameValueDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -114,6 +118,11 @@ public class NameValueDialogViewModel<C extends WindowComposer> extends Abstract
     @Override
     public BooleanProperty valueEditableProperty() {
         return valueEditable;
+    }
+
+    @Override
+    protected NameValueDialogParams getParams() {
+        return (NameValueDialogParams) super.getParams();
     }
 
     @Override

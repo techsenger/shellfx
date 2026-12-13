@@ -34,6 +34,7 @@ module com.techsenger.shellfx.storage.ui {
     exports com.techsenger.shellfx.storage.ui;
     exports com.techsenger.shellfx.storage.ui.bookmark;
     exports com.techsenger.shellfx.storage.ui.chooser;
+    exports com.techsenger.shellfx.storage.ui.i18n;
     exports com.techsenger.shellfx.storage.ui.location;
     exports com.techsenger.shellfx.storage.ui.place;
     exports com.techsenger.shellfx.storage.ui.registrars;

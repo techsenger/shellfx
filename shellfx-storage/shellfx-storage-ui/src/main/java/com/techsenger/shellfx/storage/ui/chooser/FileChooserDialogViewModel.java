@@ -18,12 +18,14 @@ package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
 import com.techsenger.shellfx.material.RequestSetter;
 import com.techsenger.shellfx.material.button.ResultButtonName;
 import com.techsenger.shellfx.storage.base.FileEntryType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.UriUtils;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.toolkit.core.file.FileUtils;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
@@ -128,11 +130,11 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
     protected void postInitialize() {
         switch (chooserType) {
             case OPEN -> {
-                setTitle("Open");
+                setTitle(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.OPEN_TITLE));
                 setIcon(DialogIcons.OPEN);
             }
             case SAVE_AS -> {
-                setTitle("Save As");
+                setTitle(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.SAVE_AS_TITLE));
                 setIcon(DialogIcons.SAVE_AS);
             }
         }
@@ -160,12 +162,12 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
     protected @Nullable StorageFile computeResult() {
         var dir = getDirectory();
         if (dir == null) {
-            showWarning("Storage or/and directory are not selected.");
+            showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.NOTHING_SELECTED));
             return null;
         }
         var name = getFileName();
         if (name == null || name.trim().isEmpty()) {
-            showWarning("File name is not specified.");
+            showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.NO_FILE_NAME));
             return null;
         }
         name = name.trim();
@@ -177,14 +179,16 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
         }
         //there is no file with such name
         if (this.chooserType != FileChooserType.SAVE_AS) {
-            showWarning("The file '" + name + "' does not exist.");
+            showWarning(I18nUtils.getText(getBundleRegistry(),
+                    StorageUiBundle.Chooser.FILE_NOT_FOUND).formatted(name));
             return null;
         }
         var filter = getExtensionFilter();
         if (!getExtensionFilters().isEmpty() && filter != null && !filter.matchesAllFiles()) {
             if (FileUtils.getExtension(name) != null) {
                 if (!filter.matches(name)) {
-                    showWarning("The file '" + name + "' does not satisfy the filter criteria.");
+                    showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.FILTER_MISMATCH)
+                            .formatted(name));
                     return null;
                 }
             } else {

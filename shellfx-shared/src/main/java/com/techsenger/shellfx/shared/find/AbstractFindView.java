@@ -17,10 +17,12 @@
 package com.techsenger.shellfx.shared.find;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.i18n.SharedBundle;
 import com.techsenger.shellfx.shared.style.SharedIcons;
 import com.techsenger.toolkit.fx.utils.NodeUtils;
 import com.techsenger.toolkit.fx.value.ValueUtils;
@@ -91,7 +93,8 @@ public abstract class AbstractFindView<VM extends AbstractFindViewModel<?, ?>> e
         clearButton.getStyleClass().addAll(StyleClasses.CROSS_BUTTON, StyleClasses.SIZE_XXS, StyleClasses.SQUARE);
         clearButton.setFocusTraversable(false);
 
-        this.matchCaseButton.setTooltip(new Tooltip("Match Case"));
+        var registry = getViewModel().getBundleRegistry();
+        this.matchCaseButton.setTooltip(new Tooltip(I18nUtils.getText(registry, SharedBundle.Find.MATCH_CASE)));
         this.matchCaseButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT);
         this.matchCaseButton.setFocusTraversable(false);
     }

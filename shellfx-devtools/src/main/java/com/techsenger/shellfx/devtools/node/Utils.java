@@ -16,6 +16,8 @@
 
 package com.techsenger.shellfx.devtools.node;
 
+import java.util.Locale;
+
 /**
  *
  * @author Pavel Castornii
@@ -31,7 +33,7 @@ final class Utils {
         for (String part : parts) {
             if (!part.isEmpty()) {
                 result.append(Character.toUpperCase(part.charAt(0)))
-                      .append(part.substring(1).toLowerCase());
+                      .append(part.substring(1).toLowerCase(Locale.ROOT));
             }
         }
         return result.toString();

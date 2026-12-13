@@ -23,14 +23,15 @@ import com.techsenger.connectorfx.scenegraph.Element;
 import com.techsenger.patternfx.mvvm.ChildComposer;
 import com.techsenger.patternfx.mvvm.ParentView;
 import com.techsenger.patternfx.mvvm.ViewUtils;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.area.AreaView;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
 import com.techsenger.shellfx.core.tab.TabView;
 import com.techsenger.shellfx.core.window.FrameWindowView;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarParams;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarPort;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarView;
@@ -40,10 +41,12 @@ import com.techsenger.shellfx.devtools.shared.ToolBarPort;
 import com.techsenger.shellfx.devtools.shared.ToolBarView;
 import com.techsenger.shellfx.devtools.shared.ToolBarViewModel;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
 import com.techsenger.shellfx.material.layout.LabelHContainer;
 import com.techsenger.shellfx.material.style.StyleClasses;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import com.techsenger.toolkit.fx.utils.ScrollPosition;
 import com.techsenger.toolkit.fx.utils.TreeViewUtils;
 import com.techsenger.toolkit.fx.value.ValueUtils;
@@ -219,7 +222,7 @@ public class ComponentTabView<VM extends ComponentTabViewModel<?>> extends Abstr
 
         @Override
         public NameValueDialogPort addNameValueDialog(String nameCaption, String valueCaption,
-                DialogParams params) {
+                NameValueDialogParams params) {
             var dialog = createNameValueDialog(nameCaption, valueCaption, params);
             if (params.getWindowType() == WindowType.NESTED) {
                 view.windowContainer.addDialog(dialog);
@@ -239,8 +242,9 @@ public class ComponentTabView<VM extends ComponentTabViewModel<?>> extends Abstr
 
         protected NavigableToolBarView<?> createComponentToolBar() {
             var awarePort = getViewModel().new ComponentToolBarAwarePort();
-            var params =  new NavigableToolBarParams(getViewModel().getConfig().getComponentToolBar(), awarePort,
-                    "Name / UUID");
+            var params =  new NavigableToolBarParams(getViewModel().getConfig().getComponentToolBar(),
+                    getShell().getContext().getBundleRegistry(), FindTrigger.ON_TYPE, awarePort,
+                    I18nUtils.getText(getShell().getContext().getBundleRegistry(), DevtoolsBundle.Component.NAME_UUID));
             var viewModel = new NavigableToolBarViewModel<ChildComposer>(params);
             var toolBarView = new NavigableToolBarView<>(viewModel);
             toolBarView.initialize();
@@ -249,8 +253,10 @@ public class ComponentTabView<VM extends ComponentTabViewModel<?>> extends Abstr
 
         protected ToolBarView<?> createInspectorToolBar() {
             var awarePort = getViewModel().new InspectorToolBarAwarePort();
-            var params = new ToolBarParams(getViewModel().getConfig().getInspectorToolBar(), awarePort,
-                    "Property / Class / Interface");
+            var params = new ToolBarParams(getViewModel().getConfig().getInspectorToolBar(),
+                    getShell().getContext().getBundleRegistry(), FindTrigger.ON_TYPE, awarePort,
+                    I18nUtils.getText(getShell().getContext().getBundleRegistry(),
+                            DevtoolsBundle.Component.PROPERTY_CLASS_INTERFACE));
             var viewModel = new ToolBarViewModel<ChildComposer>(params);
             var toolBarView = new ToolBarView<>(viewModel);
             toolBarView.initialize();
@@ -258,7 +264,7 @@ public class ComponentTabView<VM extends ComponentTabViewModel<?>> extends Abstr
         }
 
         protected NameValueDialogView<?> createNameValueDialog(String nameCaption, String valueCaption,
-                DialogParams params) {
+                NameValueDialogParams params) {
             return DialogsComponentFactory.createNameValueDialog(getShell().getContext().getStylesheetRegistry(),
                     nameCaption, valueCaption, params);
         }
@@ -306,7 +312,8 @@ public class ComponentTabView<VM extends ComponentTabViewModel<?>> extends Abstr
         componentTreeView.setCellFactory(e -> new ComponentTreeCell());
         VBox.setVgrow(componentTreeView, Priority.ALWAYS);
 
-        TreeTableColumn<InspectorItem, InspectorItem> propertyColumn = new TreeTableColumn<>("Property");
+        TreeTableColumn<InspectorItem, InspectorItem> propertyColumn = new TreeTableColumn<>(
+                I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(), DevtoolsBundle.PROPERTY));
         propertyColumn.setCellValueFactory(param -> {
             // root is not shown
             var item = param.getValue().getValue();
@@ -336,7 +343,8 @@ public class ComponentTabView<VM extends ComponentTabViewModel<?>> extends Abstr
             }
         });
 
-        TreeTableColumn<InspectorItem, InspectorItem> valueColumn = new TreeTableColumn<>("Value");
+        TreeTableColumn<InspectorItem, InspectorItem> valueColumn = new TreeTableColumn<>(
+                I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(), DevtoolsBundle.VALUE));
         valueColumn.setCellValueFactory(param -> {
             // root is not shown
             var item = param.getValue().getValue();

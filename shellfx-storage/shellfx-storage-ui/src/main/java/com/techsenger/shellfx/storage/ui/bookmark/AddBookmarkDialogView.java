@@ -16,8 +16,10 @@
 
 package com.techsenger.shellfx.storage.ui.bookmark;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.material.button.ResultButton;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.toolkit.fx.utils.NodeUtils;
 
 /**
@@ -27,9 +29,9 @@ import com.techsenger.toolkit.fx.utils.NodeUtils;
  */
 public class AddBookmarkDialogView<VM extends AddBookmarkDialogViewModel<?>> extends AbstractBookmarkDialogView<VM> {
 
-    private final ResultButton cancelButton = new ResultButton(AddBookmarkDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(AddBookmarkDialogButtons.CANCEL);
 
-    private final ResultButton addButton = new ResultButton(AddBookmarkDialogButtons.ADD, "Add");
+    private final ResultButton addButton = new ResultButton(AddBookmarkDialogButtons.ADD);
 
     public AddBookmarkDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -43,6 +45,9 @@ public class AddBookmarkDialogView<VM extends AddBookmarkDialogViewModel<?>> ext
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        cancelButton.setText(I18nUtils.getText(registry, StorageUiBundle.CANCEL));
+        addButton.setText(I18nUtils.getText(registry, StorageUiBundle.Bookmark.ADD));
         registerButtons(cancelButton, addButton);
         getButtonWidthGroup().add(cancelButton, addButton);
         getFocusTrap().activate();

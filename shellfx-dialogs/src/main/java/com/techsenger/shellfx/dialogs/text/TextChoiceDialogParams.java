@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.dialogs.text;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
@@ -27,8 +28,16 @@ import java.util.Objects;
  */
 public class TextChoiceDialogParams extends DialogParams {
 
-    public TextChoiceDialogParams(TextChoiceDialogConfig config, WindowType type, ShellSettings settings) {
+    private final BundleRegistry bundleRegistry;
+
+    public TextChoiceDialogParams(TextChoiceDialogConfig config, WindowType type, ShellSettings settings,
+            BundleRegistry bundleRegistry) {
         super(config, type, settings);
+        this.bundleRegistry = bundleRegistry;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     @Override
@@ -39,6 +48,7 @@ public class TextChoiceDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
+        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
     }
 }

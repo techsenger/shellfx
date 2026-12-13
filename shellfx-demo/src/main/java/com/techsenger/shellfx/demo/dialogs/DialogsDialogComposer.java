@@ -16,7 +16,6 @@
 
 package com.techsenger.shellfx.demo.dialogs;
 
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.window.WindowComposer;
 import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
@@ -28,6 +27,7 @@ import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogPort;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogPort;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogPort;
@@ -57,7 +57,7 @@ public interface DialogsDialogComposer extends WindowComposer {
 
     AlertDialogPort openAlertDialog(AlertDialogParams params);
 
-    NameValueDialogPort openNameValueDialog(DialogParams params);
+    NameValueDialogPort openNameValueDialog(NameValueDialogParams params);
 
     TextDialogPort openTextDialog(TextDialogParams params);
 

@@ -16,8 +16,12 @@
 
 package com.techsenger.shellfx.demo.settings;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.TextKey;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.style.Density;
 import com.techsenger.shellfx.material.style.Spacing;
@@ -38,20 +42,20 @@ import javafx.util.StringConverter;
  */
 public class SettingsDialogView<VM extends SettingsDialogViewModel<?>> extends AbstractDialogView<VM> {
 
-    private final Label themeLabel = new Label("Theme");
+    private final Label themeLabel = new Label();
 
     private final ComboBox<Theme> themeComboBox =
             new ComboBox<>(FXCollections.observableArrayList(AtlantaFxTheme.values()));
 
-    private final Label densityLabel = new Label("Density");
+    private final Label densityLabel = new Label();
 
     private final ComboBox<Density> densityComboBox = new ComboBox<>();
 
     private final GridPane gridPane = new GridPane();
 
-    private final ResultButton cancelButton = new ResultButton(SettingsDialogButtons.CANCEL, "Cancel");
+    private final ResultButton cancelButton = new ResultButton(SettingsDialogButtons.CANCEL);
 
-    private final ResultButton okButton = new ResultButton(SettingsDialogButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(SettingsDialogButtons.OK);
 
     public SettingsDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -65,6 +69,11 @@ public class SettingsDialogView<VM extends SettingsDialogViewModel<?>> extends A
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        themeLabel.setText(I18nUtils.getText(registry, DemoBundle.Settings.THEME));
+        densityLabel.setText(I18nUtils.getText(registry, DemoBundle.Settings.DENSITY));
+        cancelButton.setText(I18nUtils.getText(registry, DialogsBundle.CANCEL));
+        okButton.setText(I18nUtils.getText(registry, DialogsBundle.OK));
         themeLabel.setMinWidth(Region.USE_PREF_SIZE);
         themeComboBox.setMaxWidth(Double.MAX_VALUE);
         themeComboBox.setConverter(new StringConverter<Theme>() {
@@ -82,6 +91,17 @@ public class SettingsDialogView<VM extends SettingsDialogViewModel<?>> extends A
         gridPane.addRow(gridPane.getRowCount(), themeLabel, themeComboBox);
 
         densityLabel.setMinWidth(Region.USE_PREF_SIZE);
+        densityComboBox.setConverter(new StringConverter<Density>() {
+            @Override
+            public String toString(Density density) {
+                return density == null ? "" : I18nUtils.getText(registry, getTextKey(density));
+            }
+
+            @Override
+            public Density fromString(String string) {
+                return null;
+            }
+        });
         densityComboBox.getItems().addAll(Density.values());
         densityComboBox.setMaxWidth(Double.MAX_VALUE);
         GridPane.setHgrow(densityComboBox, Priority.ALWAYS);
@@ -111,5 +131,13 @@ public class SettingsDialogView<VM extends SettingsDialogViewModel<?>> extends A
         var viewModel = getViewModel();
         viewModel.selectedThemeSource().addListener((theme) -> themeComboBox.setValue(theme));
         viewModel.selectedDensitySource().addListener((density) -> densityComboBox.setValue(density));
+    }
+
+    private TextKey getTextKey(Density density) {
+        return switch (density) {
+            case DEFAULT -> DemoBundle.Settings.DENSITY_DEFAULT;
+            case S -> DemoBundle.Settings.DENSITY_SMALL;
+            case XS -> DemoBundle.Settings.DENSITY_EXTRA_SMALL;
+        };
     }
 }

@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.popup.PopupParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
@@ -31,6 +32,8 @@ import java.util.Objects;
  */
 public class ColorPalettePopupParams extends PopupParams {
 
+    private final BundleRegistry bundleRegistry;
+
     private final ConfigManager configManager;
 
     private final List<PaletteColor> defaultColors;
@@ -45,10 +48,15 @@ public class ColorPalettePopupParams extends PopupParams {
      * @param defaultColors the default colors, which the user cannot change
      */
     public ColorPalettePopupParams(ColorPalettePopupConfig config, WindowType type, ShellSettings settings,
-            ConfigManager configManager, List<PaletteColor> defaultColors) {
+            BundleRegistry bundleRegistry, ConfigManager configManager, List<PaletteColor> defaultColors) {
         super(config, type, settings);
+        this.bundleRegistry = Objects.requireNonNull(bundleRegistry);
         this.configManager = Objects.requireNonNull(configManager);
         this.defaultColors = List.copyOf(defaultColors);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     public ConfigManager getConfigManager() {

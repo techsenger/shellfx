@@ -16,10 +16,10 @@
 
 package com.techsenger.shellfx.devtools.component;
 
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.tab.TabComposer;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarPort;
 import com.techsenger.shellfx.devtools.shared.ToolBarPort;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 
 /**
@@ -34,5 +34,5 @@ public interface ComponentTabComposer extends TabComposer {
 
     ToolBarPort getInspectorToolBarPort();
 
-    NameValueDialogPort addNameValueDialog(String nameCaption, String valueCaption, DialogParams params);
+    NameValueDialogPort addNameValueDialog(String nameCaption, String valueCaption, NameValueDialogParams params);
 }

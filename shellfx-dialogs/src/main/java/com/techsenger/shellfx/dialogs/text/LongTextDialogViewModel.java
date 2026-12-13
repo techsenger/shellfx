@@ -16,7 +16,10 @@
 
 package com.techsenger.shellfx.dialogs.text;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 
 /**
  * Collects a multiline text.
@@ -28,6 +31,10 @@ public class LongTextDialogViewModel<C extends WindowComposer> extends AbstractT
 
     public LongTextDialogViewModel(LongTextDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -43,7 +50,7 @@ public class LongTextDialogViewModel<C extends WindowComposer> extends AbstractT
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Long Text");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Text.LONG_TITLE));
         setMinWidth(400);
         setMinHeight(250);
     }

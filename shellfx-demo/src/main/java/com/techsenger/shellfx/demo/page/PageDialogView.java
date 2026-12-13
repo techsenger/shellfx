@@ -16,9 +16,11 @@
 
 package com.techsenger.shellfx.demo.page;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
-import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.pagehost.AbstractPageHostView;
 import com.techsenger.shellfx.layout.pagehost.PageHostParams;
@@ -44,8 +46,10 @@ public class PageDialogView<VM extends PageDialogViewModel<?>> extends AbstractD
         public void compose() {
             super.compose();
             if (getViewModel().getMenuType() == PageMenuType.FLAT) {
-                var pages = MenuFactory.createFlatMenu(PageHostParent.TAB);
-                var params = new PageHostParams(getViewModel().getConfig().getHostConfig());
+                var pages = MenuFactory.createFlatMenu(PageHostParent.TAB,
+                        context.getBundleRegistry());
+                var params = new PageHostParams(getViewModel().getConfig().getHostConfig(),
+                        context.getBundleRegistry());
                 var pageHost = LayoutComponentFactory.createPageHost(params);
                 pageHost.getComposer().setPages(pages);
                 getModifiableChildren().add(pageHost);
@@ -55,8 +59,10 @@ public class PageDialogView<VM extends PageDialogViewModel<?>> extends AbstractD
                 port.selectPage(0);
                 this.pageHost = pageHost;
             } else {
-                var rootItem = MenuFactory.createTreeMenu(PageHostParent.TAB);
-                var params = new TreePageHostParams(getViewModel().getConfig().getHostConfig());
+                var rootItem = MenuFactory.createTreeMenu(PageHostParent.TAB,
+                        context.getBundleRegistry());
+                var params = new TreePageHostParams(getViewModel().getConfig().getHostConfig(),
+                        context.getBundleRegistry());
                 var pageHost = LayoutComponentFactory.createTreePageHost(params);
                 pageHost.getComposer().setPages(rootItem, false);
                 getModifiableChildren().add(pageHost);
@@ -73,10 +79,13 @@ public class PageDialogView<VM extends PageDialogViewModel<?>> extends AbstractD
         }
     }
 
-    private final ResultButton okButton = new ResultButton(PageDialogButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(PageDialogButtons.OK);
 
-    public PageDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
-        super(viewModel, stylesheetRegistry);
+    private final ShellContext context;
+
+    public PageDialogView(VM viewModel, ShellContext context) {
+        super(viewModel, context.getStylesheetRegistry());
+        this.context = context;
     }
 
     @Override
@@ -97,6 +106,7 @@ public class PageDialogView<VM extends PageDialogViewModel<?>> extends AbstractD
     @Override
     protected void build() {
         super.build();
+        okButton.setText(I18nUtils.getText(context.getBundleRegistry(), DialogsBundle.OK));
         registerButtons(okButton);
         getContentBox().setPadding(Insets.EMPTY);
     }

@@ -16,9 +16,13 @@
 
 package com.techsenger.shellfx.storage.ui.style;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.TextKey;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.FileType;
 import com.techsenger.shellfx.storage.base.FileEntryType;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
@@ -30,56 +34,61 @@ import java.util.Objects;
  */
 public final class FileLabels {
 
-    private static final Map<FileEntryType, String> ENTRY_LABELS = new EnumMap<>(FileEntryType.class);
+    private static final Map<FileEntryType, TextKey> ENTRY_KEYS = new EnumMap<>(FileEntryType.class);
 
-    private static final Map<FileType, String> LABELS = new EnumMap<>(FileType.class);
+    private static final Map<FileType, TextKey> KEYS = new EnumMap<>(FileType.class);
 
     static {
-        ENTRY_LABELS.put(FileEntryType.DIRECTORY, "Folder");
-        ENTRY_LABELS.put(FileEntryType.FILE, "File");
-        ENTRY_LABELS.put(FileEntryType.LINK, "Link");
-        ENTRY_LABELS.put(FileEntryType.OTHER, "Other");
-        LABELS.put(FileType.ARCHIVE, "Archive");
-        LABELS.put(FileType.CODE, "Code");
-        LABELS.put(FileType.TEXT, "Text");
-        LABELS.put(FileType.DOCUMENT, "Document");
-        LABELS.put(FileType.IMAGE, "Image");
-        LABELS.put(FileType.AUDIO, "Audio");
-        LABELS.put(FileType.VIDEO, "Video");
-        LABELS.put(FileType.FONT, "Font");
-        LABELS.put(FileType.APPLICATION, "Application");
-        LABELS.put(FileType.UNKNOWN, "Unknown");
+        ENTRY_KEYS.put(FileEntryType.DIRECTORY, StorageUiBundle.Style.FOLDER);
+        ENTRY_KEYS.put(FileEntryType.FILE, StorageUiBundle.Style.FILE);
+        ENTRY_KEYS.put(FileEntryType.LINK, StorageUiBundle.Style.LINK);
+        ENTRY_KEYS.put(FileEntryType.OTHER, StorageUiBundle.Style.OTHER);
+        KEYS.put(FileType.ARCHIVE, StorageUiBundle.Style.ARCHIVE);
+        KEYS.put(FileType.CODE, StorageUiBundle.Style.CODE);
+        KEYS.put(FileType.TEXT, StorageUiBundle.Style.TEXT);
+        KEYS.put(FileType.DOCUMENT, StorageUiBundle.Style.DOCUMENT);
+        KEYS.put(FileType.IMAGE, StorageUiBundle.Style.IMAGE);
+        KEYS.put(FileType.AUDIO, StorageUiBundle.Style.AUDIO);
+        KEYS.put(FileType.VIDEO, StorageUiBundle.Style.VIDEO);
+        KEYS.put(FileType.FONT, StorageUiBundle.Style.FONT);
+        KEYS.put(FileType.APPLICATION, StorageUiBundle.Style.APPLICATION);
+        KEYS.put(FileType.UNKNOWN, StorageUiBundle.Style.UNKNOWN);
     }
 
     /**
      * Returns the label of {@code entryType}.
      *
+     * @param registry the registry of the texts
      * @param entryType the entry type to label.
      */
-    public static String ofEntryType(FileEntryType entryType) {
-        return Objects.requireNonNull(ENTRY_LABELS.get(entryType), "No label for entry type: " + entryType);
+    public static String ofEntryType(BundleRegistry registry, FileEntryType entryType) {
+        var key = Objects.requireNonNull(ENTRY_KEYS.get(entryType), "No label for entry type: " + entryType);
+        return I18nUtils.getText(registry, key);
     }
 
     /**
      * Returns the label of {@code type}.
      *
+     * @param registry the registry of the texts
      * @param type the file type to label.
      */
-    public static String ofFileType(FileType type) {
-        return Objects.requireNonNull(LABELS.get(type), "No label for file type: " + type);
+    public static String ofFileType(BundleRegistry registry, FileType type) {
+        var key = Objects.requireNonNull(KEYS.get(type), "No label for file type: " + type);
+        return I18nUtils.getText(registry, key);
     }
 
     /**
      * Returns the label describing the type of {@code file}: the label of its file type for a regular file, otherwise
      * the label of its entry type.
      *
+     * @param registry the registry of the texts
      * @param file the file to describe.
      */
-    public static String ofEntryOrFileType(StorageFile file) {
+    public static String ofEntryOrFileType(BundleRegistry registry, StorageFile file) {
         return switch (file.getEntryType()) {
-            case FILE -> ofFileType(Objects.requireNonNull(file.getType(),
+            case FILE -> ofFileType(registry, Objects.requireNonNull(file.getType(),
                     "A regular file without a type: " + file.getUri()));
-            case DIRECTORY, LINK, OTHER -> ofEntryType(file.getEntryType());
+            case DIRECTORY, LINK, OTHER -> ofEntryType(registry, file.getEntryType());
         };
     }
 

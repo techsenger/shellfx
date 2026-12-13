@@ -17,9 +17,11 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
 import com.techsenger.shellfx.material.button.ResultButtonName;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import java.util.Objects;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -64,7 +66,7 @@ public class DirectoryChooserDialogViewModel<C extends ChooserDialogComposer>
 
     @Override
     protected void postInitialize() {
-        setTitle("Select Folder");
+        setTitle(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.SELECT_FOLDER_TITLE));
         setIcon(DialogIcons.OPEN);
         super.postInitialize();
     }
@@ -83,7 +85,7 @@ public class DirectoryChooserDialogViewModel<C extends ChooserDialogComposer>
     protected @Nullable StorageFile computeResult() {
         var dir = getDirectory();
         if (dir == null) {
-            showWarning("The folder is not selected.");
+            showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.FOLDER_NOT_SELECTED));
             return null;
         }
         var name = getFolderName();
@@ -101,7 +103,8 @@ public class DirectoryChooserDialogViewModel<C extends ChooserDialogComposer>
                 return f;
             }
         }
-        showWarning("The folder '" + name + "' does not exist.");
+        showWarning(I18nUtils.getText(getBundleRegistry(),
+                StorageUiBundle.Chooser.FOLDER_NOT_FOUND).formatted(name));
         return null;
     }
 

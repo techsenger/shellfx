@@ -16,12 +16,14 @@
 
 package com.techsenger.shellfx.demo.registrars;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.window.FrameWindowParams;
 import com.techsenger.shellfx.core.window.FrameWindowPort;
 import com.techsenger.shellfx.core.window.WindowArrangement;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.demo.mdi.DemoWindowView;
 import com.techsenger.toolkit.fx.utils.NodeUtils;
 import javafx.event.ActionEvent;
@@ -43,9 +45,10 @@ public class WindowsItemHandler extends AbstractItemHandler {
             var settings = getComponent().getContext().getSettings();
             var params = new FrameWindowParams(null, WindowType.NESTED, settings, false);
             var stylesheetRegistry = getComponent().getContext().getStylesheetRegistry();
-            view = DemoComponentFactory.createDemoWindow(stylesheetRegistry, i, params);
+            var bundleRegistry = getComponent().getContext().getBundleRegistry();
+            view = DemoComponentFactory.createDemoWindow(stylesheetRegistry, bundleRegistry, i, params);
             FrameWindowPort port = view.getViewModel();
-            port.setTitle("Window " + i);
+            port.setTitle(String.format(I18nUtils.getText(bundleRegistry, DemoBundle.Registrars.WINDOW_TITLE), i));
             getComponent().getComposer().addWindow(view);
             port.setVisible(true);
         }

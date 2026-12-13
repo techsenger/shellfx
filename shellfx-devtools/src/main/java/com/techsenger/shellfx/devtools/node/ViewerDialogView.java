@@ -16,8 +16,10 @@
 
 package com.techsenger.shellfx.devtools.node;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.icon.FontIconView;
@@ -48,17 +50,17 @@ public class ViewerDialogView<VM extends ViewerDialogViewModel<?>> extends Abstr
 
     private final TextArea valueTextArea = new TextArea();
 
-    private final Label cssLabel = new Label("Css Property");
+    private final Label cssLabel = new Label();
 
     private final HBox cssBox = new HBox(cssLabel);
 
     private final TextField cssTextField = new TextField();
 
-    private final Label stateLabel = new Label("State");
+    private final Label stateLabel = new Label();
 
     private final TextField stateTextField = new TextField();
 
-    private final ResultButton okButton = new ResultButton(ViewerDialogButtons.OK, "OK");
+    private final ResultButton okButton = new ResultButton(ViewerDialogButtons.OK);
 
     public ViewerDialogView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -72,6 +74,10 @@ public class ViewerDialogView<VM extends ViewerDialogViewModel<?>> extends Abstr
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        cssLabel.setText(I18nUtils.getText(registry, DevtoolsBundle.Node.CSS_PROPERTY));
+        stateLabel.setText(I18nUtils.getText(registry, DevtoolsBundle.STATE));
+        okButton.setText(I18nUtils.getText(registry, DevtoolsBundle.Node.OK));
 
         nameLabel.setText(getViewModel().getName());
         nameLabel.setMinWidth(Label.USE_PREF_SIZE);

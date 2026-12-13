@@ -28,5 +28,4 @@ class PlaceholderView extends TabDockView<PlaceholderViewModel<?>> {
     PlaceholderView(PlaceholderViewModel<?> viewModel) {
         super(viewModel);
     }
-
 }

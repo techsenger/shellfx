@@ -16,7 +16,9 @@
 
 package com.techsenger.shellfx.storage.ui.chooser;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellContext;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileIconResolver;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileStyleResolver;
 import com.techsenger.shellfx.storage.ui.style.FileIconResolver;
@@ -36,7 +38,7 @@ import javafx.scene.control.TextField;
 public class DirectoryChooserDialogView<VM extends DirectoryChooserDialogViewModel<?>>
         extends AbstractChooserDialogView<VM> {
 
-    private final Label folderNameLabel = new Label("Folder Name");
+    private final Label folderNameLabel = new Label();
 
     private final TextField folderNameTextField = new TextField();
 
@@ -59,8 +61,10 @@ public class DirectoryChooserDialogView<VM extends DirectoryChooserDialogViewMod
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        folderNameLabel.setText(I18nUtils.getText(registry, StorageUiBundle.Chooser.FOLDER_NAME));
         addFormRow(folderNameLabel, folderNameTextField);
-        getMainButton().setText("Select");
+        getMainButton().setText(I18nUtils.getText(getViewModel().getBundleRegistry(), StorageUiBundle.Chooser.SELECT));
     }
 
     @Override

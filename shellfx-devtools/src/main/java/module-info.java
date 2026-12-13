@@ -39,7 +39,9 @@ module com.techsenger.shellfx.devtools {
     exports com.techsenger.shellfx.devtools.component;
     exports com.techsenger.shellfx.devtools.environment;
     exports com.techsenger.shellfx.devtools.event;
+    exports com.techsenger.shellfx.devtools.i18n;
     exports com.techsenger.shellfx.devtools.node;
+    exports com.techsenger.shellfx.devtools.registrars;
     exports com.techsenger.shellfx.devtools.style;
     exports com.techsenger.shellfx.devtools.stylesheet;
 }

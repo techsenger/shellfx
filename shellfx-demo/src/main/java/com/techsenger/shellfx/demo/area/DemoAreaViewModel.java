@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.demo.area;
 
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
 import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.popup.OverlayScope;
@@ -57,6 +58,8 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
 
     private final ShellSettings settings;
 
+    private final BundleRegistry bundleRegistry;
+
     private final ConfigManager configManager;
 
     private ObservableSet<DockUserPermission> dockUserPermissions;
@@ -64,6 +67,7 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
     public DemoAreaViewModel(DemoAreaParams params) {
         super(params);
         this.settings = params.getSettings();
+        this.bundleRegistry = params.getBundleRegistry();
         this.configManager = params.getConfigManager();
     }
 
@@ -117,6 +121,10 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
         return grantedByPermission;
     }
 
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
+    }
+
     @Override
     protected DemoAreaParams getParams() {
         return (DemoAreaParams) super.getParams();
@@ -147,7 +155,7 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
     }
 
     protected void onDialogOpen(OverlayScope scope) {
-        var params = new DemoDialogParams(null, WindowType.NESTED, settings, configManager);
+        var params = new DemoDialogParams(null, WindowType.NESTED, settings, bundleRegistry, configManager);
         var dialog = getComposer().openDemoDialog(scope, params);
         dialog.setResizable(true);
         dialog.setOnResult((name) -> {

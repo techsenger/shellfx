@@ -19,9 +19,9 @@ module com.techsenger.shellfx.base {
     requires com.techsenger.patternfx.core;
     requires org.slf4j;
 
-    exports com.techsenger.shellfx.base.bundle;
+    exports com.techsenger.shellfx.base.i18n;
     exports com.techsenger.shellfx.base.icon;
-    exports com.techsenger.shellfx.base.registries;
     exports com.techsenger.shellfx.base.registrar;
+    exports com.techsenger.shellfx.base.registries;
     exports com.techsenger.shellfx.base.registry;
 }

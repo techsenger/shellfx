@@ -16,7 +16,6 @@
 
 package com.techsenger.shellfx.layout;
 
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.page.PageDescriptor;
 import com.techsenger.shellfx.core.page.TreePageDescriptor;
 import com.techsenger.shellfx.layout.dockhost.DockHostParams;
@@ -37,6 +36,7 @@ import com.techsenger.shellfx.layout.pagehost.PageHostViewModel;
 import com.techsenger.shellfx.layout.pagehost.TreePageHostParams;
 import com.techsenger.shellfx.layout.pagehost.TreePageHostView;
 import com.techsenger.shellfx.layout.pagehost.TreePageHostViewModel;
+import com.techsenger.shellfx.layout.tabhost.TabHostParams;
 import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import com.techsenger.shellfx.layout.tabhost.TabHostViewModel;
 import com.techsenger.tabpanepro.core.TabPanePro;
@@ -61,7 +61,7 @@ public final class LayoutComponentFactory {
      * @param params the params of the host
      * @return the initialized view
      */
-    public static TabHostView<?> createTabHost(AreaParams params) {
+    public static TabHostView<?> createTabHost(TabHostParams params) {
         var viewModel = new TabHostViewModel<>(params);
         var view = new TabHostView<>(viewModel);
         view.initialize();
@@ -75,7 +75,7 @@ public final class LayoutComponentFactory {
      * @param params the params of the host
      * @return the initialized view
      */
-    public static TabHostView<?> createTabHost(Supplier<? extends TabPanePro> tabPaneFactory, AreaParams params) {
+    public static TabHostView<?> createTabHost(Supplier<? extends TabPanePro> tabPaneFactory, TabHostParams params) {
         var viewModel = new TabHostViewModel<>(params);
         var view = new TabHostView<>(viewModel, tabPaneFactory);
         view.initialize();

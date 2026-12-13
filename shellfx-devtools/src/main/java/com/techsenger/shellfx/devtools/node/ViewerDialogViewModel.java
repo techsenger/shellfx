@@ -17,11 +17,14 @@
 package com.techsenger.shellfx.devtools.node;
 
 import com.techsenger.connectorfx.scenegraph.Element;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.window.WindowComposer;
 import com.techsenger.shellfx.devtools.UrlUtils;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import java.util.function.Consumer;
 
@@ -45,6 +48,10 @@ public class ViewerDialogViewModel<C extends WindowComposer> extends AbstractDia
         this.item = params.getItem();
         this.declaringClassName = params.getDeclaringClassName();
         this.linkOpener = params.getLinkOpener();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -99,7 +106,7 @@ public class ViewerDialogViewModel<C extends WindowComposer> extends AbstractDia
     protected void postInitialize() {
         super.postInitialize();
         setIcon(DevToolsIcons.VIEW);
-        setTitle("Property Viewer");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DevtoolsBundle.Node.PROPERTY_VIEWER_TITLE));
         setOnResult((button) -> closeSafely());
         setRightButtons(ViewerDialogButtons.OK);
     }

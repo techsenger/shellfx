@@ -26,6 +26,7 @@ import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.tabpanepro.core.TabPanePro;
 import com.techsenger.tabpanepro.core.skin.TabPaneProSkin;
 import java.util.List;
+import java.util.Locale;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -141,7 +142,7 @@ public class TabPopupView<VM extends TabPopupViewModel<?>> extends AbstractAreaV
     @Override
     protected void build() {
         super.build();
-        this.node.getStyleClass().addAll("tab-popup", getViewModel().getSide().name().toLowerCase());
+        this.node.getStyleClass().addAll("tab-popup", getViewModel().getSide().name().toLowerCase(Locale.ROOT));
         VBox.setVgrow(tabPane, Priority.ALWAYS);
         tabPane.getStyleClass().add(Styles.DENSE);
         // a minimized tab cannot be closed from the popup, whether the tab itself is closable or not

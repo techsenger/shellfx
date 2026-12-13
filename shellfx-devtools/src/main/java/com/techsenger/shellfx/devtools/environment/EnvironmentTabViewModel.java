@@ -18,15 +18,18 @@ package com.techsenger.shellfx.devtools.environment;
 
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.connectorfx.KeyValue;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.devtools.DevToolsHostType;
 import com.techsenger.shellfx.devtools.DevToolsTabDockPort;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.ToolBarAwarePort;
 import com.techsenger.shellfx.devtools.shared.TotalFindResult;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.material.UiExecutor;
 import com.techsenger.shellfx.shared.find.FindResult;
 import java.util.ArrayList;
@@ -50,13 +53,14 @@ import javafx.collections.ObservableList;
 public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends AbstractTabViewModel<C>
         implements ToolBarAwarePort {
 
-    protected static String getText(EnvironmentCategory cat) {
-        return switch (cat) {
-            case ENVIRONMENT_VARIABLE -> "Environment Variables";
-            case PLATFORM -> "Platform";
-            case SYSTEM_PROPERTY -> "System Properties";
+    protected static String getText(BundleRegistry registry, EnvironmentCategory cat) {
+        var key = switch (cat) {
+            case ENVIRONMENT_VARIABLE -> DevtoolsBundle.Environment.VARIABLES;
+            case PLATFORM -> DevtoolsBundle.Environment.PLATFORM;
+            case SYSTEM_PROPERTY -> DevtoolsBundle.Environment.SYSTEM_PROPERTIES;
             default -> throw new AssertionError();
         };
+        return I18nUtils.getText(registry, key);
     }
 
     private final ObservableList<EnvironmentItem> modifiableItems = FXCollections.observableArrayList();
@@ -121,7 +125,7 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Environment");
+        setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DevtoolsBundle.Environment.TITLE));
         setClosable(false);
         UiExecutor.execute(() -> refresh());
     }
@@ -151,9 +155,11 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
             if (tabDock.getHostType() == DevToolsHostType.WINDOW) {
                 windowType = WindowType.TOP_LEVEL;
             }
-            var params = new DialogParams(null, windowType, getContextAccess().getSettings());
+            var params = new NameValueDialogParams(null, windowType, getContextAccess().getSettings(),
+                    getContextAccess().getBundleRegistry());
             var dialog = getComposer().openNameValueDialog(params);
-            dialog.setTitle("Property Dialog");
+            dialog.setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(),
+                    DevtoolsBundle.Environment.PROPERTY_DIALOG_TITLE));
             dialog.setName(i.getName());
             dialog.setValue(i.getValue());
             dialog.setVisible(true);
@@ -175,8 +181,8 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
         if (!tempList.isEmpty()) {
             tempList.sort(Comparator.comparing(EnvironmentItem::getName));
             var expandedProperty = expandedByCategory.get(cat);
-            allItems.add(new DefaultEnvironmentItem(EnvironmentItemType.CATEGORY, getText(cat), null,
-                    expandedProperty.get()) {
+            var text = getText(getContextAccess().getBundleRegistry(), cat);
+            allItems.add(new DefaultEnvironmentItem(EnvironmentItemType.CATEGORY, text, null, expandedProperty.get()) {
 
                 @Override
                 public void setExpanded(boolean expanded) {

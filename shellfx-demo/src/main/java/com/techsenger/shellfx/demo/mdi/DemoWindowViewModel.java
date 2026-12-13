@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.demo.mdi;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowViewModel;
@@ -31,13 +32,20 @@ public class DemoWindowViewModel<C extends WindowComposer> extends AbstractFrame
 
     private final int contentIndex;
 
-    public DemoWindowViewModel(FrameWindowParams params, int contentIndex) {
+    private final BundleRegistry bundleRegistry;
+
+    public DemoWindowViewModel(FrameWindowParams params, int contentIndex, BundleRegistry bundleRegistry) {
         super(params);
+        this.bundleRegistry = bundleRegistry;
         this.contentIndex = contentIndex;
     }
 
     public int getContentIndex() {
         return contentIndex;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     @Override

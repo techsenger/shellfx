@@ -17,10 +17,13 @@
 package com.techsenger.shellfx.dialogs.text;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import java.util.function.Consumer;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -41,6 +44,10 @@ public class TextChoiceDialogViewModel<C extends WindowComposer> extends Abstrac
 
     public TextChoiceDialogViewModel(TextChoiceDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -86,7 +93,7 @@ public class TextChoiceDialogViewModel<C extends WindowComposer> extends Abstrac
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Text Choice");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Text.CHOICE_TITLE));
         setRightButtons(TextDialogButtons.CANCEL, TextDialogButtons.OK);
         setButtonDefault(TextDialogButtons.OK, true);
     }

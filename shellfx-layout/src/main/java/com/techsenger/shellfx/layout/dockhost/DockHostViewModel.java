@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.layout.dockhost;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
 import java.util.EnumSet;
 import javafx.beans.property.ReadOnlyDoubleProperty;
@@ -69,6 +70,10 @@ public class DockHostViewModel<C extends DockHostComposer> extends AbstractAreaV
     @Override
     public ReadOnlyDoubleProperty centerHeightProperty() {
         return centerHeight.getReadOnlyProperty();
+    }
+
+    protected BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override

@@ -19,6 +19,8 @@ package com.techsenger.shellfx.demo.registrars;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.patternfx.mvvm.ChildView;
 import com.techsenger.patternfx.mvvm.ParentView;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.TextKey;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.registrars.AbstractControlRegistrar;
 import com.techsenger.shellfx.core.registries.SimpleControlProvider;
@@ -28,6 +30,7 @@ import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.core.window.WindowView;
 import com.techsenger.shellfx.demo.ApplicationType;
 import com.techsenger.shellfx.demo.area.DemoAreaPort;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.demo.page.PageMenuType;
 import com.techsenger.shellfx.demo.slots.ShellSlots;
 import com.techsenger.shellfx.material.menu.DynamicMenu;
@@ -113,14 +116,16 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
     }
 
     protected void registerFileMenu() {
-        register(ShellSlots.FileMenu.MENU, () -> new SimpleControlProvider<>(new DynamicMenu("_File")));
+        register(ShellSlots.FileMenu.MENU,
+                () -> new SimpleControlProvider<>(new DynamicMenu(getText(DemoBundle.Registrars.FILE))));
         register(ShellSlots.FileMenu.DEMO_GROUP, SimpleGroupProvider::new);
         register(ShellSlots.FileMenu.APPEARANCE_GROUP, SimpleGroupProvider::new);
         register(ShellSlots.FileMenu.LAST_GROUP, SimpleGroupProvider::new);
     }
 
     protected void registerMainTabItem() {
-        register(ShellSlots.FileMenu.DEMO_GROUP, 100, () -> new SimpleControlProvider<>(new MenuItem("Main Tab")) {
+        register(ShellSlots.FileMenu.DEMO_GROUP, 100,
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.MAIN_TAB))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -131,7 +136,8 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
     }
 
     protected void registerPageTabItem() {
-        register(ShellSlots.FileMenu.DEMO_GROUP, 200, () -> new SimpleControlProvider<>(new MenuItem("Page Tab")) {
+        register(ShellSlots.FileMenu.DEMO_GROUP, 200,
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.PAGE_TAB))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -142,7 +148,8 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
     }
 
     protected void registerTreePageTabItem() {
-        register(ShellSlots.FileMenu.DEMO_GROUP, 250, () -> new SimpleControlProvider<>(new MenuItem("Tree Page Tab")) {
+        register(ShellSlots.FileMenu.DEMO_GROUP, 250,
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.TREE_PAGE_TAB))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -153,7 +160,8 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
     }
 
     protected void registerDialogsItem() {
-        register(ShellSlots.FileMenu.DEMO_GROUP, 300, () -> new SimpleControlProvider<>(new MenuItem("Dialogs")) {
+        register(ShellSlots.FileMenu.DEMO_GROUP, 300,
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.DIALOGS))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -180,7 +188,7 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
 
     protected void registerSettingsItem() {
         register(ShellSlots.FileMenu.APPEARANCE_GROUP, 100,
-                () -> new SimpleControlProvider<>(new MenuItem("_Settings")) {
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.SETTINGS))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -191,7 +199,8 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
     }
 
     protected void registerExitItem() {
-        register(ShellSlots.FileMenu.LAST_GROUP, 100, () -> new SimpleControlProvider<>(new MenuItem("E_xit")) {
+        register(ShellSlots.FileMenu.LAST_GROUP, 100,
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.EXIT))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -205,7 +214,7 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
     protected void registerExtraMenu() {
         // the extra menu is shown while a demo component has focus and at least one of its items is visible
         register(ShellSlots.ExtraMenu.MENU, () -> new SimpleControlProvider<ShellView<?>, DynamicMenu>(
-                new DynamicMenu("_Extra")) {
+                new DynamicMenu(getText(DemoBundle.Registrars.EXTRA))) {
 
             private ObservableValue<Boolean> demoPort;
 
@@ -273,14 +282,15 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
     }
 
     protected void registerWindowMenu() {
-        register(ShellSlots.WindowMenu.MENU, () -> new SimpleControlProvider<>(new DynamicMenu("_Window")));
+        register(ShellSlots.WindowMenu.MENU,
+                () -> new SimpleControlProvider<>(new DynamicMenu(getText(DemoBundle.Registrars.WINDOW))));
         register(ShellSlots.WindowMenu.DEFAULT_GROUP, SimpleGroupProvider::new);
         register(ShellSlots.WindowMenu.ARRANGEMENT_GROUP, SimpleGroupProvider::new);
     }
 
     protected void registerWindowsItem() {
         register(ShellSlots.WindowMenu.DEFAULT_GROUP, 0,
-                () -> new SimpleControlProvider<>(new MenuItem("Create Windows")) {
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.CREATE_WINDOWS))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -292,7 +302,7 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
 
     protected void registerCascadeItem() {
         register(ShellSlots.WindowMenu.ARRANGEMENT_GROUP, 0,
-                () -> new SimpleControlProvider<>(new MenuItem("Cascade")) {
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.CASCADE))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -304,7 +314,7 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
 
     protected void registerTileVerticalItem() {
         register(ShellSlots.WindowMenu.ARRANGEMENT_GROUP, 100,
-                () -> new SimpleControlProvider<>(new MenuItem("Tile Vertically")) {
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.TILE_VERTICALLY))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -316,7 +326,7 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
 
     protected void registerTileHorizontalItem() {
         register(ShellSlots.WindowMenu.ARRANGEMENT_GROUP, 200,
-                () -> new SimpleControlProvider<>(new MenuItem("Tile Horizontally")) {
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.TILE_HORIZONTALLY))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -328,7 +338,7 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
 
     protected void registerTileGridItem() {
         register(ShellSlots.WindowMenu.ARRANGEMENT_GROUP, 300,
-                () -> new SimpleControlProvider<>(new MenuItem("Tile Grid")) {
+                () -> new SimpleControlProvider<>(new MenuItem(getText(DemoBundle.Registrars.TILE_GRID))) {
 
             @Override
             public void initialize(ShellView<?> v) {
@@ -336,5 +346,9 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
                 getControl().setOnAction(e -> shell.getComposer().arrangeWindows(WindowArrangement.TILE_GRID));
             }
         });
+    }
+
+    private String getText(TextKey key) {
+        return I18nUtils.getText(shell.getContext().getBundleRegistry(), key);
     }
 }

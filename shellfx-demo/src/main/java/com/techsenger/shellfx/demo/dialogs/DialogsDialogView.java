@@ -17,15 +17,17 @@
 package com.techsenger.shellfx.demo.dialogs;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.TextKey;
 import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.demo.page.PageDialogParams;
 import com.techsenger.shellfx.demo.storage.DemoFileStorage;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
@@ -35,6 +37,7 @@ import com.techsenger.shellfx.dialogs.color.ColorChooserDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorChooserDialogPort;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogParams;
 import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogPort;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogPort;
@@ -57,6 +60,7 @@ import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.DirectoryChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import java.util.Arrays;
 import javafx.collections.FXCollections;
 import javafx.scene.control.ComboBox;
@@ -64,6 +68,7 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 
 /**
  *
@@ -81,7 +86,7 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         }
 
         @Override
-        public NameValueDialogPort openNameValueDialog(DialogParams params) {
+        public NameValueDialogPort openNameValueDialog(NameValueDialogParams params) {
             var dialogView = DialogsComponentFactory.createNameValueDialog(getStylesheetRegistry(), params);
             addDialog(dialogView);
             return dialogView.getViewModel();
@@ -181,7 +186,7 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
 
         @Override
         public DialogPort openPagedDialog(PageDialogParams params) {
-            var dialogView = DemoComponentFactory.createPageDialog(getStylesheetRegistry(), params);
+            var dialogView = DemoComponentFactory.createPageDialog(context, params);
             addDialog(dialogView);
             return dialogView.getViewModel();
         }
@@ -206,7 +211,7 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
 
     private final VBox wrapper = new VBox(listView);
 
-    private final ResultButton closeButton = new ResultButton(DialogsDialogButtons.CLOSE, "Close");
+    private final ResultButton closeButton = new ResultButton(DialogsDialogButtons.CLOSE);
 
     private final ComboBox<WindowType> windowTypeComboBox =
             new ComboBox(FXCollections.observableArrayList(WindowType.values()));
@@ -236,6 +241,8 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        closeButton.setText(I18nUtils.getText(registry, StorageUiBundle.CLOSE));
         listView.setItems(FXCollections.observableArrayList(Arrays.asList(DialogType.values())));
         listView.setCellFactory(lv -> new ListCell<DialogType>() {
 
@@ -253,7 +260,7 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText(item.toString());
+                    setText(I18nUtils.getText(registry, item.getTextKey()));
                 }
             }
         });
@@ -261,6 +268,17 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         VBox.setVgrow(wrapper, Priority.ALWAYS);
         VBox.setVgrow(listView, Priority.ALWAYS);
         getContentBox().getChildren().add(wrapper);
+        windowTypeComboBox.setConverter(new StringConverter<WindowType>() {
+            @Override
+            public String toString(WindowType type) {
+                return type == null ? "" : I18nUtils.getText(registry, getTextKey(type));
+            }
+
+            @Override
+            public WindowType fromString(String string) {
+                return null;
+            }
+        });
         getLeftBottomBox().getChildren().add(windowTypeComboBox);
         registerButtons(closeButton);
     }
@@ -271,5 +289,12 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
         windowTypeComboBox.getSelectionModel().selectedItemProperty()
                 .addListener((ov, oldV, newV) -> getViewModel().selectedWindowTypeProperty().set(newV));
         windowTypeComboBox.getSelectionModel().select(0);
+    }
+
+    private TextKey getTextKey(WindowType type) {
+        return switch (type) {
+            case NESTED -> DemoBundle.Dialogs.WINDOW_NESTED;
+            case TOP_LEVEL -> DemoBundle.Dialogs.WINDOW_TOP_LEVEL;
+        };
     }
 }

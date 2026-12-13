@@ -16,7 +16,10 @@
 
 package com.techsenger.shellfx.dialogs.text;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -32,6 +35,10 @@ public class TextsDialogViewModel<C extends WindowComposer> extends AbstractText
 
     public TextsDialogViewModel(TextsDialogParams params) {
         super(params);
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -52,6 +59,6 @@ public class TextsDialogViewModel<C extends WindowComposer> extends AbstractText
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Texts");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Text.LIST_TITLE));
     }
 }

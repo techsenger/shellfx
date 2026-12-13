@@ -19,10 +19,12 @@ package com.techsenger.shellfx.devtools.event;
 import com.techsenger.connectorfx.Connector;
 import com.techsenger.connectorfx.event.ConnectorEvent;
 import com.techsenger.connectorfx.event.ElementEvent;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
 import com.techsenger.shellfx.devtools.Selector;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.material.UiExecutor;
 import com.techsenger.shellfx.shared.find.FindResult;
 import com.techsenger.toolkit.fx.value.ObservableSource;
@@ -181,7 +183,7 @@ public class EventTabViewModel<C extends EventTabComposer> extends AbstractTabVi
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Events");
+        setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DevtoolsBundle.Event.TITLE));
         setClosable(false);
         selectedProperty().addListener((ov, oldV, newV) -> {
             if (newV) {

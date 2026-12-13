@@ -19,6 +19,7 @@ package com.techsenger.shellfx.devtools;
 import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.connectorfx.Connector;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.devtools.component.ComponentTabParams;
@@ -28,6 +29,7 @@ import com.techsenger.shellfx.devtools.environment.EnvironmentTabParams;
 import com.techsenger.shellfx.devtools.environment.EnvironmentTabView;
 import com.techsenger.shellfx.devtools.event.EventTabParams;
 import com.techsenger.shellfx.devtools.event.EventTabView;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.node.NodeTabParams;
 import com.techsenger.shellfx.devtools.node.NodeTabView;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
@@ -142,9 +144,11 @@ public class DevToolsTabDockView<VM extends DevToolsTabDockViewModel<?>> extends
     protected void build() {
         super.build();
         selectButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        selectButton.setTooltip(new Tooltip("Select Node"));
+        selectButton.setTooltip(new Tooltip(I18nUtils.getText(getViewModel().getBundleRegistry(),
+                DevtoolsBundle.SELECT_NODE)));
         selectionButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        selectionButton.setTooltip(new Tooltip("Enable/Disable Selection"));
+        selectionButton.setTooltip(new Tooltip(I18nUtils.getText(getViewModel().getBundleRegistry(),
+                DevtoolsBundle.TOGGLE_SELECTION)));
         getTabHeaderFirstBox().getChildren().addAll(selectButton, selectionButton);
         getTabHeaderFirstBox().setSpacing(Spacing.getHorizontalThird());
         var styles = DevToolsTabDockView.class.getResource("devtools-tab-dock.css").toExternalForm();
@@ -153,7 +157,8 @@ public class DevToolsTabDockView<VM extends DevToolsTabDockViewModel<?>> extends
         getNode().setTabDropEnabled(false);
 
         optionsButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        optionsButton.setTooltip(new Tooltip("Options"));
+        optionsButton.setTooltip(new Tooltip(I18nUtils.getText(getViewModel().getBundleRegistry(),
+                DevtoolsBundle.OPTIONS)));
         getTabHeaderLastBox().getChildren().add(0, optionsButton);
         getTabHeaderLastBox().setSpacing(Spacing.getHorizontalThird());
     }

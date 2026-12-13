@@ -17,7 +17,6 @@
 package com.techsenger.shellfx.shared.find;
 
 import com.techsenger.patternfx.mvvm.ChildComposer;
-import com.techsenger.shellfx.core.area.AreaParams;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
@@ -41,8 +40,8 @@ public abstract class AbstractNavigableFindViewModel<C extends ChildComposer, R 
 
     private final ReadOnlyBooleanWrapper findPreviousDisabled = new ReadOnlyBooleanWrapper(true);
 
-    public AbstractNavigableFindViewModel(AreaParams params, FindTrigger findTrigger) {
-        super(params, findTrigger);
+    public AbstractNavigableFindViewModel(FindParams params) {
+        super(params);
     }
 
     @Override

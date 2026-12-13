@@ -16,8 +16,11 @@
 
 package com.techsenger.shellfx.demo.popup;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.popup.AbstractPopupView;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 
@@ -27,9 +30,9 @@ import javafx.scene.control.Label;
  */
 public class DemoPopupView<VM extends DemoPopupViewModel<?>> extends AbstractPopupView<VM> {
 
-    private final Label label = new Label("Popup!");
+    private final Label label = new Label();
 
-    private final Button closeButton = new Button("Close");
+    private final Button closeButton = new Button();
 
     public DemoPopupView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry, null);
@@ -43,6 +46,9 @@ public class DemoPopupView<VM extends DemoPopupViewModel<?>> extends AbstractPop
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        label.setText(I18nUtils.getText(registry, DemoBundle.Popup.TITLE));
+        closeButton.setText(I18nUtils.getText(registry, StorageUiBundle.CLOSE));
         getContentBox().getChildren().addAll(label, closeButton);
         getContentBox().setSpacing(20);
         getContentBox().setStyle("-fx-padding: 20;");

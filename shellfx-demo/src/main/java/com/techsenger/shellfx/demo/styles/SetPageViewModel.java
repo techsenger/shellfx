@@ -17,6 +17,7 @@
 package com.techsenger.shellfx.demo.styles;
 
 import com.techsenger.patternfx.mvvm.ChildComposer;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.page.AbstractPageViewModel;
 import com.techsenger.shellfx.core.page.PageParams;
 
@@ -26,7 +27,14 @@ import com.techsenger.shellfx.core.page.PageParams;
  */
 public class SetPageViewModel<C extends ChildComposer> extends AbstractPageViewModel<C> {
 
-    public SetPageViewModel(PageParams params) {
+    private final BundleRegistry bundleRegistry;
+
+    public SetPageViewModel(PageParams params, BundleRegistry bundleRegistry) {
         super(params);
+        this.bundleRegistry = bundleRegistry;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 }

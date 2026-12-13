@@ -17,7 +17,9 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellContext;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileIconResolver;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileStyleResolver;
 import com.techsenger.shellfx.storage.ui.style.FileIconResolver;
@@ -36,11 +38,11 @@ import javafx.scene.control.TextField;
  */
 public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?>> extends AbstractChooserDialogView<VM> {
 
-    private final Label fileNameLabel = new Label("File Name");
+    private final Label fileNameLabel = new Label();
 
     private final TextField fileNameTextField = new TextField();
 
-    private final Label extensionFilterLabel = new Label("Files of Type");
+    private final Label extensionFilterLabel = new Label();
 
     private final ComboBox<ExtensionFilter> extensionFilterComboBox = new ComboBox<>();
 
@@ -63,13 +65,16 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?>> ext
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        fileNameLabel.setText(I18nUtils.getText(registry, StorageUiBundle.Chooser.FILE_NAME));
+        extensionFilterLabel.setText(I18nUtils.getText(registry, StorageUiBundle.Chooser.FILES_OF_TYPE));
         addFormRow(fileNameLabel, fileNameTextField);
         addFormRow(extensionFilterLabel, extensionFilterComboBox);
-        var mainText = switch (getViewModel().getChooserType()) {
-            case OPEN -> "Open";
-            case SAVE_AS -> "Save";
+        var mainKey = switch (getViewModel().getChooserType()) {
+            case OPEN -> StorageUiBundle.Chooser.OPEN;
+            case SAVE_AS -> StorageUiBundle.Chooser.SAVE;
         };
-        getMainButton().setText(mainText);
+        getMainButton().setText(I18nUtils.getText(registry, mainKey));
     }
 
     @Override

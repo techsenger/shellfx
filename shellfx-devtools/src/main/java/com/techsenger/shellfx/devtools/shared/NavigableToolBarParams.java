@@ -17,22 +17,24 @@
 package com.techsenger.shellfx.devtools.shared;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.area.AreaParams;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.shared.find.FindParams;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import java.util.Objects;
 
 /**
  *
  * @author Pavel Castornii
  */
-public class NavigableToolBarParams extends AreaParams {
+public class NavigableToolBarParams extends FindParams {
 
     private final NavigableToolBarAwarePort toolBarAware;
 
     private final String findPrompt;
 
-    public NavigableToolBarParams(@Nullable ToolBarConfig config, NavigableToolBarAwarePort toolBarAware,
-            String findPrompt) {
-        super(config);
+    public NavigableToolBarParams(@Nullable ToolBarConfig config, BundleRegistry bundleRegistry,
+            FindTrigger findTrigger, NavigableToolBarAwarePort toolBarAware, String findPrompt) {
+        super(config, bundleRegistry, findTrigger);
         this.toolBarAware = toolBarAware;
         this.findPrompt = findPrompt;
     }

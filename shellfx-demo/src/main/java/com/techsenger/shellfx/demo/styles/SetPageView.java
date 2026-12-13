@@ -16,13 +16,17 @@
 
 package com.techsenger.shellfx.demo.styles;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.page.AbstractPageView;
-import static com.techsenger.shellfx.demo.styles.StylePageData.PERSONS;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
+import com.techsenger.shellfx.dialogs.i18n.DialogsBundle;
 import com.techsenger.shellfx.material.button.DefaultResultButtonName;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.material.style.Spacing;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import java.util.List;
+import java.util.stream.Stream;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -42,10 +46,10 @@ import javafx.scene.layout.VBox;
  */
 public class SetPageView<VM extends SetPageViewModel<?>> extends AbstractPageView<VM> {
 
-    private static VBox createLeftBox(String styleClass) {
-        var largeToolBar = NodeFactory.createToolBar(StyleClasses.SIZE_L);
-        var mediumToolBar = NodeFactory.createToolBar(StyleClasses.SIZE_M);
-        var smallToolBar = NodeFactory.createToolBar(StyleClasses.SIZE_S);
+    private static VBox createLeftBox(BundleRegistry registry, String styleClass) {
+        var largeToolBar = NodeFactory.createToolBar(registry, StyleClasses.SIZE_L);
+        var mediumToolBar = NodeFactory.createToolBar(registry, StyleClasses.SIZE_M);
+        var smallToolBar = NodeFactory.createToolBar(registry, StyleClasses.SIZE_S);
         GridPane grid = new GridPane();
         grid.setHgap(Spacing.getHorizontal());
         grid.setVgap(Spacing.getVertical());
@@ -58,36 +62,40 @@ public class SetPageView<VM extends SetPageViewModel<?>> extends AbstractPageVie
 
         // First Name
         grid.addRow(grid.getRowCount(),
-                NodeFactory.createLabel("First Name:", styleClass),
+                NodeFactory.createLabel(I18nUtils.getText(registry, DemoBundle.Styles.FIRST_NAME), styleClass),
                 NodeFactory.createTextField("Alice"));
 
         // Last Name
         grid.addRow(grid.getRowCount(),
-                NodeFactory.createLabel("Last Name:", styleClass),
+                NodeFactory.createLabel(I18nUtils.getText(registry, DemoBundle.Styles.LAST_NAME), styleClass),
                 NodeFactory.createTextField("Martin"));
 
         // Gender — ComboBox (required)
-        var genderBox = NodeFactory.createComboBox(List.of("Male", "Female"));
+        var genderBox = NodeFactory.createComboBox(List.of(I18nUtils.getText(registry, DemoBundle.Styles.MALE),
+                I18nUtils.getText(registry, DemoBundle.Styles.FEMALE)));
         genderBox.setEditable(true);
         genderBox.getSelectionModel().select(1);
         GridPane.setHgrow(genderBox, Priority.ALWAYS);
-        grid.addRow(grid.getRowCount(), NodeFactory.createLabel("Gender:", styleClass), genderBox);
+        grid.addRow(grid.getRowCount(),
+                NodeFactory.createLabel(I18nUtils.getText(registry, DemoBundle.Styles.GENDER), styleClass),
+                genderBox);
 
         // Country
-        ComboBox<String> countryBox = NodeFactory.createComboBox(List.of(
-                "United States", "United Kingdom", "France",
-                "Germany", "Japan", "Australia", "Canada",
-                "Spain", "Italy", "Netherlands"));
+        ComboBox<String> countryBox = NodeFactory.createComboBox(
+                Stream.of("US", "GB", "FR", "DE", "JP", "AU", "CA", "ES", "IT", "NL")
+                        .map(StylePageData::getCountry)
+                        .toList());
         GridPane.setHgrow(countryBox, Priority.ALWAYS);
-        grid.addRow(grid.getRowCount(), NodeFactory.createLabel("Country:", styleClass), countryBox);
+        grid.addRow(grid.getRowCount(),
+                NodeFactory.createLabel(I18nUtils.getText(registry, DemoBundle.Styles.COUNTRY), styleClass),
+                countryBox);
 
         // Biography — TextArea spanning full width
-        TextArea bio = NodeFactory.createTextArea("Alice is a passionate software engineer with over 8 years of "
-                + "experience in building scalable distributed systems. She holds a Master's degree in "
-                + "Computer Science from MIT and has contributed to several open-source projects. "
-                + "In her spare time she enjoys hiking, photography, and playing the piano.");
+        TextArea bio = NodeFactory.createTextArea(I18nUtils.getText(registry, DemoBundle.Styles.ALICE_BIOGRAPHY));
         GridPane.setHgrow(bio, Priority.ALWAYS);
-        grid.addRow(grid.getRowCount(), NodeFactory.createLabel("Biography:", styleClass), bio);
+        grid.addRow(grid.getRowCount(),
+                NodeFactory.createLabel(I18nUtils.getText(registry, DemoBundle.Styles.BIOGRAPHY), styleClass),
+                bio);
 
         // Dialog buttons: one row split into three equal parts, two buttons of the sizes L, M and S in each
         var dialogButtons = new GridPane();
@@ -97,8 +105,10 @@ public class SetPageView<VM extends SetPageViewModel<?>> extends AbstractPageVie
             var column = new ColumnConstraints();
             column.setPercentWidth(100.0 / sizeClasses.size());
             dialogButtons.getColumnConstraints().add(column);
-            var cancelButton = new ResultButton(new DefaultResultButtonName(), "Cancel");
-            var okButton = new ResultButton(new DefaultResultButtonName(), "OK");
+            var cancelButton = new ResultButton(new DefaultResultButtonName(),
+                    I18nUtils.getText(registry, DialogsBundle.CANCEL));
+            var okButton = new ResultButton(new DefaultResultButtonName(),
+                    I18nUtils.getText(registry, DialogsBundle.OK));
             cancelButton.getStyleClass().add(sizeClasses.get(i));
             okButton.getStyleClass().add(sizeClasses.get(i));
             var cell = new HBox(Spacing.getHorizontal(), cancelButton, okButton);
@@ -108,26 +118,27 @@ public class SetPageView<VM extends SetPageViewModel<?>> extends AbstractPageVie
 
         // Root
         var root = new VBox(largeToolBar, mediumToolBar, smallToolBar, grid, dialogButtons,
-                NodeFactory.createTabPaneRow(true), NodeFactory.createTabPaneRow(false));
+                NodeFactory.createTabPaneRow(registry, true), NodeFactory.createTabPaneRow(registry, false));
         root.setSpacing(Spacing.getVertical());
         return root;
     }
 
-    private static VBox createRightBox(String styleClass) {
-        var listView = NodeFactory.createListView(PERSONS);
+    private static VBox createRightBox(BundleRegistry registry, String styleClass) {
+        var persons = StylePageData.createPersons(registry);
+        var listView = NodeFactory.createListView(persons);
         VBox.setVgrow(listView, Priority.ALWAYS);
-        var treeView = NodeFactory.createTreeView(PERSONS);
+        var treeView = NodeFactory.createTreeView(registry, persons);
         VBox.setVgrow(treeView, Priority.ALWAYS);
-        var table = NodeFactory.createTable(PERSONS);
+        var table = NodeFactory.createTable(registry, persons);
         VBox.setVgrow(table, Priority.ALWAYS);
-        var treeTable = NodeFactory.createTreeTable(PERSONS);
+        var treeTable = NodeFactory.createTreeTable(registry, persons);
         VBox.setVgrow(treeTable, Priority.ALWAYS);
         var rightBox = new VBox(listView, treeView, table, treeTable);
         rightBox.setSpacing(Spacing.getVertical());
         return rightBox;
     }
 
-    private static GridPane createSetPane(String styleClass) {
+    private static GridPane createSetPane(BundleRegistry registry, String styleClass) {
         var gridPane = new GridPane();
         if (styleClass != null) {
             gridPane.getStyleClass().add(styleClass);
@@ -138,9 +149,9 @@ public class SetPageView<VM extends SetPageViewModel<?>> extends AbstractPageVie
         col2.setPercentWidth(50);
         gridPane.getColumnConstraints().addAll(col1, col2);
 
-        var leftBox = createLeftBox(styleClass);
+        var leftBox = createLeftBox(registry, styleClass);
         GridPane.setVgrow(leftBox, Priority.ALWAYS);
-        var rightBox = createRightBox(styleClass);
+        var rightBox = createRightBox(registry, styleClass);
         GridPane.setVgrow(rightBox, Priority.ALWAYS);
         gridPane.addRow(gridPane.getRowCount(), leftBox, rightBox);
         gridPane.setHgap(Spacing.getHorizontal());
@@ -178,7 +189,7 @@ public class SetPageView<VM extends SetPageViewModel<?>> extends AbstractPageVie
         scrollPane.setFitToWidth(true);
         scrollPane.getStylesheets().add(StylesTabView.class.getResource("page.css").toExternalForm());
 
-        mainBox.getChildren().addAll(createSetPane(styleName));
+        mainBox.getChildren().addAll(createSetPane(getViewModel().getBundleRegistry(), styleName));
         mainBox.setPadding(new Insets(Spacing.getVertical(), Spacing.getHorizontal(),
                 Spacing.getVertical(), Spacing.getHorizontal()));
         mainBox.setSpacing(Spacing.getVertical());

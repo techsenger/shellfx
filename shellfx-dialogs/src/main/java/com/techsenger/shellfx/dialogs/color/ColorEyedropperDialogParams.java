@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
@@ -28,6 +29,8 @@ import java.util.Objects;
  */
 public class ColorEyedropperDialogParams extends DialogParams {
 
+    private final BundleRegistry bundleRegistry;
+
     /**
      * Creates the parameters.
      *
@@ -35,8 +38,14 @@ public class ColorEyedropperDialogParams extends DialogParams {
      * @param type the type of the window
      * @param settings the settings
      */
-    public ColorEyedropperDialogParams(ColorEyedropperDialogConfig config, WindowType type, ShellSettings settings) {
+    public ColorEyedropperDialogParams(ColorEyedropperDialogConfig config, WindowType type, ShellSettings settings,
+            BundleRegistry bundleRegistry) {
         super(config, type, settings);
+        this.bundleRegistry = bundleRegistry;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     @Override
@@ -47,6 +56,7 @@ public class ColorEyedropperDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
+        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
     }
 }

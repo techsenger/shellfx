@@ -16,9 +16,8 @@
 
 package com.techsenger.shellfx.storage.ui.bookmark;
 
-import com.techsenger.shellfx.core.config.ConfigManager;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.util.Objects;
@@ -30,25 +29,28 @@ import java.util.Objects;
  */
 public class BookmarksDialogParams extends DialogParams {
 
-    private final FileStorageRegistry storageRegistry;
+    private final ShellContextAccess contextAccess;
 
-    private final ConfigManager configManager;
+    private final FileStorageRegistry storageRegistry;
 
     /**
      * Creates params.
      *
      * @param config the config of the dialog
      * @param type the type of the window of the dialog
-     * @param settings the settings of the shell
+     * @param contextAccess the access to the context of the shell
      * @param storageRegistry the registry whose bookmark storage the dialog manages, changing it right away, and in
      *     whose storages the files to import from and export to are chosen; it must have a bookmark storage
-     * @param configManager the manager that gives the configs of the dialogs the dialog opens
      */
-    public BookmarksDialogParams(BookmarksDialogConfig config, WindowType type, ShellSettings settings,
-            FileStorageRegistry storageRegistry, ConfigManager configManager) {
-        super(config, type, settings);
+    public BookmarksDialogParams(BookmarksDialogConfig config, WindowType type, ShellContextAccess contextAccess,
+            FileStorageRegistry storageRegistry) {
+        super(config, type, contextAccess.getSettings());
+        this.contextAccess = contextAccess;
         this.storageRegistry = storageRegistry;
-        this.configManager = configManager;
+    }
+
+    public ShellContextAccess getContextAccess() {
+        return contextAccess;
     }
 
     @Override
@@ -60,16 +62,12 @@ public class BookmarksDialogParams extends DialogParams {
         return storageRegistry;
     }
 
-    public ConfigManager getConfigManager() {
-        return configManager;
-    }
-
     @Override
     public void validate() {
         super.validate();
+        Objects.requireNonNull(contextAccess);
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(storageRegistry);
-        Objects.requireNonNull(configManager);
         if (storageRegistry.getBookmarkStorage().isEmpty()) {
             throw new IllegalArgumentException("The registry has no bookmark storage");
         }

@@ -16,7 +16,6 @@
 
 package com.techsenger.shellfx.dialogs;
 
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogView;
@@ -30,6 +29,7 @@ import com.techsenger.shellfx.dialogs.color.ColorEyedropperDialogViewModel;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupParams;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupView;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupViewModel;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogViewModel;
 import com.techsenger.shellfx.dialogs.progress.ProgressDialogParams;
@@ -80,7 +80,7 @@ public final class DialogsComponentFactory {
      * @return the initialized view
      */
     public static NameValueDialogView<?> createNameValueDialog(StylesheetRegistry stylesheetRegistry,
-            DialogParams params) {
+            NameValueDialogParams params) {
         var viewModel = new NameValueDialogViewModel<>(params);
         var view = new NameValueDialogView<>(viewModel, stylesheetRegistry);
         view.initialize();
@@ -97,7 +97,7 @@ public final class DialogsComponentFactory {
      * @return the initialized view
      */
     public static NameValueDialogView<?> createNameValueDialog(StylesheetRegistry stylesheetRegistry,
-            String nameLabelText, String valueLabelText, DialogParams params) {
+            String nameLabelText, String valueLabelText, NameValueDialogParams params) {
         var viewModel = new NameValueDialogViewModel<>(params);
         var view = new NameValueDialogView<>(viewModel, stylesheetRegistry, nameLabelText, valueLabelText);
         view.initialize();

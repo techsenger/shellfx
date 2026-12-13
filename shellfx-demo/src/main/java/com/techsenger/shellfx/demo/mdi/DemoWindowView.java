@@ -16,8 +16,11 @@
 
 package com.techsenger.shellfx.demo.mdi;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.material.style.Spacing;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -43,22 +46,22 @@ import javafx.scene.layout.VBox;
  */
 public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractFrameWindowView<VM> {
 
-    private static Chart buildPieChart() {
+    private static Chart buildPieChart(BundleRegistry registry) {
         var data = FXCollections.observableArrayList(
                 new PieChart.Data("Java", 40),
                 new PieChart.Data("Python", 30),
                 new PieChart.Data("C++", 20),
-                new PieChart.Data("Other", 10));
+                new PieChart.Data(I18nUtils.getText(registry, DemoBundle.Mdi.OTHER), 10));
         var chart = new PieChart(data);
-        chart.setTitle("Languages");
+        chart.setTitle(I18nUtils.getText(registry, DemoBundle.Mdi.LANGUAGES));
         return chart;
     }
 
-    private static Chart buildBarChart() {
+    private static Chart buildBarChart(BundleRegistry registry) {
         var xAxis = new CategoryAxis();
         var yAxis = new NumberAxis();
         var chart = new BarChart<>(xAxis, yAxis);
-        chart.setTitle("Sales");
+        chart.setTitle(I18nUtils.getText(registry, DemoBundle.Mdi.SALES));
         var series = new XYChart.Series<String, Number>();
         series.setName("2024");
         series.getData().addAll(
@@ -70,20 +73,20 @@ public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractF
         return chart;
     }
 
-    private static Chart buildStackedBarChart() {
+    private static Chart buildStackedBarChart(BundleRegistry registry) {
         var xAxis = new CategoryAxis();
         var yAxis = new NumberAxis();
         var chart = new StackedBarChart<>(xAxis, yAxis);
-        chart.setTitle("Stacked Sales");
+        chart.setTitle(I18nUtils.getText(registry, DemoBundle.Mdi.STACKED_SALES));
         var s1 = new XYChart.Series<String, Number>();
-        s1.setName("Product A");
+        s1.setName(String.format(I18nUtils.getText(registry, DemoBundle.Mdi.PRODUCT), "A"));
         s1.getData().addAll(
                 new XYChart.Data<>("Q1", 80),
                 new XYChart.Data<>("Q2", 120),
                 new XYChart.Data<>("Q3", 90),
                 new XYChart.Data<>("Q4", 110));
         var s2 = new XYChart.Series<String, Number>();
-        s2.setName("Product B");
+        s2.setName(String.format(I18nUtils.getText(registry, DemoBundle.Mdi.PRODUCT), "B"));
         s2.getData().addAll(
                 new XYChart.Data<>("Q1", 40),
                 new XYChart.Data<>("Q2", 80),
@@ -93,11 +96,11 @@ public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractF
         return chart;
     }
 
-    private static Chart buildLineChart() {
+    private static Chart buildLineChart(BundleRegistry registry) {
         var xAxis = new NumberAxis();
         var yAxis = new NumberAxis();
         var chart = new LineChart<>(xAxis, yAxis);
-        chart.setTitle("Temperature");
+        chart.setTitle(I18nUtils.getText(registry, DemoBundle.Mdi.TEMPERATURE));
         var series = new XYChart.Series<Number, Number>();
         series.setName("2024");
         series.getData().addAll(
@@ -110,11 +113,11 @@ public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractF
         return chart;
     }
 
-    private static Chart buildAreaChart() {
+    private static Chart buildAreaChart(BundleRegistry registry) {
         var xAxis = new NumberAxis();
         var yAxis = new NumberAxis();
         var chart = new AreaChart<>(xAxis, yAxis);
-        chart.setTitle("Revenue");
+        chart.setTitle(I18nUtils.getText(registry, DemoBundle.Mdi.REVENUE));
         var series = new XYChart.Series<Number, Number>();
         series.setName("2024");
         series.getData().addAll(
@@ -127,19 +130,19 @@ public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractF
         return chart;
     }
 
-    private static Chart buildStackedAreaChart() {
+    private static Chart buildStackedAreaChart(BundleRegistry registry) {
         var xAxis = new NumberAxis();
         var yAxis = new NumberAxis();
         var chart = new StackedAreaChart<>(xAxis, yAxis);
-        chart.setTitle("Stacked Revenue");
+        chart.setTitle(I18nUtils.getText(registry, DemoBundle.Mdi.STACKED_REVENUE));
         var s1 = new XYChart.Series<Number, Number>();
-        s1.setName("Region A");
+        s1.setName(String.format(I18nUtils.getText(registry, DemoBundle.Mdi.REGION), "A"));
         s1.getData().addAll(
                 new XYChart.Data<>(1, 200),
                 new XYChart.Data<>(2, 300),
                 new XYChart.Data<>(3, 250));
         var s2 = new XYChart.Series<Number, Number>();
-        s2.setName("Region B");
+        s2.setName(String.format(I18nUtils.getText(registry, DemoBundle.Mdi.REGION), "B"));
         s2.getData().addAll(
                 new XYChart.Data<>(1, 100),
                 new XYChart.Data<>(2, 150),
@@ -148,13 +151,13 @@ public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractF
         return chart;
     }
 
-    private static Chart buildScatterChart() {
+    private static Chart buildScatterChart(BundleRegistry registry) {
         var xAxis = new NumberAxis();
         var yAxis = new NumberAxis();
         var chart = new ScatterChart<>(xAxis, yAxis);
-        chart.setTitle("Distribution");
+        chart.setTitle(I18nUtils.getText(registry, DemoBundle.Mdi.DISTRIBUTION));
         var series = new XYChart.Series<Number, Number>();
-        series.setName("Group A");
+        series.setName(String.format(I18nUtils.getText(registry, DemoBundle.Mdi.GROUP), "A"));
         series.getData().addAll(
                 new XYChart.Data<>(1, 4),
                 new XYChart.Data<>(2, 7),
@@ -165,15 +168,15 @@ public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractF
         return chart;
     }
 
-    private final CheckBox alwaysOnTopCheckBox = new CheckBox("Always On Top");
+    private final CheckBox alwaysOnTopCheckBox = new CheckBox();
 
-    private final CheckBox resizableCheckBox = new CheckBox("Resizable");
+    private final CheckBox resizableCheckBox = new CheckBox();
 
-    private final CheckBox minimizableCheckBox = new CheckBox("Minimizable");
+    private final CheckBox minimizableCheckBox = new CheckBox();
 
-    private final CheckBox maximizableCheckBox = new CheckBox("Maximizable");
+    private final CheckBox maximizableCheckBox = new CheckBox();
 
-    private final CheckBox closableCheckBox = new CheckBox("Closable");
+    private final CheckBox closableCheckBox = new CheckBox();
 
     public DemoWindowView(VM viewModel, StylesheetRegistry stylesheetRegistry) {
         super(viewModel, stylesheetRegistry);
@@ -187,24 +190,30 @@ public class DemoWindowView<VM extends DemoWindowViewModel<?>> extends AbstractF
     @Override
     protected void build() {
         super.build();
+        var registry = getViewModel().getBundleRegistry();
+        alwaysOnTopCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Mdi.ALWAYS_ON_TOP));
+        resizableCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Mdi.RESIZABLE));
+        minimizableCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Mdi.MINIMIZABLE));
+        maximizableCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Mdi.MAXIMIZABLE));
+        closableCheckBox.setText(I18nUtils.getText(registry, DemoBundle.Mdi.CLOSABLE));
         resizableCheckBox.setSelected(true);
         minimizableCheckBox.setSelected(true);
         maximizableCheckBox.setSelected(true);
         closableCheckBox.setSelected(true);
-        var hBox = new HBox(alwaysOnTopCheckBox, resizableCheckBox, minimizableCheckBox,
-                maximizableCheckBox, closableCheckBox);
+        var hBox = new HBox(alwaysOnTopCheckBox, resizableCheckBox, minimizableCheckBox, maximizableCheckBox,
+                closableCheckBox);
         hBox.setSpacing(Spacing.getHorizontal());
         getContentBox().setPadding(new Insets(Spacing.getVertical(), Spacing.getHorizontal(),
                 Spacing.getVertical(), Spacing.getHorizontal()));
         getContentBox().setSpacing(Spacing.getVertical());
         var chart = switch (getViewModel().getContentIndex()) {
-            case 0 -> buildPieChart();
-            case 1 -> buildBarChart();
-            case 2 -> buildStackedBarChart();
-            case 3 -> buildLineChart();
-            case 4 -> buildAreaChart();
-            case 5 -> buildStackedAreaChart();
-            case 6 -> buildScatterChart();
+            case 0 -> buildPieChart(registry);
+            case 1 -> buildBarChart(registry);
+            case 2 -> buildStackedBarChart(registry);
+            case 3 -> buildLineChart(registry);
+            case 4 -> buildAreaChart(registry);
+            case 5 -> buildStackedAreaChart(registry);
+            case 6 -> buildScatterChart(registry);
             default -> null;
         };
         VBox.setVgrow(chart, Priority.ALWAYS);

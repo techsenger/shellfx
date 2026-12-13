@@ -19,9 +19,10 @@ package com.techsenger.shellfx.storage.ui.chooser;
 import com.google.errorprone.annotations.concurrent.LazyInit;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
-import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.settings.AppearanceSettings;
@@ -60,6 +61,7 @@ import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.StorageErrors;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkSupport;
+import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.location.LocationBarParams;
 import com.techsenger.shellfx.storage.ui.place.CustomPlaceGroup;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
@@ -111,8 +113,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     private static final Logger logger = LoggerFactory.getLogger(AbstractChooserDialogViewModel.class);
 
     private final FileStorageRegistry storageRegistry;
-
-    private final ConfigManager configManager;
 
     private final StorageProvider storageProvider;
 
@@ -235,7 +235,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     public AbstractChooserDialogViewModel(ChooserDialogParams params) {
         super(params);
         this.storageRegistry = params.getStorageRegistry();
-        this.configManager = params.getConfigManager();
         this.storageProvider = storageRegistry::getAllStorages;
         var paramsProvider = params.getFileProvider();
         this.fileProvider = paramsProvider != null ? paramsProvider : createDefaultFileProvider(storageProvider);
@@ -245,6 +244,10 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         this.customGroups = List.copyOf(params.getCustomGroups());
         fileComparator.addListener((obs, oldV, newV) -> this.sortComparator = Comparators.directoryFirst(newV));
         selectedFileIndex.addListener((obs, oldV, newV) -> this.file.set(computeFile()));
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -368,7 +371,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
             return;
         }
         // creating a fake directory
-        var dir = storage.createVirtual(null, FileEntryType.DIRECTORY, "New Folder");
+        var dir = storage.createVirtual(null, FileEntryType.DIRECTORY,
+                I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.NEW_FOLDER));
         modifiableFiles.add(0, dir);
         scrollToFileSource.next(0);
         editFileSource.next(0);
@@ -674,7 +678,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      * @param text the text of the warning
      */
     protected void showWarning(String text) {
-        var params = new AlertDialogParams(getWindowType(), getSettings(), AlertDialogType.WARNING);
+        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
+                AlertDialogType.WARNING);
         var dialog = getComposer().openAlertDialog(params);
         dialog.setMessage(text);
         dialog.setVisible(true);
@@ -753,12 +758,13 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     private void showChildren() {
         var settings = getSettings();
         var composer = getComposer();
-        this.bookmarkSupport = new BookmarkSupport(composer, storageRegistry, configManager, settings, getWindowType());
+        this.bookmarkSupport = new BookmarkSupport(composer, storageRegistry, getParams().getContextAccess(),
+                getWindowType());
         composer.showLocationBar(new LocationBarParams(storageProvider, settings));
         var locationBar = composer.getLocationBarPort();
         locationBar.setShowStorageIcon(false);
         locationBar.directoryProperty().addListener((ov, oldV, newV) -> onDirectoryRequested(newV));
-        composer.showPlacesArea(new PlacesAreaParams(storageRegistry, settings));
+        composer.showPlacesArea(new PlacesAreaParams(storageRegistry, settings, getBundleRegistry()));
         var placesArea = composer.getPlacesAreaPort();
         placesArea.directoryProperty().addListener((ov, oldV, newV) -> onDirectoryRequested(newV));
         placesArea.getCustomGroups().addAll(customGroups);
@@ -851,8 +857,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
             listDefaultDirectory(token);
             return;
         }
-        showWarning("The directory '" + describe(failedUri) + "' can't be opened: " + StorageErrors.describe(cause)
-                + ".");
+        showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.DIRECTORY_NOT_OPENED)
+                .formatted(describe(failedUri), StorageErrors.describe(getBundleRegistry(), cause)));
         // a failure of the directory they were in is not repeated endlessly: nothing is shown then
         listDirectory(previous, previousSelection, startLoading(), failure -> showNothing(), null);
     }
@@ -1080,7 +1086,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         }
         var storage = FileStorageUtils.findByUri(storageProvider.getStorages(), uri);
         if (storage.isEmpty()) {
-            showWarning("The directory '" + describe(uri) + "' can't be opened: its storage is not available.");
+            showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.STORAGE_NOT_AVAILABLE)
+                    .formatted(describe(uri)));
             return;
         }
         navigateTo(storage.get(), uri, this.directory.get(), dir -> history.setIndex(index));

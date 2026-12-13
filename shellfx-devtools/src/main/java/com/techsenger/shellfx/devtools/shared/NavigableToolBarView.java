@@ -17,6 +17,8 @@
 package com.techsenger.shellfx.devtools.shared;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.style.DevToolsIcons;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.style.StyleClasses;
@@ -60,7 +62,8 @@ public class NavigableToolBarView<VM extends NavigableToolBarViewModel<?>> exten
         getFindComboBox().setMaxWidth(Double.MAX_VALUE);
 
         this.refreshButton.getStyleClass().addAll(StyleClasses.SQUARE, Styles.FLAT, StyleClasses.SIZE_S);
-        this.refreshButton.setTooltip(new Tooltip("Refresh"));
+        this.refreshButton.setTooltip(new Tooltip(I18nUtils.getText(getViewModel().getBundleRegistry(),
+                DevtoolsBundle.Shared.REFRESH)));
 
         this.toolBar.getItems().addAll(getFindComboBoxWrapper(), getFindPreviousButton(), getFindNextButton(),
                 getMatchCaseButton(), refreshButton);

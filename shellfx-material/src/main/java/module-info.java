@@ -34,10 +34,12 @@ module com.techsenger.shellfx.material {
     exports com.techsenger.shellfx.material.button;
     exports com.techsenger.shellfx.material.color;
     exports com.techsenger.shellfx.material.column;
+    exports com.techsenger.shellfx.material.i18n;
     exports com.techsenger.shellfx.material.icon;
     exports com.techsenger.shellfx.material.layout;
     exports com.techsenger.shellfx.material.menu;
     exports com.techsenger.shellfx.material.pane;
+    exports com.techsenger.shellfx.material.registrars;
     exports com.techsenger.shellfx.material.slot;
     exports com.techsenger.shellfx.material.style;
     exports com.techsenger.shellfx.material.table;

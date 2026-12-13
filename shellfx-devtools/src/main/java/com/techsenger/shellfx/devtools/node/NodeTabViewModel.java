@@ -21,12 +21,14 @@ import com.techsenger.connectorfx.event.ConnectorEvent;
 import com.techsenger.connectorfx.scenegraph.Element;
 import com.techsenger.connectorfx.scenegraph.attributes.Attribute;
 import com.techsenger.connectorfx.scenegraph.attributes.AttributeCategory;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.devtools.DevToolsHostType;
 import com.techsenger.shellfx.devtools.DevToolsTabDockPort;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.IndexedFindResult;
 import com.techsenger.shellfx.devtools.shared.NavigableToolBarAwarePort;
 import com.techsenger.shellfx.devtools.shared.ToolBarAwarePort;
@@ -240,7 +242,7 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Nodes");
+        setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DevtoolsBundle.Node.NODES_TITLE));
         setClosable(false);
         tabDock.getSelector().addPreListener((oldWindowUid, newWindowUid, oldElement, newElement) -> {
             if (Objects.equals(oldElement, newElement) && oldWindowUid == newWindowUid) {
@@ -329,8 +331,8 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
         if (tabDock.getHostType() == DevToolsHostType.WINDOW) {
             windowType = WindowType.TOP_LEVEL;
         }
-        var params = new ViewerDialogParams(new ViewerDialogConfig(), windowType,
-                getContextAccess().getSettings(), node, item, declaringClassName, linkOpener);
+        var params = new ViewerDialogParams(new ViewerDialogConfig(), windowType, getContextAccess().getSettings(),
+                getContextAccess().getBundleRegistry(), node, item, declaringClassName, linkOpener);
         var dialog = getComposer().openViewerDialog(params);
         dialog.setOnClosed(() -> focusPropertiesSource.next(null));
         dialog.setVisible(true);
@@ -341,8 +343,8 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
         if (this.tabDock.getHostType() == DevToolsHostType.WINDOW) {
             windowType = WindowType.TOP_LEVEL;
         }
-        var params = new EditorDialogParams(getConfig().getEditorDialog(), windowType,
-                getContextAccess().getSettings(), task);
+        var params = new EditorDialogParams(getConfig().getEditorDialog(), windowType, getContextAccess().getSettings(),
+                getContextAccess().getBundleRegistry(), task);
         var dialog = getComposer().openEditorDialog(params);
         dialog.setOnClosed(() -> {
             if (dialog.isPropertyUpdated()) {

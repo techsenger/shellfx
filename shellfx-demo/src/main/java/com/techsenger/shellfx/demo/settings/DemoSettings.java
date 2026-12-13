@@ -30,9 +30,11 @@ import javafx.scene.text.Font;
  */
 public final class DemoSettings {
 
+    private static final double FONT_SIZE = 14;
+
     public static ShellSettings createSettings() {
-        var regularFont = Font.font("System", 14);
-        var monospaceFont = Font.font("Monospace", 14);
+        var regularFont = Font.font("Inter", FONT_SIZE);
+        var monospaceFont = Font.font("JetBrains Mono", FONT_SIZE);
         var appearance = new DefaultAppearanceSettings(regularFont, monospaceFont);
         appearance.setTheme(AtlantaFxTheme.CUPERTINO_DARK);
         appearance.setDensity(Density.XS);

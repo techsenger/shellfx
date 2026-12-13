@@ -16,10 +16,13 @@
 
 package com.techsenger.shellfx.demo.page;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.core.window.WindowComposer;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import java.util.function.Consumer;
 
 /**
@@ -33,6 +36,10 @@ public class PageDialogViewModel<C extends WindowComposer> extends AbstractDialo
     public PageDialogViewModel(PageDialogParams params) {
         super(params);
         this.menuType = params.getMenuType();
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
     }
 
     @Override
@@ -57,7 +64,7 @@ public class PageDialogViewModel<C extends WindowComposer> extends AbstractDialo
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Page Dialog");
+        setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Page.DIALOG_TITLE));
         setOnResult((button) -> closeSafely());
         setRightButtons(PageDialogButtons.OK);
         setButtonDefault(PageDialogButtons.OK, true);

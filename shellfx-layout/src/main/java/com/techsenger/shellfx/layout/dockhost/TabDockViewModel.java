@@ -16,10 +16,10 @@
 
 package com.techsenger.shellfx.layout.dockhost;
 
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.close.CloseAwareViewModel;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
+import com.techsenger.shellfx.layout.tabhost.TabHostParams;
 import com.techsenger.shellfx.layout.tabhost.TabHostViewModel;
 import java.util.function.Consumer;
 import javafx.beans.property.BooleanProperty;
@@ -50,7 +50,7 @@ public class TabDockViewModel<C extends TabDockComposer> extends TabHostViewMode
 
     private Runnable onClosed;
 
-    public TabDockViewModel(AreaParams params) {
+    public TabDockViewModel(TabHostParams params) {
         super(params);
     }
 

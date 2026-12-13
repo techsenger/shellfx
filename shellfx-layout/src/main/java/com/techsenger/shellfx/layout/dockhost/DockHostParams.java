@@ -16,6 +16,7 @@
 
 package com.techsenger.shellfx.layout.dockhost;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AreaParams;
 import java.util.Objects;
 
@@ -25,8 +26,15 @@ import java.util.Objects;
  */
 public class DockHostParams extends AreaParams {
 
-    public DockHostParams(DockHostConfig config) {
+    private final BundleRegistry bundleRegistry;
+
+    public DockHostParams(DockHostConfig config, BundleRegistry bundleRegistry) {
         super(config);
+        this.bundleRegistry = bundleRegistry;
+    }
+
+    public BundleRegistry getBundleRegistry() {
+        return bundleRegistry;
     }
 
     @Override
@@ -38,5 +46,6 @@ public class DockHostParams extends AreaParams {
     public void validate() {
         super.validate();
         Objects.requireNonNull(getConfig());
+        Objects.requireNonNull(bundleRegistry);
     }
 }

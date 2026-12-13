@@ -16,10 +16,12 @@
 
 package com.techsenger.shellfx.demo.ide;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractHostTabViewModel;
 import com.techsenger.shellfx.core.tab.HostTabParams;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.demo.styles.DemoIcons;
 import java.util.function.Consumer;
 
@@ -52,7 +54,7 @@ public class IdeMainTabViewModel<C extends IdeMainTabComposer> extends AbstractH
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        setTitle("Main Tab");
+        setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DemoBundle.MAIN_TAB_TITLE));
         setIcon(DemoIcons.ROCKET);
     }
 }

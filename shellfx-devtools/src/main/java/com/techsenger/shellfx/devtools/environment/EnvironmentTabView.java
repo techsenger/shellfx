@@ -17,18 +17,21 @@
 package com.techsenger.shellfx.devtools.environment;
 
 import com.techsenger.patternfx.mvvm.ChildComposer;
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellView;
-import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.tab.AbstractTabView;
 import com.techsenger.shellfx.core.window.WindowContainerView;
 import com.techsenger.shellfx.core.window.WindowType;
+import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.ToolBarParams;
 import com.techsenger.shellfx.devtools.shared.ToolBarPort;
 import com.techsenger.shellfx.devtools.shared.ToolBarView;
 import com.techsenger.shellfx.devtools.shared.ToolBarViewModel;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
+import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogParams;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogPort;
 import com.techsenger.shellfx.dialogs.namevalue.NameValueDialogView;
+import com.techsenger.shellfx.shared.find.FindTrigger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -68,7 +71,7 @@ public class EnvironmentTabView<VM extends EnvironmentTabViewModel<?>> extends A
         }
 
         @Override
-        public NameValueDialogPort openNameValueDialog(DialogParams params) {
+        public NameValueDialogPort openNameValueDialog(NameValueDialogParams params) {
             var dialog = createNameValueDialog(params);
             if (params.getWindowType() == WindowType.NESTED) {
                 view.windowContainer.addDialog(dialog);
@@ -79,14 +82,16 @@ public class EnvironmentTabView<VM extends EnvironmentTabViewModel<?>> extends A
         }
 
         protected ToolBarView<?> createToolBar() {
-            var params = new ToolBarParams(getViewModel().getConfig().getToolBar(), getViewModel(), "Property");
+            var params = new ToolBarParams(getViewModel().getConfig().getToolBar(),
+                    getShell().getContext().getBundleRegistry(), FindTrigger.ON_TYPE, getViewModel(),
+                    I18nUtils.getText(getShell().getContext().getBundleRegistry(), DevtoolsBundle.PROPERTY));
             var viewModel = new ToolBarViewModel<ChildComposer>(params);
             var toolBarView = new ToolBarView<>(viewModel);
             toolBarView.initialize();
             return toolBarView;
         }
 
-        protected NameValueDialogView<?> createNameValueDialog(DialogParams params) {
+        protected NameValueDialogView<?> createNameValueDialog(NameValueDialogParams params) {
             return DialogsComponentFactory.createNameValueDialog(getShell().getContext().getStylesheetRegistry(),
                     params);
         }
@@ -120,13 +125,15 @@ public class EnvironmentTabView<VM extends EnvironmentTabViewModel<?>> extends A
     protected void build() {
         super.build();
 
-        TreeTableColumn<EnvironmentItem, String> propertyColumn = new TreeTableColumn<>("Property");
+        TreeTableColumn<EnvironmentItem, String> propertyColumn = new TreeTableColumn<>(
+                I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(), DevtoolsBundle.PROPERTY));
         propertyColumn.setCellValueFactory(param -> {
             var item = param.getValue().getValue();
             var p = new SimpleStringProperty(item.getName());
             return p;
         });
-        TreeTableColumn<EnvironmentItem, String> valueColumn = new TreeTableColumn<>("Value");
+        TreeTableColumn<EnvironmentItem, String> valueColumn = new TreeTableColumn<>(
+                I18nUtils.getText(getComposer().getShell().getContext().getBundleRegistry(), DevtoolsBundle.VALUE));
         valueColumn.setCellValueFactory(param -> {
             var item = param.getValue().getValue();
             var p = new SimpleStringProperty();

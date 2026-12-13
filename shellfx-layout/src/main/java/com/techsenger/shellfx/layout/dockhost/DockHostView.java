@@ -20,7 +20,6 @@ import com.techsenger.annotations.Nullable;
 import com.techsenger.patternfx.mvvm.ChildView;
 import com.techsenger.patternfx.mvvm.ViewUtils;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
-import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.area.AreaPort;
 import com.techsenger.shellfx.core.area.AreaView;
 import com.techsenger.shellfx.core.tab.TabView;
@@ -28,6 +27,7 @@ import static com.techsenger.shellfx.layout.dockhost.DockConstants.ONE_HALF;
 import static com.techsenger.shellfx.layout.dockhost.DockConstants.ONE_THIRD;
 import com.techsenger.shellfx.layout.LayoutComponentFactory;
 import com.techsenger.shellfx.layout.style.LayoutIcons;
+import com.techsenger.shellfx.layout.tabhost.TabHostParams;
 import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.tabpanepro.core.TabPanePro;
@@ -2649,7 +2649,7 @@ public class DockHostView<VM extends DockHostViewModel<?>> extends AbstractAreaV
         }
 
         public TabDockView<?> createTabDock() {
-            var viewModel = new TabDockViewModel<>(new AreaParams(null));
+            var viewModel = new TabDockViewModel<>(new TabHostParams(null, getViewModel().getBundleRegistry()));
             var v = new TabDockView<>(viewModel);
             v.getComposer().setDockHost(view);
             v.initialize();
@@ -2951,7 +2951,7 @@ public class DockHostView<VM extends DockHostViewModel<?>> extends AbstractAreaV
         }
 
         protected PlaceholderView createPlaceholder() {
-            var viewModel = new PlaceholderViewModel<>(new AreaParams(null));
+            var viewModel = new PlaceholderViewModel<>(new TabHostParams(null, getViewModel().getBundleRegistry()));
             var v = new PlaceholderView(viewModel);
             v.getComposer().setDockHost(view);
             v.initialize();

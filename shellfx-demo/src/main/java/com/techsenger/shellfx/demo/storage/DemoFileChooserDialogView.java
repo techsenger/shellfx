@@ -16,7 +16,9 @@
 
 package com.techsenger.shellfx.demo.storage;
 
+import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.ShellContext;
+import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
 import javafx.scene.control.Button;
 
@@ -34,7 +36,7 @@ public final class DemoFileChooserDialogView extends FileChooserDialogView<DemoF
     @Override
     protected void build() {
         super.build();
-        var button = new Button("Refine files");
+        var button = new Button(I18nUtils.getText(getViewModel().getBundleRegistry(), DemoBundle.Storage.REFINE_FILES));
         button.setOnAction(e -> getViewModel().onRefineFiles());
         getLeftBottomBox().getChildren().add(button);
     }

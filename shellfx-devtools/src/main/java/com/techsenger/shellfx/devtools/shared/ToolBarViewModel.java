@@ -17,9 +17,9 @@
 package com.techsenger.shellfx.devtools.shared;
 
 import com.techsenger.patternfx.mvvm.ChildComposer;
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.shared.find.AbstractFindViewModel;
 import com.techsenger.shellfx.shared.find.FindResult;
-import com.techsenger.shellfx.shared.find.FindTrigger;
 import com.techsenger.shellfx.shared.find.TextMatcherFactory;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
@@ -38,7 +38,7 @@ public class ToolBarViewModel<C extends ChildComposer> extends AbstractFindViewM
     private final ToolBarAwarePort toolBarAware;
 
     public ToolBarViewModel(ToolBarParams params) {
-        super(params, FindTrigger.ON_TYPE);
+        super(params);
         this.findPrompt.set(params.getFindPrompt());
         this.toolBarAware = params.getToolBarAware();
         matchCaseSelectedProperty().addListener((obs, oldV, newV) -> {
@@ -46,6 +46,11 @@ public class ToolBarViewModel<C extends ChildComposer> extends AbstractFindViewM
             this.toolBarAware.onMatchCase(newV);
             runFind();
         });
+    }
+
+    @Override
+    public BundleRegistry getBundleRegistry() {
+        return super.getBundleRegistry();
     }
 
     @Override
