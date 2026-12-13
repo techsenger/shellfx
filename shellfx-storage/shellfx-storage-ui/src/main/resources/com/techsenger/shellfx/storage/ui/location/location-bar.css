@@ -23,8 +23,8 @@
     -fx-padding: 0; /* TextField has the greatest height */
     -fx-alignment: CENTER_LEFT;
     -fx-background-color: ladder(-color-bg-default,
-            derive(-color-bg-default, 7%) 49%,
-            derive(-color-bg-default, -7%) 50%);
+            derive(-color-bg-default, 8%) 49%,
+            derive(-color-bg-default, -8%) 50%);
     -fx-background-insets: 0;
     -fx-background-radius: 4px;
 }
