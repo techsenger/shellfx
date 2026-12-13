@@ -21,6 +21,7 @@ module com.techsenger.shellfx.base {
 
     exports com.techsenger.shellfx.base.bundle;
     exports com.techsenger.shellfx.base.icon;
+    exports com.techsenger.shellfx.base.registries;
     exports com.techsenger.shellfx.base.registrar;
     exports com.techsenger.shellfx.base.registry;
 }

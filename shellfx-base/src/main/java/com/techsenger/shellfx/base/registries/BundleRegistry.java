@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.techsenger.shellfx.core.registries;
+package com.techsenger.shellfx.base.registries;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.base.bundle.BundleName;

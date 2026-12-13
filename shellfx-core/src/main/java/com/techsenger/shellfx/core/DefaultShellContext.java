@@ -16,13 +16,13 @@
 
 package com.techsenger.shellfx.core;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.registries.ActionRegistry;
 import com.techsenger.shellfx.core.registries.ControlRegistry;
 import com.techsenger.shellfx.core.registries.SlotRegistry;
 import com.techsenger.shellfx.core.registries.StylesheetRegistry;
 import com.techsenger.shellfx.core.settings.ShellSettings;
-import com.techsenger.shellfx.core.registries.BundleRegistry;
 import javafx.application.HostServices;
 
 /**

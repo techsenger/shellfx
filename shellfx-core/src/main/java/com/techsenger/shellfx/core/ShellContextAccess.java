@@ -16,10 +16,10 @@
 
 package com.techsenger.shellfx.core;
 
+import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.config.ConfigManager;
-import com.techsenger.shellfx.core.registries.BundleRegistry;
-import javafx.application.HostServices;
 import com.techsenger.shellfx.core.settings.ShellSettings;
+import javafx.application.HostServices;
 
 /**
  * The part of the shell context that is available to view models: the settings, the config manager, the host services
