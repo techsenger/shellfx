@@ -274,9 +274,9 @@
 }
 
 .font-icon-view.bookmarks-import-icon {
-    -sfx-icon-code: 987183; /* file-import-outline */
+    -sfx-icon-code: 983328; /* tray-arrow-down */
 }
 
 .font-icon-view.bookmarks-export-icon {
-    -sfx-icon-code: 987182; /* file-export-outline */
+    -sfx-icon-code: 983325; /* tray-arrow-up */
 }
