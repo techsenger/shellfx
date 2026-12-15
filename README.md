@@ -64,6 +64,20 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [ColorPalettePopup](#dialog-color-palette-popup)
     * [ColorChooserDialog](#dialog-color-chooser)
     * [ColorEyedropperDialog](#dialog-color-eyedropper)
+* [DevTools Components](#devtools)
+    * [DevToolsTabDock](#devtools-tab-dock)
+    * [ComponentTab](#devtools-component-tab)
+    * [NodeTab](#devtools-node-tab)
+    * [EventTab](#devtools-event-tab)
+    * [StylesheetTab](#devtools-stylesheet-tab)
+    * [EnvironmentTab](#devtools-environment-tab)
+* [FileStorage](#storage)
+    * [Core Concepts](#storage-concepts)
+    * [Two-Phase Loading](#storage-two-phase)
+    * [Appearance](#storage-appearance)
+    * [Recent Storage](#storage-recent)
+    * [Bookmark Storage](#storage-bookmark)
+    * [Custom Storage](#storage-custom)
 * [Storage Components](#storage-components)
     * [FileChooserDialog](#storage-file-chooser)
     * [DirectoryChooserDialog](#storage-directory-chooser)
@@ -72,13 +86,6 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [BookmarksDialog](#storage-bookmarks-dialog)
     * [AddBookmarkDialog](#storage-add-bookmark-dialog)
     * [EditBookmarkDialog](#storage-edit-bookmark-dialog)
-* [DevTools Components](#devtools)
-    * [DevToolsTabDock](#devtools-tab-dock)
-    * [ComponentTab](#devtools-component-tab)
-    * [NodeTab](#devtools-node-tab)
-    * [EventTab](#devtools-event-tab)
-    * [StylesheetTab](#devtools-stylesheet-tab)
-    * [EnvironmentTab](#devtools-environment-tab)
 * [Registries](#registries)
     * [Registry Types](#registries-types)
     * [Slot Registry](#registries-slot)
@@ -90,13 +97,6 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [Stylesheet Registry](#registries-stylesheet)
     * [Action Registry](#registries-action)
     * [Bundle Registry](#registries-bundle)
-* [FileStorage](#storage)
-    * [Core Concepts](#storage-concepts)
-    * [Two-Phase Loading](#storage-two-phase)
-    * [Appearance](#storage-appearance)
-    * [Recent Storage](#storage-recent)
-    * [Bookmark Storage](#storage-bookmark)
-    * [Custom Storage](#storage-custom)
 * [Naming Convention](#naming-convention)
 * [Quick Start](#quick-start)
 * [Requirements](#requirements)
@@ -206,6 +206,88 @@ added to ShellFX as well. It is split into the following modules:
 * Storage UI — icons, styles, table helpers, the file and directory choosers, the bookmark dialogs.
 * Storage icons — the stylesheets with the icons of the files and storages, by entry type, file type and personal
 directory. To use custom icons instead, create your own stylesheets.
+
+The diagram shows the dependencies between the modules. Only the dependencies that are not implied by others are
+drawn: for example, `Core` depends on `Base` through `Material`. The `Demo` module depends on all the other modules,
+so only its dependencies on the topmost ones are shown.
+```mermaid
+classDiagram
+direction TB
+
+class Demo {
+    <<module>>
+}
+class DevTools {
+    <<module>>
+}
+class Dialogs {
+    <<module>>
+}
+class Layout {
+    <<module>>
+}
+class Icons {
+    <<module>>
+}
+class Shared {
+    <<module>>
+}
+class Core {
+    <<module>>
+}
+class Material {
+    <<module>>
+}
+class Base {
+    <<module>>
+}
+class StorageUI["Storage UI"] {
+    <<module>>
+}
+class StorageIcons["Storage icons"] {
+    <<module>>
+}
+class StorageSystem["Storage system"] {
+    <<module>>
+}
+class StorageRecent["Storage recent"] {
+    <<module>>
+}
+class StorageBookmark["Storage bookmark"] {
+    <<module>>
+}
+class StorageBase["Storage base"] {
+    <<module>>
+}
+
+Demo ..> DevTools
+Demo ..> Icons
+Demo ..> StorageUI
+Demo ..> StorageIcons
+Demo ..> StorageSystem
+Demo ..> StorageRecent
+Demo ..> StorageBookmark
+
+DevTools ..> Layout
+DevTools ..> Dialogs
+Layout ..> Shared
+Dialogs ..> Shared
+Shared ..> Core
+Core ..> Material
+Icons ..> Material
+Material ..> Base
+
+StorageUI ..> Dialogs
+StorageUI ..> StorageBase
+StorageIcons ..> Material
+StorageSystem ..> StorageBase
+StorageSystem ..> Material
+StorageRecent ..> StorageBase
+StorageRecent ..> Material
+StorageBookmark ..> StorageBase
+StorageBookmark ..> Material
+StorageBase ..> Base
+```
 
 ## Component Elements <a name="component-elements"></a>
 
@@ -940,6 +1022,363 @@ is actually used. At the start the primary screen is used, and the client may re
 shown. The snapshot is taken when a screen is selected, so a client that wants some windows out of it hides them
 before it opens the dialog, as `ColorChooserDialog` does.
 
+## DevTools Components <a name="devtools"></a>
+
+DevTools components are tools for inspecting and analyzing the application at two levels: the component tree and
+the JavaFX scene graph. They are primarily intended for developers building components on top of the platform.
+
+### DevToolsTabDock <a name="devtools-tab-dock"></a>
+
+This component is a container for `Tab` components and provides shared tab management mechanisms. It can be added to
+any layout, whether a simple layout or a docking layout.
+
+### ComponentTab <a name="devtools-component-tab"></a>
+
+This component allows exploring the tree of active components and inspecting their properties. In addition, it
+provides information about the class hierarchy of the selected component.
+
+### NodeTab <a name="devtools-node-tab"></a>
+
+NodeTab is an interactive inspector for the JavaFX scene graph. It allows developers to explore the node hierarchy,
+inspect JavaFX properties, and modify supported property values at runtime without restarting the application.
+The component also enables opening reference documentation (Javadoc) for both classes and their properties.
+
+When working with JavaFX properties, the right panel provides the ability to inspect property values and edit them
+using dedicated dialogs, which can be opened by right-clicking a `Property` in the panel.
+
+`ViewDialog` displays the full value of a property. This is particularly useful when the value is too long to fit
+within the property table.
+
+`TextEditorDialog`, `EnumEditorDialog`, and `InsetsEditorDialog` allow editing different types of properties.
+`TextEditorDialog` supports properties whose values can be represented as text (such as `Number`, `Boolean`, `String`,
+and similar types), `EnumEditorDialog` is intended for properties backed by enumerations, and `InsetsEditorDialog`
+is used for properties of type `Insets`.
+
+Being able to modify property values without restarting the application greatly simplifies debugging and makes it
+much easier to experiment with and determine the appropriate values for JavaFX node properties.
+
+### EventTab <a name="devtools-event-tab"></a>
+
+This component allows recording node events. It can operate with or without filters. Events can be filtered by
+selected component, message, event type, and other criteria.
+
+### StylesheetTab <a name="devtools-stylesheet-tab"></a>
+
+This component allows inspecting which stylesheets are applied to nodes within the scene.
+
+### EnvironmentTab <a name="devtools-environment-tab"></a>
+
+This component provides access to platform settings, system properties, and environment variables.
+
+## FileStorage <a name="storage"></a>
+
+`FileStorage` is an abstraction layer over any disk. It gives one uniform API for listing, reading, writing, creating
+and renaming entries, no matter where they live: the local file system, an FTP server, a cloud drive, an archive or a
+virtual tree. Entries are addressed by `URI`, every storage has its own root URI, and everything above the layer works
+with `StorageFile` and never with `java.nio.file.Path` or any other technology-specific type.
+
+* Optional. The storage modules are not a part of the minimal set of dependencies. An application that does not
+work with files, or works with them in its own way, does not need them, and no component outside the storage modules
+depends on them.
+* Complete. The layer is not a minimal abstraction to be filled in by the application, but a ready API for a file
+manager: listing, reading, writing, creating, renaming, deleting and moving entries, links, two-phase loading, the
+registry of the storages of the machine, recently used files, the personal directories of the user and the appearance
+of files and storages. Ready storages work out of the box: adding `storage-system` and `storage-recent` to an
+application is enough for the registry to find the local disks and the recent files, and adding `storage-bookmark`, the
+bookmarks.
+* Extensible. Every part is an interface with a default implementation, so an application can add its own storages
+(see [Custom Storage](#storage-custom)), replace the loading of files, or the icons and styles they are shown with.
+* Growing. Storages for other disks, such as FTP and cloud drives, are planned to be implemented in ShellFX as well.
+
+The [FileChooserDialog](#storage-file-chooser) and the [DirectoryChooserDialog](#storage-directory-chooser) are built on
+the layer, which is why a dialog can show Google Drive or an FTP server as easily as the local disk.
+
+### Core Concepts <a name="storage-concepts"></a>
+
+* `FileStorage` — a source of entries. `FileStorageType` (`BASE`, `HDD`, `SSD`, `REMOVABLE`, `FLOPPY`, `OPTICAL`,
+`NETWORK`, `VIRTUAL`) tells the client what to expect from it, for example that a network storage is slow. A storage
+follows the EAFP principle: it performs the operation at once and investigates only if it failed, so a successful
+operation costs one request. A storage is either a volume or the whole device. A device with a partition table (a hard
+disk, an SSD, a USB flash drive, a memory card) is split into volumes, and every volume is a storage of its own. A
+device with a removable medium and no partitions (a floppy disk, an optical drive, a tape) has exactly one volume, so
+the device itself is the storage: it stays when the medium is taken out or replaced, and only what it contains changes.
+The reader of the API should never assume that one disk means one storage, nor that one storage means one disk. A
+storage carries an `id` that the operating system keeps for the volume across reboots; the system storages take it from
+the drive found by DriveKit. It is a part of `equals`, so a provider can tell the volume found again from another one.
+* `StorageFile` — an entry of a storage. Its structural kind is `FileEntryType`: `DIRECTORY`, `FILE`, `LINK` (a
+symbolic link, or a junction on Windows) or `OTHER` (a socket, a pipe, a device). A link is a kind of its own and is
+never treated as a directory, so code that walks a tree does not leave it by accident. Where a link leads is described
+by `EntryLink`: the URI it states, the URI at the end of the whole chain and, once it is known, the target file. The
+target may lie in another storage.
+* URI and location — an entry has two addresses. The URI is the one the code works with: it identifies the entry
+uniquely across all storages and never changes its form (`file:///home/user/`, `bookmarks:///Main`). The location is
+the one the user sees and types, e.g. in a location bar: the text of the path in the syntax of the storage, a native
+path for a local disk (`C:\Users\user`, `/home/user`) and the scheme with the path for other storages
+(`bookmarks://Main`, `recent://`). Each storage converts between the two with its `LocationConverter`; the locations of
+different storages must not overlap, so that a typed text is recognized by one kind of storage only.
+* `OperationType` — every operation says whether it is `PRIMARY`, initiated by the user (open, save, rename), or
+`SECONDARY`, a step of internal machinery (copying a tree, resolving a link). It lets a listener, for example a
+"recently used" tracker, react only to what the user did.
+* `StorageListener` — gets the successful operations of a storage: list, create, update (a new name, index or target
+of a link), read, write, delete.
+* `StorageProvider` — tells which storages there are at the moment. Storages come and go (a removable drive is
+plugged in or taken out), so the provider, the refiner and the file chooser do not keep a list of storages: they ask the
+`StorageProvider` each time they need one. A client that works with only some of the storages gives a provider that
+returns just those; the interface has one method, so a lambda is enough.
+* `FileStorageRegistry` — keeps all the storages of an application: the system storages, the recent storage, the
+bookmark storage and the custom ones. `DefaultFileStorageRegistry` finds them through the `StorageService`s of the layer
+of its module and tells their roles by `StorageCategory`: a storage of the `RECENT` category must be a `RecentStorage`,
+one of the `BOOKMARK` category a `BookmarkStorage`, and there may be one of each. It follows the drives of the machine,
+so the system storages come and go with them, and notifies its listeners of every change. A `StorageProvider` over it is
+a method reference: `registry::getAllStorages`.
+* Links — a storage tells which links it can create with `getSupportedLinks` (`LinkType.SOFT`, `HARD`), creates
+them with `createLink` and changes the target of a soft link with `updateLinkTarget`. A storage whose entries have an
+order of their own (`isReorderSupported`) gives each entry its index and moves it with `reorder`.
+* `FileState` — every file is `PENDING`, `READY` or `FAILED`; a failed file tells why with `getFailure`, the class of
+the exception, such as `NoSuchStorageException` when no storage holds it. See [Two-Phase Loading](#storage-two-phase).
+* `RecentStorage` — the storage of the files the user worked with recently, see
+[Recent Storage](#storage-recent).
+* `BookmarkStorage` — the storage of the bookmarks of the user, see [Bookmark Storage](#storage-bookmark).
+* `PersistentStorage` — a storage that keeps its content in memory, such as the recent and the bookmark storages.
+The owner of the application decides where the content is kept, with `restore` and `save`, taking the storages from
+the registry.
+* Appearance of the storage itself — a storage is loaded dynamically, so only it knows its own icon, which it
+gives through its `StorageIconProvider`. A view paints it with a `StorageDecorator` (icon and style resolvers), and it
+is the component that decides whether a root is shown as its storage, with the storage decorator, or as a file, with
+the file decorator.
+
+### Two-Phase Loading <a name="storage-two-phase"></a>
+
+A directory is not always cheap to show. A local disk lists a directory in milliseconds, but a network storage may take
+seconds for a listing and more for every detail: the target of a link that lies in another storage, the type of a file
+found from its header, the size of a remote file. If a client waited for all of it, the user would stare at an empty
+list, and one slow file would hold the whole directory back.
+
+That is why loading is split into two phases:
+
+1. The first phase gets what is quick. `FileProvider` lists the directory on a background thread and completes only
+what costs almost nothing, for example the targets of the links of a storage that is not a network one. The client gets
+the files at once, sorts them and shows them. A file that still needs the second phase is *pending*
+(`FileState.PENDING`) and is shown provisionally, with a pending icon.
+2. The second phase gets the rest. `FileRefiner` refines the pending files in the background, a few at a time for
+every storage, and gives each file to the client as soon as it is refined, not when all of them are. A refinement
+is a `FileRefinement`: the refiner only prepares the change and never touches a file itself. The client applies it on
+the UI thread (`FileRefinement.apply()`), after which the file is ready or failed, its icon and style are resolved
+again, and the cells that show it follow its observable properties. So a slow file never delays the others, and the
+list becomes complete little by little while the user already works with it.
+
+Details that make it safe:
+
+* Who decides. Every file has a state, `StorageFile.getState()`: `PENDING`, `READY` or `FAILED`. A storage that
+can't tell everything about a file at once lists it as pending (a bookmark, an entry of the recent storage), and the
+provider makes pending what it leaves to the second phase (a file whose name is not enough for its type, a link of a
+network storage). Only the pending files are given to `refineFilesAsync`, and each of them becomes ready or failed. The
+other files are final after the first phase.
+* Threads. Every callback of the provider and the refiner runs on a background thread, and the end callback runs
+once. All changes of a shown file are made on the UI thread, which is what `apply()` is for.
+* Cancellation. Both return an `AsyncTask`. When the user navigates elsewhere, the client cancels the tasks it no
+longer needs, and nothing is given after the cancellation. `AsyncResult` tells how the operation ended: its
+`AsyncStatus` is `SUCCESS`, `FAILED` or `CANCELLED`.
+* Failures. A file that can't be completed is failed: `getFailure()` gives the class of the exception that tells
+why, such as `NoSuchFileException` for a broken link or `NoSuchStorageException` when no storage holds the file, so one
+broken file does not break the list and every view shows it the same way. A storage fails a file it already knows to
+be broken, and the provider and the refiner fail the files they can't complete. If the whole operation fails, for
+example the directory can't be listed, the `AsyncResult` of a failed operation carries the exception, so the client can
+tell the user the reason with `StorageErrors.describe`, which chooses the words by the type of the exception.
+* Sorting. Some sort keys are known only after the second phase, so `TwoPhaseSortPolicy` tells when to sort:
+`ON_REQUEST` (never automatically), `AFTER_FIRST_PHASE` (once, refined values are not known yet and such files go
+last; the default of `FileChooserDialog`), `AFTER_SECOND_PHASE` (once, the list does not move twice) or
+`AFTER_EACH_PHASE` (after both, the order may change when the values become known). A directory whose files are all
+final after the first phase is sorted at once whatever the policy is.
+* No state. The provider and the refiner keep no state of the operations, so one instance serves any number of lists
+at once.
+
+The default implementations, `DefaultFileProvider` and `DefaultFileRefiner`, work for any storage. The type of a
+regular file is resolved by `FileTypeResolver` from its name in the first phase, and from the start of its content in
+the second one if the name is not enough. Links of a network storage are left to the second phase, and the links of the
+others are resolved in the first one. A subclass completes the listed files by overriding `prepare`, and loads in its
+own way with `provideAsync`, which gives it the same background thread, cancellation and end as the provider has. The
+demo shows the whole process with a deliberately slow storage in the `SAVE_FILE_SLOW` dialog.
+
+The diagram shows how a directory gets onto the screen, from the listing to the final icon of a refined file. The
+view model owns the process, and the cells only show what the files carry.
+
+```mermaid
+sequenceDiagram
+    participant VM as ViewModel
+    participant P as FileProvider
+    participant R as FileRefiner
+    participant V as View
+    participant C as Cell
+    participant S as FileCellUpdater
+    participant D as FileDecorator
+    participant X as Icon and style resolvers
+
+    Note over VM,X: First phase
+    VM->>P: provideFilesAsync
+    Note right of P: background thread
+    Note right of P: what is left to the second phase is pending
+    P-->>VM: onProvided with the files
+    Note over VM,C: UI thread
+    VM->>V: setFiles
+    V->>C: the files are shown
+    C->>D: decorate file
+    D->>X: resolve icon and style, pending ones for a pending file
+    D-->>C: the file has a decoration
+    C->>S: observe the properties of the file
+    S-->>C: the update sets the icon and the style
+
+    Note over VM,X: Second phase
+    VM->>R: refineFilesAsync for the pending files
+    Note right of R: background thread, a few files at a time
+    R-->>VM: onRefined with a FileRefinement
+    Note over VM,C: UI thread
+    VM->>VM: refinement.apply makes the file ready or failed
+    VM-->>S: the values of the file change, such as a size or a type
+    S-->>C: the update sets the text
+    VM->>V: decorateSource with the refined files
+    V->>D: reset the refined files
+    Note right of D: the decorations of the files are dropped
+    D-->>S: the decoration of the file changes
+    Note right of S: the update ignores a decoration that is not complete
+    V->>D: decorate the files of the cells that exist in the virtual flow
+    D->>X: resolve icon and style by the new state
+    D-->>S: the decoration of the file becomes complete
+    S-->>C: the update sets the icon and the style
+```
+
+### Appearance <a name="storage-appearance"></a>
+
+A file has no decoration of its own: the view keeps the decorations, `IconStyleDecoration`, of the files it shows in its
+`FileDecorator`, in an observable map by file instance, so a file is never shared between views and a view drops its
+decorations (`reset`, `clear`) when it stops showing the files. A decoration is the icon and the style (the inline styles
+of the icon and of the texts) that are given to the file in one step, so a cell that shows it is told once. A root
+stands for its storage, so the decorator gives it the decoration of the storage instead of resolving it. They are
+resolved by two independent resolvers, `FileIconResolver` and `FileStyleResolver`, which are passed to the view and
+replaced when an application knows more kinds of files than the defaults. A resolver reads the state of the file: a
+pending file gets a pending icon, a failed one an error icon and a mask, which is how the pending icon becomes the real
+one.
+
+Decoration is lazy. A cell decorates a file only if its decoration is not complete (`FileDecorator`): it is absent, or
+it has no style, in which case the icon is kept and only the style is resolved again. So only the files that are shown
+are decorated, however many the directory has. When the decoration of a file becomes outdated (the second phase refined
+it, the theme changed, the file was marked), the view resets it and decorates again the files of the cells that exist in
+the virtual flow, while the other files wait until their cells show them. A theme or a mark changes only the style, so
+the view resets the style and keeps the icon. The default schemes of the themes are created on first use too, because
+the palette of a theme is created when it is first needed.
+
+A cell decorates the file it is about to show with the `FileDecorator` of its view, and owns a `FileCellUpdater`. The
+updater knows nothing about decoration or about what a cell shows: the cell gives it its update and, when it shows a
+file, the file and the observable values it is bound to as method references (`decorator::decorationValue`, and
+`StorageFile::sizeProperty` or the like if the cell shows a value). The updater takes the values for the file,
+runs the update for the file when it starts observing and whenever one of the values changes, and stops with
+`unobserve` when the cell becomes empty. The file is given to the updater and not read from the cell, because some
+cells set their item only at the end of `updateItem`. For the icon and the styles the update is
+`DecorationCellUtils.updateDecoration`, which ignores an outdated decoration that a reset leaves; a cell that shows a
+value adds its own `setText` to the update. The updater never calls the cell otherwise, so several cells of one row,
+one for each column, are each updated by the properties they observe, and the cell is not asked to show its file again.
+
+Whoever resets the decoration decorates the files again: the view walks the cells that exist in the virtual flow with
+`ColumnViewUtils.forEachItem` and `TableViewUtils.forEachItem` of the `material` module, which pass the item of each
+cell without touching the cell or creating one, and decorates every item. A cell that has left the viewport is empty
+and gets its item through `updateItem` when it returns, so it decorates the file itself. A control whose cells cannot
+be walked, such as the combo box of locations in `FileChooserDialog`, is decorated by the view directly.
+
+```mermaid
+classDiagram
+    class StorageFile
+    class FileProvider
+    class FileRefiner
+    class FileRefinement
+    class FileIconResolver
+    class FileStyleResolver
+    class IconStyleDecoration
+    class FileDecorator
+    class FileCellUpdater
+    class DecorationCellUtils
+    class ColumnViewUtils
+    class TableViewUtils
+    class ViewModel
+    class View
+    class Cell
+
+    ViewModel --> FileProvider : lists
+    ViewModel --> FileRefiner : refines
+    FileProvider ..> StorageFile : provides
+    FileRefiner ..> FileRefinement : creates
+    FileRefinement ..> StorageFile : changes on apply
+    View --> FileDecorator : creates and resets
+    View ..> ColumnViewUtils : walks the cells with
+    View ..> TableViewUtils : walks the cells with
+    FileDecorator o-- FileIconResolver
+    FileDecorator o-- FileStyleResolver
+    FileDecorator ..> IconStyleDecoration : creates
+    FileDecorator ..> StorageFile : writes the decoration
+    StorageFile o-- IconStyleDecoration
+    View *-- Cell
+    Cell --> FileDecorator : decorates with
+    Cell *-- FileCellUpdater
+    Cell ..> DecorationCellUtils : applies the decoration with
+    FileCellUpdater ..> StorageFile : observes the properties of
+```
+
+### Recent Storage <a name="storage-recent"></a>
+
+The recently used files are not a list kept by a component but a storage of its own, `RecentStorage`, which the registry
+gives with `getRecentStorage()`. Being a storage, it is shown and browsed with the same API and components as any other:
+the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it without
+knowing about recent files.
+
+* Structure. The root, `recent:///`, lists the recent directories and files as one flat list, the most recently used
+first; the storage holds no files of its own. It keeps up to 50 directories and 100 files; when there are more, the
+entry used least, by how often and how recently, is dropped, as its score decays within about 30 days unused.
+* Following. The storage knows no other storage: the registry reports the `PRIMARY` operations of the other storages
+to it with `onOperation`, so a visited file is recorded and a deleted one is dropped. The roots of the storages are not
+recorded. `remove` and `clear` take files off the list without deleting them; the other operations on the files go to
+the storages that hold them.
+* Loading. The storage lists its entries as pending; the second phase gets the real files, or fails an entry if the
+file or its storage is gone.
+* Persistence. It is a `PersistentStorage`: `restore` and `save` read and write an XML file.
+
+`DefaultRecentStorage` of the `storage-recent` module is contributed through a `StorageService`, so adding the module to
+an application is enough for the registry to find it, and the module exports nothing.
+
+### Bookmark Storage <a name="storage-bookmark"></a>
+
+The bookmarks are not a list kept by a component but a storage of its own, `BookmarkStorage`, which the registry gives
+with `getBookmarkStorage()`. Being a storage, it is shown, browsed and changed with the same API and components as any
+other: the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it
+without knowing about bookmarks, and every change reaches the listeners of the storage, so all the views follow it.
+
+* Structure. The root holds the groups as directories, and a group holds the bookmarks as soft links to directories
+of other storages: `bookmarks:///Group/Name`. A directory may be bookmarked in several groups, but only once in a group.
+The groups and the bookmarks keep the order the user gives them.
+* Operations. A group is created with `createDirectory`, a bookmark with `createLink`; both are renamed with
+`renameFile` and deleted with `delete`, a bookmark is retargeted with `updateLinkTarget`, moved to another group with
+`move` (to its end) and reordered with `reorder`. The operations on the content of files are not supported.
+* Loading. The storage knows no other storage, so it lists a bookmark as pending, with a virtual directory standing
+for its target; the second phase gets the real directory, or fails the bookmark if the directory or its storage is
+gone. A bookmark is entered like any link to a directory, in the storage that holds the target.
+* Persistence. It is a `PersistentStorage`: `restore` and `save` read and write an XML file, which the
+[BookmarksDialog](#storage-bookmarks-dialog) also imports and exports. A new storage has one empty group, `Main`, so a
+bookmark can be added at once.
+
+`DefaultBookmarkStorage` of the `storage-bookmark` module is contributed through a `StorageService`, so adding the
+module to an application is enough for the registry to find it, and the module exports nothing.
+
+### Custom Storage <a name="storage-custom"></a>
+
+To add a storage for another disk, extend `AbstractFileStorage` (the local storages extend `AbstractSystemFileStorage`),
+implement the listing and the operations, report them to the listeners, throw the specific exceptions
+(`NoSuchFileException`, `AccessDeniedException`), which `StorageErrors` turns into the words the user reads, and give
+the icon and style resolvers of the storage. Make slow things slow only where the client can wait for them: listing
+returns quickly, and what is expensive goes to the refiner. Then add the storage to the registry: either provide a
+`StorageService` in `module-info.java`, which the registry finds when it is created and which gives storages of the
+`CUSTOM` category, or call `registerCustomStorage` at the time of your own choosing and withdraw the storage with the
+`Registration` it returns. A storage of the `CUSTOM` category is accepted only if its root is not the root of another
+storage. A client that does not use the registry gives the storage to the file chooser dialog directly, through a
+`StorageProvider`.
+
 ## Storage Components <a name="storage-components"></a>
 
 In this section, the components of the `storage-ui` module are described. They work with the storage model (see
@@ -1083,54 +1522,6 @@ bookmark and shows the next one, and `Close` closes the dialog; when no bookmark
 The dialog extends `AbstractBookmarkDialog`, which it shares with [AddBookmarkDialog](#storage-add-bookmark-dialog): the
 fields of the group, the name and the URI with their checks, the params (`BookmarkDialogParams`) and the config
 (`BookmarkDialogConfig`); it adds the field of the bookmark above them.
-
-## DevTools Components <a name="devtools"></a>
-
-DevTools components are tools for inspecting and analyzing the application at two levels: the component tree and
-the JavaFX scene graph. They are primarily intended for developers building components on top of the platform.
-
-### DevToolsTabDock <a name="devtools-tab-dock"></a>
-
-This component is a container for `Tab` components and provides shared tab management mechanisms. It can be added to
-any layout, whether a simple layout or a docking layout.
-
-### ComponentTab <a name="devtools-component-tab"></a>
-
-This component allows exploring the tree of active components and inspecting their properties. In addition, it
-provides information about the class hierarchy of the selected component.
-
-### NodeTab <a name="devtools-node-tab"></a>
-
-NodeTab is an interactive inspector for the JavaFX scene graph. It allows developers to explore the node hierarchy,
-inspect JavaFX properties, and modify supported property values at runtime without restarting the application.
-The component also enables opening reference documentation (Javadoc) for both classes and their properties.
-
-When working with JavaFX properties, the right panel provides the ability to inspect property values and edit them
-using dedicated dialogs, which can be opened by right-clicking a `Property` in the panel.
-
-`ViewDialog` displays the full value of a property. This is particularly useful when the value is too long to fit
-within the property table.
-
-`TextEditorDialog`, `EnumEditorDialog`, and `InsetsEditorDialog` allow editing different types of properties.
-`TextEditorDialog` supports properties whose values can be represented as text (such as `Number`, `Boolean`, `String`,
-and similar types), `EnumEditorDialog` is intended for properties backed by enumerations, and `InsetsEditorDialog`
-is used for properties of type `Insets`.
-
-Being able to modify property values without restarting the application greatly simplifies debugging and makes it
-much easier to experiment with and determine the appropriate values for JavaFX node properties.
-
-### EventTab <a name="devtools-event-tab"></a>
-
-This component allows recording node events. It can operate with or without filters. Events can be filtered by
-selected component, message, event type, and other criteria.
-
-### StylesheetTab <a name="devtools-stylesheet-tab"></a>
-
-This component allows inspecting which stylesheets are applied to nodes within the scene.
-
-### EnvironmentTab <a name="devtools-environment-tab"></a>
-
-This component provides access to platform settings, system properties, and environment variables.
 
 ## Registries <a name="registries"></a>
 
@@ -1622,315 +2013,6 @@ components. Grouping by subject is a matter of taste, and two developers would p
 in common but their look, and scatters the texts of one feature.
 * Shared texts at the top. A text used in several packages has no package of its own, and putting it in one of them
 would make the others depend on a group that is not theirs.
-
-## FileStorage <a name="storage"></a>
-
-`FileStorage` is an abstraction layer over any disk. It gives one uniform API for listing, reading, writing, creating
-and renaming entries, no matter where they live: the local file system, an FTP server, a cloud drive, an archive or a
-virtual tree. Entries are addressed by `URI`, every storage has its own root URI, and everything above the layer works
-with `StorageFile` and never with `java.nio.file.Path` or any other technology-specific type.
-
-* Optional. The storage modules are not a part of the minimal set of dependencies. An application that does not
-work with files, or works with them in its own way, does not need them, and no component outside the storage modules
-depends on them.
-* Complete. The layer is not a minimal abstraction to be filled in by the application, but a ready API for a file
-manager: listing, reading, writing, creating, renaming, deleting and moving entries, links, two-phase loading, the
-registry of the storages of the machine, recently used files, the personal directories of the user and the appearance
-of files and storages. Ready storages work out of the box: adding `storage-system` and `storage-recent` to an
-application is enough for the registry to find the local disks and the recent files, and adding `storage-bookmark`, the
-bookmarks.
-* Extensible. Every part is an interface with a default implementation, so an application can add its own storages
-(see [Custom Storage](#storage-custom)), replace the loading of files, or the icons and styles they are shown with.
-* Growing. Storages for other disks, such as FTP and cloud drives, are planned to be implemented in ShellFX as well.
-
-The [FileChooserDialog](#storage-file-chooser) and the [DirectoryChooserDialog](#storage-directory-chooser) are built on
-the layer, which is why a dialog can show Google Drive or an FTP server as easily as the local disk.
-
-### Core Concepts <a name="storage-concepts"></a>
-
-* `FileStorage` — a source of entries. `FileStorageType` (`BASE`, `HDD`, `SSD`, `REMOVABLE`, `FLOPPY`, `OPTICAL`,
-`NETWORK`, `VIRTUAL`) tells the client what to expect from it, for example that a network storage is slow. A storage
-follows the EAFP principle: it performs the operation at once and investigates only if it failed, so a successful
-operation costs one request. A storage is either a volume or the whole device. A device with a partition table (a hard
-disk, an SSD, a USB flash drive, a memory card) is split into volumes, and every volume is a storage of its own. A
-device with a removable medium and no partitions (a floppy disk, an optical drive, a tape) has exactly one volume, so
-the device itself is the storage: it stays when the medium is taken out or replaced, and only what it contains changes.
-The reader of the API should never assume that one disk means one storage, nor that one storage means one disk. A
-storage carries an `id` that the operating system keeps for the volume across reboots; the system storages take it from
-the drive found by DriveKit. It is a part of `equals`, so a provider can tell the volume found again from another one.
-* `StorageFile` — an entry of a storage. Its structural kind is `FileEntryType`: `DIRECTORY`, `FILE`, `LINK` (a
-symbolic link, or a junction on Windows) or `OTHER` (a socket, a pipe, a device). A link is a kind of its own and is
-never treated as a directory, so code that walks a tree does not leave it by accident. Where a link leads is described
-by `EntryLink`: the URI it states, the URI at the end of the whole chain and, once it is known, the target file. The
-target may lie in another storage.
-* URI and location — an entry has two addresses. The URI is the one the code works with: it identifies the entry
-uniquely across all storages and never changes its form (`file:///home/user/`, `bookmarks:///Main`). The location is
-the one the user sees and types, e.g. in a location bar: the text of the path in the syntax of the storage, a native
-path for a local disk (`C:\Users\user`, `/home/user`) and the scheme with the path for other storages
-(`bookmarks://Main`, `recent://`). Each storage converts between the two with its `LocationConverter`; the locations of
-different storages must not overlap, so that a typed text is recognized by one kind of storage only.
-* `OperationType` — every operation says whether it is `PRIMARY`, initiated by the user (open, save, rename), or
-`SECONDARY`, a step of internal machinery (copying a tree, resolving a link). It lets a listener, for example a
-"recently used" tracker, react only to what the user did.
-* `StorageListener` — gets the successful operations of a storage: list, create, update (a new name, index or target
-of a link), read, write, delete.
-* `StorageProvider` — tells which storages there are at the moment. Storages come and go (a removable drive is
-plugged in or taken out), so the provider, the refiner and the file chooser do not keep a list of storages: they ask the
-`StorageProvider` each time they need one. A client that works with only some of the storages gives a provider that
-returns just those; the interface has one method, so a lambda is enough.
-* `FileStorageRegistry` — keeps all the storages of an application: the system storages, the recent storage, the
-bookmark storage and the custom ones. `DefaultFileStorageRegistry` finds them through the `StorageService`s of the layer
-of its module and tells their roles by `StorageCategory`: a storage of the `RECENT` category must be a `RecentStorage`,
-one of the `BOOKMARK` category a `BookmarkStorage`, and there may be one of each. It follows the drives of the machine,
-so the system storages come and go with them, and notifies its listeners of every change. A `StorageProvider` over it is
-a method reference: `registry::getAllStorages`.
-* Links — a storage tells which links it can create with `getSupportedLinks` (`LinkType.SOFT`, `HARD`), creates
-them with `createLink` and changes the target of a soft link with `updateLinkTarget`. A storage whose entries have an
-order of their own (`isReorderSupported`) gives each entry its index and moves it with `reorder`.
-* `FileState` — every file is `PENDING`, `READY` or `FAILED`; a failed file tells why with `getFailure`, the class of
-the exception, such as `NoSuchStorageException` when no storage holds it. See [Two-Phase Loading](#storage-two-phase).
-* `RecentStorage` — the storage of the files the user worked with recently, see
-[Recent Storage](#storage-recent).
-* `BookmarkStorage` — the storage of the bookmarks of the user, see [Bookmark Storage](#storage-bookmark).
-* `PersistentStorage` — a storage that keeps its content in memory, such as the recent and the bookmark storages.
-The owner of the application decides where the content is kept, with `restore` and `save`, taking the storages from
-the registry.
-* Appearance of the storage itself — a storage is loaded dynamically, so only it knows its own icon, which it
-gives through its `StorageIconProvider`. A view paints it with a `StorageDecorator` (icon and style resolvers), and it
-is the component that decides whether a root is shown as its storage, with the storage decorator, or as a file, with
-the file decorator.
-
-### Two-Phase Loading <a name="storage-two-phase"></a>
-
-A directory is not always cheap to show. A local disk lists a directory in milliseconds, but a network storage may take
-seconds for a listing and more for every detail: the target of a link that lies in another storage, the type of a file
-found from its header, the size of a remote file. If a client waited for all of it, the user would stare at an empty
-list, and one slow file would hold the whole directory back.
-
-That is why loading is split into two phases:
-
-1. The first phase gets what is quick. `FileProvider` lists the directory on a background thread and completes only
-what costs almost nothing, for example the targets of the links of a storage that is not a network one. The client gets
-the files at once, sorts them and shows them. A file that still needs the second phase is *pending*
-(`FileState.PENDING`) and is shown provisionally, with a pending icon.
-2. The second phase gets the rest. `FileRefiner` refines the pending files in the background, a few at a time for
-every storage, and gives each file to the client as soon as it is refined, not when all of them are. A refinement
-is a `FileRefinement`: the refiner only prepares the change and never touches a file itself. The client applies it on
-the UI thread (`FileRefinement.apply()`), after which the file is ready or failed, its icon and style are resolved
-again, and the cells that show it follow its observable properties. So a slow file never delays the others, and the
-list becomes complete little by little while the user already works with it.
-
-Details that make it safe:
-
-* Who decides. Every file has a state, `StorageFile.getState()`: `PENDING`, `READY` or `FAILED`. A storage that
-can't tell everything about a file at once lists it as pending (a bookmark, an entry of the recent storage), and the
-provider makes pending what it leaves to the second phase (a file whose name is not enough for its type, a link of a
-network storage). Only the pending files are given to `refineFilesAsync`, and each of them becomes ready or failed. The
-other files are final after the first phase.
-* Threads. Every callback of the provider and the refiner runs on a background thread, and the end callback runs
-once. All changes of a shown file are made on the UI thread, which is what `apply()` is for.
-* Cancellation. Both return an `AsyncTask`. When the user navigates elsewhere, the client cancels the tasks it no
-longer needs, and nothing is given after the cancellation. `AsyncResult` tells how the operation ended: its
-`AsyncStatus` is `SUCCESS`, `FAILED` or `CANCELLED`.
-* Failures. A file that can't be completed is failed: `getFailure()` gives the class of the exception that tells
-why, such as `NoSuchFileException` for a broken link or `NoSuchStorageException` when no storage holds the file, so one
-broken file does not break the list and every view shows it the same way. A storage fails a file it already knows to
-be broken, and the provider and the refiner fail the files they can't complete. If the whole operation fails, for
-example the directory can't be listed, the `AsyncResult` of a failed operation carries the exception, so the client can
-tell the user the reason with `StorageErrors.describe`, which chooses the words by the type of the exception.
-* Sorting. Some sort keys are known only after the second phase, so `TwoPhaseSortPolicy` tells when to sort:
-`ON_REQUEST` (never automatically), `AFTER_FIRST_PHASE` (once, refined values are not known yet and such files go
-last; the default of `FileChooserDialog`), `AFTER_SECOND_PHASE` (once, the list does not move twice) or
-`AFTER_EACH_PHASE` (after both, the order may change when the values become known). A directory whose files are all
-final after the first phase is sorted at once whatever the policy is.
-* No state. The provider and the refiner keep no state of the operations, so one instance serves any number of lists
-at once.
-
-The default implementations, `DefaultFileProvider` and `DefaultFileRefiner`, work for any storage. The type of a
-regular file is resolved by `FileTypeResolver` from its name in the first phase, and from the start of its content in
-the second one if the name is not enough. Links of a network storage are left to the second phase, and the links of the
-others are resolved in the first one. A subclass completes the listed files by overriding `prepare`, and loads in its
-own way with `provideAsync`, which gives it the same background thread, cancellation and end as the provider has. The
-demo shows the whole process with a deliberately slow storage in the `SAVE_FILE_SLOW` dialog.
-
-The diagram shows how a directory gets onto the screen, from the listing to the final icon of a refined file. The
-view model owns the process, and the cells only show what the files carry.
-
-```mermaid
-sequenceDiagram
-    participant VM as ViewModel
-    participant P as FileProvider
-    participant R as FileRefiner
-    participant V as View
-    participant C as Cell
-    participant S as FileCellUpdater
-    participant D as FileDecorator
-    participant X as Icon and style resolvers
-
-    Note over VM,X: First phase
-    VM->>P: provideFilesAsync
-    Note right of P: background thread
-    Note right of P: what is left to the second phase is pending
-    P-->>VM: onProvided with the files
-    Note over VM,C: UI thread
-    VM->>V: setFiles
-    V->>C: the files are shown
-    C->>D: decorate file
-    D->>X: resolve icon and style, pending ones for a pending file
-    D-->>C: the file has a decoration
-    C->>S: observe the properties of the file
-    S-->>C: the update sets the icon and the style
-
-    Note over VM,X: Second phase
-    VM->>R: refineFilesAsync for the pending files
-    Note right of R: background thread, a few files at a time
-    R-->>VM: onRefined with a FileRefinement
-    Note over VM,C: UI thread
-    VM->>VM: refinement.apply makes the file ready or failed
-    VM-->>S: the values of the file change, such as a size or a type
-    S-->>C: the update sets the text
-    VM->>V: decorateSource with the refined files
-    V->>D: reset the refined files
-    Note right of D: the decorations of the files are dropped
-    D-->>S: the decoration of the file changes
-    Note right of S: the update ignores a decoration that is not complete
-    V->>D: decorate the files of the cells that exist in the virtual flow
-    D->>X: resolve icon and style by the new state
-    D-->>S: the decoration of the file becomes complete
-    S-->>C: the update sets the icon and the style
-```
-
-### Appearance <a name="storage-appearance"></a>
-
-A file has no decoration of its own: the view keeps the decorations, `IconStyleDecoration`, of the files it shows in its
-`FileDecorator`, in an observable map by file instance, so a file is never shared between views and a view drops its
-decorations (`reset`, `clear`) when it stops showing the files. A decoration is the icon and the style (the inline styles
-of the icon and of the texts) that are given to the file in one step, so a cell that shows it is told once. A root
-stands for its storage, so the decorator gives it the decoration of the storage instead of resolving it. They are
-resolved by two independent resolvers, `FileIconResolver` and `FileStyleResolver`, which are passed to the view and
-replaced when an application knows more kinds of files than the defaults. A resolver reads the state of the file: a
-pending file gets a pending icon, a failed one an error icon and a mask, which is how the pending icon becomes the real
-one.
-
-Decoration is lazy. A cell decorates a file only if its decoration is not complete (`FileDecorator`): it is absent, or
-it has no style, in which case the icon is kept and only the style is resolved again. So only the files that are shown
-are decorated, however many the directory has. When the decoration of a file becomes outdated (the second phase refined
-it, the theme changed, the file was marked), the view resets it and decorates again the files of the cells that exist in
-the virtual flow, while the other files wait until their cells show them. A theme or a mark changes only the style, so
-the view resets the style and keeps the icon. The default schemes of the themes are created on first use too, because
-the palette of a theme is created when it is first needed.
-
-A cell decorates the file it is about to show with the `FileDecorator` of its view, and owns a `FileCellUpdater`. The
-updater knows nothing about decoration or about what a cell shows: the cell gives it its update and, when it shows a
-file, the file and the observable values it is bound to as method references (`decorator::decorationValue`, and
-`StorageFile::sizeProperty` or the like if the cell shows a value). The updater takes the values for the file,
-runs the update for the file when it starts observing and whenever one of the values changes, and stops with
-`unobserve` when the cell becomes empty. The file is given to the updater and not read from the cell, because some
-cells set their item only at the end of `updateItem`. For the icon and the styles the update is
-`DecorationCellUtils.updateDecoration`, which ignores an outdated decoration that a reset leaves; a cell that shows a
-value adds its own `setText` to the update. The updater never calls the cell otherwise, so several cells of one row,
-one for each column, are each updated by the properties they observe, and the cell is not asked to show its file again.
-
-Whoever resets the decoration decorates the files again: the view walks the cells that exist in the virtual flow with
-`ColumnViewUtils.forEachItem` and `TableViewUtils.forEachItem` of the `material` module, which pass the item of each
-cell without touching the cell or creating one, and decorates every item. A cell that has left the viewport is empty
-and gets its item through `updateItem` when it returns, so it decorates the file itself. A control whose cells cannot
-be walked, such as the combo box of locations in `FileChooserDialog`, is decorated by the view directly.
-
-```mermaid
-classDiagram
-    class StorageFile
-    class FileProvider
-    class FileRefiner
-    class FileRefinement
-    class FileIconResolver
-    class FileStyleResolver
-    class IconStyleDecoration
-    class FileDecorator
-    class FileCellUpdater
-    class DecorationCellUtils
-    class ColumnViewUtils
-    class TableViewUtils
-    class ViewModel
-    class View
-    class Cell
-
-    ViewModel --> FileProvider : lists
-    ViewModel --> FileRefiner : refines
-    FileProvider ..> StorageFile : provides
-    FileRefiner ..> FileRefinement : creates
-    FileRefinement ..> StorageFile : changes on apply
-    View --> FileDecorator : creates and resets
-    View ..> ColumnViewUtils : walks the cells with
-    View ..> TableViewUtils : walks the cells with
-    FileDecorator o-- FileIconResolver
-    FileDecorator o-- FileStyleResolver
-    FileDecorator ..> IconStyleDecoration : creates
-    FileDecorator ..> StorageFile : writes the decoration
-    StorageFile o-- IconStyleDecoration
-    View *-- Cell
-    Cell --> FileDecorator : decorates with
-    Cell *-- FileCellUpdater
-    Cell ..> DecorationCellUtils : applies the decoration with
-    FileCellUpdater ..> StorageFile : observes the properties of
-```
-
-### Recent Storage <a name="storage-recent"></a>
-
-The recently used files are not a list kept by a component but a storage of its own, `RecentStorage`, which the registry
-gives with `getRecentStorage()`. Being a storage, it is shown and browsed with the same API and components as any other:
-the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it without
-knowing about recent files.
-
-* Structure. The root, `recent:///`, lists the recent directories and files as one flat list, the most recently used
-first; the storage holds no files of its own. It keeps up to 50 directories and 100 files; when there are more, the
-entry used least, by how often and how recently, is dropped, as its score decays within about 30 days unused.
-* Following. The storage knows no other storage: the registry reports the `PRIMARY` operations of the other storages
-to it with `onOperation`, so a visited file is recorded and a deleted one is dropped. The roots of the storages are not
-recorded. `remove` and `clear` take files off the list without deleting them; the other operations on the files go to
-the storages that hold them.
-* Loading. The storage lists its entries as pending; the second phase gets the real files, or fails an entry if the
-file or its storage is gone.
-* Persistence. It is a `PersistentStorage`: `restore` and `save` read and write an XML file.
-
-`DefaultRecentStorage` of the `storage-recent` module is contributed through a `StorageService`, so adding the module to
-an application is enough for the registry to find it, and the module exports nothing.
-
-### Bookmark Storage <a name="storage-bookmark"></a>
-
-The bookmarks are not a list kept by a component but a storage of its own, `BookmarkStorage`, which the registry gives
-with `getBookmarkStorage()`. Being a storage, it is shown, browsed and changed with the same API and components as any
-other: the [LocationBar](#storage-location-bar), the [PlacesArea](#storage-places-area) and the chooser dialogs show it
-without knowing about bookmarks, and every change reaches the listeners of the storage, so all the views follow it.
-
-* Structure. The root holds the groups as directories, and a group holds the bookmarks as soft links to directories
-of other storages: `bookmarks:///Group/Name`. A directory may be bookmarked in several groups, but only once in a group.
-The groups and the bookmarks keep the order the user gives them.
-* Operations. A group is created with `createDirectory`, a bookmark with `createLink`; both are renamed with
-`renameFile` and deleted with `delete`, a bookmark is retargeted with `updateLinkTarget`, moved to another group with
-`move` (to its end) and reordered with `reorder`. The operations on the content of files are not supported.
-* Loading. The storage knows no other storage, so it lists a bookmark as pending, with a virtual directory standing
-for its target; the second phase gets the real directory, or fails the bookmark if the directory or its storage is
-gone. A bookmark is entered like any link to a directory, in the storage that holds the target.
-* Persistence. It is a `PersistentStorage`: `restore` and `save` read and write an XML file, which the
-[BookmarksDialog](#storage-bookmarks-dialog) also imports and exports. A new storage has one empty group, `Main`, so a
-bookmark can be added at once.
-
-`DefaultBookmarkStorage` of the `storage-bookmark` module is contributed through a `StorageService`, so adding the
-module to an application is enough for the registry to find it, and the module exports nothing.
-
-### Custom Storage <a name="storage-custom"></a>
-
-To add a storage for another disk, extend `AbstractFileStorage` (the local storages extend `AbstractSystemFileStorage`),
-implement the listing and the operations, report them to the listeners, throw the specific exceptions
-(`NoSuchFileException`, `AccessDeniedException`), which `StorageErrors` turns into the words the user reads, and give
-the icon and style resolvers of the storage. Make slow things slow only where the client can wait for them: listing
-returns quickly, and what is expensive goes to the refiner. Then add the storage to the registry: either provide a
-`StorageService` in `module-info.java`, which the registry finds when it is created and which gives storages of the
-`CUSTOM` category, or call `registerCustomStorage` at the time of your own choosing and withdraw the storage with the
-`Registration` it returns. A storage of the `CUSTOM` category is accepted only if its root is not the root of another
-storage. A client that does not use the registry gives the storage to the file chooser dialog directly, through a
-`StorageProvider`.
 
 ## Naming Convention <a name="naming-convention"></a>
 
