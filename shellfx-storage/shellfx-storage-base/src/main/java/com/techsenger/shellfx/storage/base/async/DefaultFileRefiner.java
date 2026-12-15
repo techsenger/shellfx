@@ -27,7 +27,7 @@ import com.techsenger.shellfx.storage.base.NoSuchStorageException;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.RecentStorage;
 import com.techsenger.shellfx.storage.base.StorageFile;
-import com.techsenger.shellfx.storage.base.StorageProvider;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
@@ -60,16 +60,16 @@ public class DefaultFileRefiner implements FileRefiner {
 
     private static final int HEADER_SIZE = 2048;
 
-    private final StorageProvider storageProvider;
+    private final FileStorageRegistry storageRegistry;
 
     /**
      * Creates a refiner.
      *
-     * @param storageProvider tells the storages the targets of the links may lie in; it is asked each time they are
+     * @param storageRegistry tells the storages the targets of the links may lie in; it is asked each time they are
      *     needed
      */
-    public DefaultFileRefiner(StorageProvider storageProvider) {
-        this.storageProvider = storageProvider;
+    public DefaultFileRefiner(FileStorageRegistry storageRegistry) {
+        this.storageRegistry = storageRegistry;
     }
 
     @Override
@@ -121,19 +121,19 @@ public class DefaultFileRefiner implements FileRefiner {
             actions.add(() -> FileTypeResolver.apply(file, resolution));
         }
         if (file.isLink()) {
-            var target = LinkUtils.getTarget(storageProvider.getStorages(), file);
+            var target = LinkUtils.getTarget(storageRegistry.getAllStorages(), file);
             actions.add(() -> LinkUtils.setTarget(file, target));
         }
         return () -> actions.forEach(Runnable::run);
     }
 
     /**
-     * Returns the provider of the storages the refiner works with.
+     * Returns the registry of the storages the refiner works with.
      *
-     * @return the storage provider, never {@code null}
+     * @return the storage registry, never {@code null}
      */
-    protected StorageProvider getStorageProvider() {
-        return storageProvider;
+    protected FileStorageRegistry getStorageRegistry() {
+        return storageRegistry;
     }
 
     private FileTypeResolver.Resolution readType(StorageFile file) {
@@ -178,7 +178,7 @@ public class DefaultFileRefiner implements FileRefiner {
      */
     private Runnable refineRecentEntry(RecentStorage recent, StorageFile entry) throws IOException {
         var uri = entry.getUri();
-        var storage = FileStorageUtils.findByUri(storageProvider.getStorages(), uri)
+        var storage = FileStorageUtils.findByUri(storageRegistry.getAllStorages(), uri)
                 .filter(found -> found != recent)
                 .orElseThrow(() -> new NoSuchStorageException(uri.toString()));
         StorageFile real;
@@ -192,7 +192,7 @@ public class DefaultFileRefiner implements FileRefiner {
         @Nullable Class<? extends IOException> linkFailure = null;
         if (LinkUtils.isUnresolved(real)) {
             try {
-                target = LinkUtils.getTarget(storageProvider.getStorages(), real);
+                target = LinkUtils.getTarget(storageRegistry.getAllStorages(), real);
             } catch (IOException ex) {
                 linkFailure = ex.getClass();
             }

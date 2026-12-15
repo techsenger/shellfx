@@ -54,7 +54,6 @@ import com.techsenger.shellfx.dialogs.text.TextsDialogConfig;
 import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.material.button.ResultButtonName;
 import com.techsenger.shellfx.storage.base.BookmarkStorage;
-import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.LinkType;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.UriUtils;
@@ -337,13 +336,12 @@ public class DialogsDialogViewModel<C extends DialogsDialogComposer> extends Abs
      */
     private void showDemoFileChooserDialog() {
         var demoStorage = new DemoFileStorage();
-        List<FileStorage> demoStorages = List.of(demoStorage);
         var config = configManager.getOrCreateConfig(ChooserDialogConfig.class, ChooserDialogConfig::new);
         unregisterDemoStorage();
         this.demoStorageRegistration = storageRegistry.registerCustomStorage(demoStorage);
         var params = new FileChooserDialogParams(config, selectedWindowType.get(), getParams().getContextAccess(),
                 storageRegistry, FileChooserType.SAVE_AS);
-        params.setFileRefiner(new DemoFileRefiner(demoStorages));
+        params.setFileRefiner(new DemoFileRefiner(storageRegistry));
         params.setTwoPhaseSortPolicy(TwoPhaseSortPolicy.AFTER_EACH_PHASE);
         // the demo storage is a network one, so the dialog does not pick it as the local default
         params.setDirectory(demoStorage.getUri());

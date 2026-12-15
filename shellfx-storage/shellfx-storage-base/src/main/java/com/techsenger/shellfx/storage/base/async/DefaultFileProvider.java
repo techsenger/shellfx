@@ -23,7 +23,7 @@ import com.techsenger.shellfx.storage.base.FileStorageType;
 import com.techsenger.shellfx.storage.base.FileTypeResolver;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
-import com.techsenger.shellfx.storage.base.StorageProvider;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -63,20 +63,20 @@ public class DefaultFileProvider implements FileProvider {
 
     private static final Logger logger = LoggerFactory.getLogger(DefaultFileProvider.class);
 
-    private final StorageProvider storageProvider;
+    private final FileStorageRegistry storageRegistry;
 
     /**
      * Creates a provider that finds the targets of the links that end in another storage.
      *
-     * @param storageProvider tells the storages a link may end in; it is asked each time they are needed
+     * @param storageRegistry tells the storages a link may end in; it is asked each time they are needed
      */
-    public DefaultFileProvider(StorageProvider storageProvider) {
-        this.storageProvider = storageProvider;
+    public DefaultFileProvider(FileStorageRegistry storageRegistry) {
+        this.storageRegistry = storageRegistry;
     }
 
     @Override
-    public StorageProvider getStorageProvider() {
-        return storageProvider;
+    public FileStorageRegistry getStorageRegistry() {
+        return storageRegistry;
     }
 
     @Override
@@ -123,7 +123,7 @@ public class DefaultFileProvider implements FileProvider {
     public AsyncTask provideRootsAsync(Consumer<List<StorageFile>> onProvided, Consumer<AsyncResult> onFinished) {
         return provideAsync("roots", () -> {
             List<StorageFile> roots = new ArrayList<>();
-            for (FileStorage storage : storageProvider.getStorages()) {
+            for (FileStorage storage : storageRegistry.getAllStorages()) {
                 var root = storage.getRoot();
                 assemble(storage, root);
                 roots.add(root);
@@ -162,7 +162,7 @@ public class DefaultFileProvider implements FileProvider {
                 defaultFile.setState(FileState.PENDING);
             } else {
                 try {
-                    LinkUtils.setTarget(file, LinkUtils.getTarget(storageProvider.getStorages(), file));
+                    LinkUtils.setTarget(file, LinkUtils.getTarget(storageRegistry.getAllStorages(), file));
                 } catch (IOException ex) {
                     defaultFile.setFailed(ex.getClass());
                 }

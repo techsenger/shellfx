@@ -47,7 +47,6 @@ import com.techsenger.shellfx.storage.base.FileStorageUtils;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageListener;
-import com.techsenger.shellfx.storage.base.StorageProvider;
 import com.techsenger.shellfx.storage.base.UriUtils;
 import com.techsenger.shellfx.storage.base.async.AsyncResult;
 import com.techsenger.shellfx.storage.base.async.AsyncStatus;
@@ -113,8 +112,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     private static final Logger logger = LoggerFactory.getLogger(AbstractChooserDialogViewModel.class);
 
     private final FileStorageRegistry storageRegistry;
-
-    private final StorageProvider storageProvider;
 
     /**
      * The groups of places of the application, in the order they are shown.
@@ -235,12 +232,11 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     public AbstractChooserDialogViewModel(ChooserDialogParams params) {
         super(params);
         this.storageRegistry = params.getStorageRegistry();
-        this.storageProvider = storageRegistry::getAllStorages;
         var paramsProvider = params.getFileProvider();
-        this.fileProvider = paramsProvider != null ? paramsProvider : createDefaultFileProvider(storageProvider);
+        this.fileProvider = paramsProvider != null ? paramsProvider : createDefaultFileProvider(storageRegistry);
         this.twoPhaseSortPolicy = params.getTwoPhaseSortPolicy();
         var paramsRefiner = params.getFileRefiner();
-        this.fileRefiner = paramsRefiner != null ? paramsRefiner : createDefaultFileRefiner(storageProvider);
+        this.fileRefiner = paramsRefiner != null ? paramsRefiner : createDefaultFileRefiner(storageRegistry);
         this.customGroups = List.copyOf(params.getCustomGroups());
         fileComparator.addListener((obs, oldV, newV) -> this.sortComparator = Comparators.directoryFirst(newV));
         selectedFileIndex.addListener((obs, oldV, newV) -> this.file.set(computeFile()));
@@ -446,7 +442,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         var navigated = false;
         var initialDir = getParams().getDirectory();
         if (initialDir != null) {
-            var initialStorage = FileStorageUtils.findByUri(storageProvider.getStorages(), initialDir);
+            var initialStorage = FileStorageUtils.findByUri(storageRegistry.getAllStorages(), initialDir);
             if (initialStorage.isPresent()) {
                 navigateTo(initialStorage.get(), initialDir, null, this::pushHistory);
                 navigated = true;
@@ -664,12 +660,12 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         }
     }
 
-    protected FileProvider createDefaultFileProvider(StorageProvider storageProvider) {
-        return new DefaultFileProvider(storageProvider);
+    protected FileProvider createDefaultFileProvider(FileStorageRegistry storageRegistry) {
+        return new DefaultFileProvider(storageRegistry);
     }
 
-    protected FileRefiner createDefaultFileRefiner(StorageProvider storageProvider) {
-        return new DefaultFileRefiner(storageProvider);
+    protected FileRefiner createDefaultFileRefiner(FileStorageRegistry storageRegistry) {
+        return new DefaultFileRefiner(storageRegistry);
     }
 
     /**
@@ -760,7 +756,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         var composer = getComposer();
         this.bookmarkSupport = new BookmarkSupport(composer, storageRegistry, getParams().getContextAccess(),
                 getWindowType());
-        composer.showLocationBar(new LocationBarParams(storageProvider, settings));
+        composer.showLocationBar(new LocationBarParams(settings, storageRegistry));
         var locationBar = composer.getLocationBarPort();
         locationBar.setShowStorageIcon(false);
         locationBar.directoryProperty().addListener((ov, oldV, newV) -> onDirectoryRequested(newV));
@@ -842,7 +838,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         if (storage.refersToStorage(uri)) {
             return storage;
         }
-        return FileStorageUtils.findByUri(storageProvider.getStorages(), uri)
+        return FileStorageUtils.findByUri(storageRegistry.getAllStorages(), uri)
                 .filter(found -> found != storage)
                 .orElse(storage);
     }
@@ -880,7 +876,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     private void listDefaultDirectory(long token) {
-        var home = FileStorageUtils.getHome(storageProvider.getStorages());
+        var home = FileStorageUtils.getHome(storageRegistry.getAllStorages());
         if (home.isPresent()) {
             listDirectory(home.get(), null, token, failure -> listMainDirectory(token), this::pushHistory);
         } else {
@@ -889,7 +885,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     private void listMainDirectory(long token) {
-        var main = FileStorageUtils.getMain(storageProvider.getStorages());
+        var main = FileStorageUtils.getMain(storageRegistry.getAllStorages());
         tasks.add(fileProvider.provideRootAsync(main,
                 root -> {
                     UiExecutor.execute(() -> {
@@ -1084,7 +1080,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         if (uri == null) {
             return;
         }
-        var storage = FileStorageUtils.findByUri(storageProvider.getStorages(), uri);
+        var storage = FileStorageUtils.findByUri(storageRegistry.getAllStorages(), uri);
         if (storage.isEmpty()) {
             showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.STORAGE_NOT_AVAILABLE)
                     .formatted(describe(uri)));

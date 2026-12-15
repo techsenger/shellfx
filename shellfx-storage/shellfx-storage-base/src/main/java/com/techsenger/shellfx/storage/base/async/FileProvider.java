@@ -19,7 +19,7 @@ package com.techsenger.shellfx.storage.base.async;
 import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
-import com.techsenger.shellfx.storage.base.StorageProvider;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.net.URI;
 import java.util.List;
 import java.util.function.Consumer;
@@ -44,12 +44,12 @@ import java.util.function.Consumer;
 public interface FileProvider {
 
     /**
-     * Returns the provider of the storages the files of this provider come from, and where the target of a link may
+     * Returns the registry of the storages the files of this provider come from, and where the target of a link may
      * lie.
      *
-     * @return the storage provider, never {@code null}
+     * @return the storage registry, never {@code null}
      */
-    StorageProvider getStorageProvider();
+    FileStorageRegistry getStorageRegistry();
 
     /**
      * Provides a directory: lists it. The files that need the second phase are marked by the client, see
@@ -107,7 +107,7 @@ public interface FileProvider {
     /**
      * Provides the root directories of all the storages of this provider.
      *
-     * @param onProvided called with the roots in the order of the storages of {@link #getStorageProvider()}, which
+     * @param onProvided called with the roots in the order of the storages of {@link #getStorageRegistry()}, which
      *     belong to the caller
      * @param onFinished called with {@code SUCCESS} after the roots, or with {@code FAILED} if any of them can't be
      *     read

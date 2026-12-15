@@ -1121,16 +1121,13 @@ different storages must not overlap, so that a typed text is recognized by one k
 "recently used" tracker, react only to what the user did.
 * `StorageListener` — gets the successful operations of a storage: list, create, update (a new name, index or target
 of a link), read, write, delete.
-* `StorageProvider` — tells which storages there are at the moment. Storages come and go (a removable drive is
-plugged in or taken out), so the provider, the refiner and the file chooser do not keep a list of storages: they ask the
-`StorageProvider` each time they need one. A client that works with only some of the storages gives a provider that
-returns just those; the interface has one method, so a lambda is enough.
 * `FileStorageRegistry` — keeps all the storages of an application: the system storages, the recent storage, the
 bookmark storage and the custom ones. `DefaultFileStorageRegistry` finds them through the `StorageService`s of the layer
 of its module and tells their roles by `StorageCategory`: a storage of the `RECENT` category must be a `RecentStorage`,
 one of the `BOOKMARK` category a `BookmarkStorage`, and there may be one of each. It follows the drives of the machine,
-so the system storages come and go with them, and notifies its listeners of every change. A `StorageProvider` over it is
-a method reference: `registry::getAllStorages`.
+so the system storages come and go with them (a removable drive is plugged in or taken out), and notifies its
+listeners of every change. The file provider, the refiner and the file chooser keep no list of storages: they ask the
+registry for `getAllStorages` each time they need one.
 * Links — a storage tells which links it can create with `getSupportedLinks` (`LinkType.SOFT`, `HARD`), creates
 them with `createLink` and changes the target of a soft link with `updateLinkTarget`. A storage whose entries have an
 order of their own (`isReorderSupported`) gives each entry its index and moves it with `reorder`.
@@ -1376,8 +1373,7 @@ returns quickly, and what is expensive goes to the refiner. Then add the storage
 `StorageService` in `module-info.java`, which the registry finds when it is created and which gives storages of the
 `CUSTOM` category, or call `registerCustomStorage` at the time of your own choosing and withdraw the storage with the
 `Registration` it returns. A storage of the `CUSTOM` category is accepted only if its root is not the root of another
-storage. A client that does not use the registry gives the storage to the file chooser dialog directly, through a
-`StorageProvider`.
+storage.
 
 ## Storage Components <a name="storage-components"></a>
 

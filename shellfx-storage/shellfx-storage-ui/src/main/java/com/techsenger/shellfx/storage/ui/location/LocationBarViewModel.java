@@ -27,7 +27,7 @@ import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FormatException;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
-import com.techsenger.shellfx.storage.base.StorageProvider;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Comparator;
@@ -85,7 +85,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
         return found.getFile(foundUri, OperationType.SECONDARY);
     }
 
-    private final StorageProvider storageProvider;
+    private final FileStorageRegistry storageRegistry;
 
     private final ShellSettings settings;
 
@@ -120,7 +120,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
 
     public LocationBarViewModel(LocationBarParams params) {
         super(params);
-        this.storageProvider = params.getStorageProvider();
+        this.storageRegistry = params.getStorageRegistry();
         this.settings = params.getSettings();
     }
 
@@ -300,7 +300,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
         }
         Thread.startVirtualThread(() -> {
             try {
-                var file = findLocationFile(storageProvider.getStorages(), location);
+                var file = findLocationFile(storageRegistry.getAllStorages(), location);
                 UiExecutor.execute(() -> setDirectory(file));
             } catch (FormatException | IOException ex) {
                 logger.error("{} Failed to navigate to entered location {}", getDescriptor().getLogPrefix(),
@@ -340,7 +340,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
         if (segment.isRoot()) {
             requestedPopupAnchor = segment;
             Thread.startVirtualThread(() -> {
-                var roots = storageProvider.getStorages().stream().map(storage -> storage.getRoot()).toList();
+                var roots = storageRegistry.getAllStorages().stream().map(storage -> storage.getRoot()).toList();
                 UiExecutor.execute(() -> {
                     if (!Objects.equals(this.requestedPopupAnchor, segment)) {
                         return;

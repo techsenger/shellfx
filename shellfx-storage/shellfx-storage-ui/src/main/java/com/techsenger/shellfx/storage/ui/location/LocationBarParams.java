@@ -18,7 +18,7 @@ package com.techsenger.shellfx.storage.ui.location;
 
 import com.techsenger.shellfx.core.area.AreaParams;
 import com.techsenger.shellfx.core.settings.ShellSettings;
-import com.techsenger.shellfx.storage.base.StorageProvider;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 
 /**
  *
@@ -26,21 +26,21 @@ import com.techsenger.shellfx.storage.base.StorageProvider;
  */
 public class LocationBarParams extends AreaParams {
 
-    private final StorageProvider storageProvider;
-
     private final ShellSettings settings;
 
-    public LocationBarParams(StorageProvider storageProvider, ShellSettings settings) {
-        super(null);
-        this.storageProvider = storageProvider;
-        this.settings = settings;
-    }
+    private final FileStorageRegistry storageRegistry;
 
-    public StorageProvider getStorageProvider() {
-        return storageProvider;
+    public LocationBarParams(ShellSettings settings, FileStorageRegistry storageRegistry) {
+        super(null);
+        this.settings = settings;
+        this.storageRegistry = storageRegistry;
     }
 
     public ShellSettings getSettings() {
         return settings;
+    }
+
+    public FileStorageRegistry getStorageRegistry() {
+        return storageRegistry;
     }
 }
