@@ -29,15 +29,17 @@ import java.util.function.Consumer;
  */
 public class DemoPopupViewModel<C extends PopupComposer> extends AbstractPopupViewModel<C> {
 
-    private final BundleRegistry bundleRegistry;
-
     public DemoPopupViewModel(DemoPopupParams params) {
         super(params);
-        this.bundleRegistry = params.getBundleRegistry();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
+        return getParams().getContextAccess().getBundleRegistry();
+    }
+
+    @Override
+    protected DemoPopupParams getParams() {
+        return (DemoPopupParams) super.getParams();
     }
 
     @Override

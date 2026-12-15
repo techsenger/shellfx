@@ -108,7 +108,7 @@ public final class StorageComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static FileChooserDialogView<?> createFileChooserDialog(ShellContext context,
+    public static FileChooserDialogView<?> createFileChooserDialog(StorageShellContext context,
             FileChooserDialogParams params) {
         var viewModel = new FileChooserDialogViewModel<>(params);
         var view = new FileChooserDialogView<>(viewModel, context);
@@ -126,7 +126,7 @@ public final class StorageComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static FileChooserDialogView<?> createFileChooserDialog(ShellContext context,
+    public static FileChooserDialogView<?> createFileChooserDialog(StorageShellContext context,
             FileIconResolver fileIconResolver, FileStyleResolver fileStyleResolver, FileChooserDialogParams params) {
         var viewModel = new FileChooserDialogViewModel<>(params);
         var view = new FileChooserDialogView<>(viewModel, context, fileIconResolver, fileStyleResolver);
@@ -141,7 +141,7 @@ public final class StorageComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static DirectoryChooserDialogView<?> createDirectoryChooserDialog(ShellContext context,
+    public static DirectoryChooserDialogView<?> createDirectoryChooserDialog(StorageShellContext context,
             DirectoryChooserDialogParams params) {
         var viewModel = new DirectoryChooserDialogViewModel<>(params);
         var view = new DirectoryChooserDialogView<>(viewModel, context);
@@ -159,7 +159,7 @@ public final class StorageComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static DirectoryChooserDialogView<?> createDirectoryChooserDialog(ShellContext context,
+    public static DirectoryChooserDialogView<?> createDirectoryChooserDialog(StorageShellContext context,
             FileIconResolver fileIconResolver, FileStyleResolver fileStyleResolver,
             DirectoryChooserDialogParams params) {
         var viewModel = new DirectoryChooserDialogViewModel<>(params);
@@ -175,7 +175,7 @@ public final class StorageComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static BookmarksDialogView<?> createBookmarksDialog(ShellContext context,
+    public static BookmarksDialogView<?> createBookmarksDialog(StorageShellContext context,
             BookmarksDialogParams params) {
         var viewModel = new BookmarksDialogViewModel<>(params);
         var view = new BookmarksDialogView<>(viewModel, context);

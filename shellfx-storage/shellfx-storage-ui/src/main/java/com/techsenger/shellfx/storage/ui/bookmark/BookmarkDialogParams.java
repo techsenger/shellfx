@@ -16,12 +16,10 @@
 
 package com.techsenger.shellfx.storage.ui.bookmark;
 
-import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
-import com.techsenger.shellfx.storage.base.BookmarkStorage;
 import com.techsenger.shellfx.storage.base.StorageFile;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 import java.util.Objects;
 
 /**
@@ -31,41 +29,32 @@ import java.util.Objects;
  */
 public class BookmarkDialogParams extends DialogParams {
 
-    private final BundleRegistry bundleRegistry;
-
-    private final BookmarkStorage storage;
-
     private final StorageFile directory;
 
     /**
      * Creates params.
      *
      * @param config the config of the dialog
+     * @param contextAccess the access to the context of the shell, whose registry has the bookmark storage the
+     *     dialog works with
      * @param windowType the type of the window of the dialog
-     * @param settings the settings of the shell
-     * @param storage the storage of the bookmarks
      * @param directory the directory whose bookmark is added or whose bookmarks are edited; to edit them, it must have
      *     at least one
      */
-    public BookmarkDialogParams(BookmarkDialogConfig config, WindowType windowType, ShellSettings settings,
-            BundleRegistry bundleRegistry, BookmarkStorage storage, StorageFile directory) {
-        super(config, windowType, settings);
-        this.bundleRegistry = bundleRegistry;
-        this.storage = storage;
+    public BookmarkDialogParams(BookmarkDialogConfig config, StorageShellContextAccess contextAccess,
+            WindowType windowType, StorageFile directory) {
+        super(config, contextAccess, windowType);
         this.directory = directory;
     }
 
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
+    @Override
+    public StorageShellContextAccess getContextAccess() {
+        return (StorageShellContextAccess) super.getContextAccess();
     }
 
     @Override
     public BookmarkDialogConfig getConfig() {
         return (BookmarkDialogConfig) super.getConfig();
-    }
-
-    public BookmarkStorage getStorage() {
-        return storage;
     }
 
     public StorageFile getDirectory() {
@@ -75,9 +64,7 @@ public class BookmarkDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
-        Objects.requireNonNull(storage);
         Objects.requireNonNull(directory);
     }
 }

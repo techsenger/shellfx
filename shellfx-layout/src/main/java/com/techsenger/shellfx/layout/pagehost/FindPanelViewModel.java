@@ -26,11 +26,8 @@ import java.util.concurrent.CompletableFuture;
  */
 public class FindPanelViewModel<C extends ChildComposer> extends AbstractFindViewModel<C, PageFindResult> {
 
-    private final FindPageHostPort pageHost;
-
     public FindPanelViewModel(FindPanelParams params) {
         super(params);
-        this.pageHost = params.getPageHost();
     }
 
     @Override
@@ -40,11 +37,11 @@ public class FindPanelViewModel<C extends ChildComposer> extends AbstractFindVie
 
     @Override
     protected CompletableFuture<PageFindResult> onFind() {
-        return pageHost.onFind(getEditedFindText());
+        return getParams().getPageHost().onFind(getEditedFindText());
     }
 
     @Override
     protected void onFindCleared() {
-        pageHost.onFindCleared();
+        getParams().getPageHost().onFindCleared();
     }
 }

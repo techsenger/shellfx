@@ -19,6 +19,7 @@ package com.techsenger.shellfx.devtools.stylesheet;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.connectorfx.scenegraph.Element;
 import com.techsenger.connectorfx.scenegraph.WindowProperties;
+import com.techsenger.shellfx.devtools.DevToolsTabDockPort;
 import static com.techsenger.connectorfx.scenegraph.WindowProperties.WindowType.ALERT;
 import static com.techsenger.connectorfx.scenegraph.WindowProperties.WindowType.MODAL;
 import static com.techsenger.connectorfx.scenegraph.WindowProperties.WindowType.POPUP;
@@ -27,7 +28,6 @@ import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
-import com.techsenger.shellfx.devtools.DevToolsTabDockPort;
 import com.techsenger.shellfx.devtools.ElementUtils;
 import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.devtools.shared.ToolBarAwarePort;
@@ -80,11 +80,8 @@ public class StylesheetTabViewModel<C extends StylesheetTabComposer> extends Abs
 
     private final ObservableList<StylesheetItem> items = FXCollections.unmodifiableObservableList(modifiableItems);
 
-    private final DevToolsTabDockPort tabDock;
-
     public StylesheetTabViewModel(StylesheetTabParams params) {
         super(params);
-        this.tabDock = params.getTabDock();
     }
 
     @Override
@@ -144,19 +141,21 @@ public class StylesheetTabViewModel<C extends StylesheetTabComposer> extends Abs
     }
 
     protected void onStylesheetSelected(StylesheetItem s) {
+        var selector = getTabDock().getSelector();
         if (s.type() == StylesheetItemType.APPLICATION || s.type() == StylesheetItemType.STYLESHEET) {
             return;
         }
         if (s.node() != null) {
-            this.tabDock.getSelector().selectNode(tabDock.getSelector().getSelectedWindowUid(), s.node());
+            selector.selectNode(selector.getSelectedWindowUid(), s.node());
         } else {
-            this.tabDock.getSelector().selectWindow(tabDock.getSelector().getSelectedWindowUid());
+            selector.selectWindow(selector.getSelectedWindowUid());
         }
     }
 
     protected FindResult rebuildTree() {
-        var connector = this.tabDock.getConnector();
-        var entry = connector.getStyledElements(tabDock.getSelector().getSelectedWindowUid());
+        var selector = getTabDock().getSelector();
+        var connector = getTabDock().getConnector();
+        var entry = connector.getStyledElements(selector.getSelectedWindowUid());
         Matcher matcher = getComposer().getToolBarPort().createFindMatcher();
 
         List<StylesheetItem> items = new ArrayList<>();
@@ -164,7 +163,7 @@ public class StylesheetTabViewModel<C extends StylesheetTabComposer> extends Abs
                 "Application [" + connector.getUserAgentStylesheet() + "]", true, null);
         items.add(item);
         item = new StylesheetItem(StylesheetItemType.WINDOW,
-                formatWindowType(tabDock.getSelector().getSelectedWindowUid(), entry.getKey()), true, null);
+                formatWindowType(selector.getSelectedWindowUid(), entry.getKey()), true, null);
         items.add(item);
 
         var found = 0;
@@ -223,5 +222,9 @@ public class StylesheetTabViewModel<C extends StylesheetTabComposer> extends Abs
             }
         }
         return item;
+    }
+
+    private DevToolsTabDockPort getTabDock() {
+        return getParams().getTabDock();
     }
 }

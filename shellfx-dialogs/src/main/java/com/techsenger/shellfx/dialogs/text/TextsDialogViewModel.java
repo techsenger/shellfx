@@ -38,7 +38,7 @@ public class TextsDialogViewModel<C extends WindowComposer> extends AbstractText
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override

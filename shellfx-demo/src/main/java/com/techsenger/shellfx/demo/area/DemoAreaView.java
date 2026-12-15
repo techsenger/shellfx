@@ -82,8 +82,7 @@ public class DemoAreaView<VM extends DemoAreaViewModel<?>> extends AbstractAreaV
 
         @Override
         public PopupPort openDemoPopup(OverlayScope scope) {
-            var params = new DemoPopupParams(null, WindowType.NESTED, shell.getContext().getSettings(),
-                    shell.getContext().getBundleRegistry());
+            var params = new DemoPopupParams(null, shell.getContext(), WindowType.NESTED);
             var popupView = DemoComponentFactory.createDemoPopup(shell.getContext().getStylesheetRegistry(), params);
             if (scope == OverlayScope.WINDOW) {
                 shell.getComposer().addPopup(popupView, EdgeAnchors.topRight(20, 20));

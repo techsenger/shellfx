@@ -17,12 +17,10 @@
 package com.techsenger.shellfx.dialogs.namevalue;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogConfig;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
-import java.util.Objects;
 
 /**
  *
@@ -30,21 +28,7 @@ import java.util.Objects;
  */
 public class NameValueDialogParams extends DialogParams {
 
-    private final BundleRegistry bundleRegistry;
-
-    public NameValueDialogParams(@Nullable DialogConfig config, WindowType type, ShellSettings settings,
-            BundleRegistry bundleRegistry) {
-        super(config, type, settings);
-        this.bundleRegistry = bundleRegistry;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
-    }
-
-    @Override
-    public void validate() {
-        super.validate();
-        Objects.requireNonNull(bundleRegistry);
+    public NameValueDialogParams(@Nullable DialogConfig config, ShellContextAccess contextAccess, WindowType type) {
+        super(config, contextAccess, type);
     }
 }

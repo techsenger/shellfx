@@ -30,11 +30,8 @@ import java.util.function.Consumer;
  */
 public class DevToolsWindowViewModel<C extends WindowComposer> extends AbstractFrameWindowViewModel<C> {
 
-    private final ConfigManager configManager;
-
     public DevToolsWindowViewModel(DevToolsWindowParams params) {
         super(params);
-        this.configManager = params.getConfigManager();
     }
 
     @Override
@@ -48,7 +45,7 @@ public class DevToolsWindowViewModel<C extends WindowComposer> extends AbstractF
     }
 
     public ConfigManager getConfigManager() {
-        return configManager;
+        return getParams().getContextAccess().getConfigManager();
     }
 
     @Override

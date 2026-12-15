@@ -93,8 +93,8 @@ public class DevToolsItemHandler extends AbstractItemHandler {
         var connector = new LocalConnector(shell.getWindow(), null);
         var config = context.getConfigManager().getOrCreateConfig(DevToolsTabDockConfig.class,
                 DevToolsTabDockConfig::new);
-        var params = new DevToolsTabDockParams(config, context.getBundleRegistry(), DevToolsHostType.SPLIT_SPACE,
-                context.getSettings(), connector, shell.getWindow().hashCode());
+        var params = new DevToolsTabDockParams(config, context, DevToolsHostType.SPLIT_SPACE, connector,
+                shell.getWindow().hashCode());
         return DevToolsComponentFactory.createDevToolsTabDock(shell, resolveDialogContainer(), params);
     }
 
@@ -102,7 +102,7 @@ public class DevToolsItemHandler extends AbstractItemHandler {
         var context = getComponent().getContext();
         var config = context.getConfigManager().getOrCreateConfig(DevToolsWindowConfig.class,
                 DevToolsWindowConfig::new);
-        var params = new DevToolsWindowParams(config, context.getSettings(), context.getConfigManager());
+        var params = new DevToolsWindowParams(config, context);
         return DevToolsComponentFactory.createDevToolsWindow(getComponent(), params);
     }
 

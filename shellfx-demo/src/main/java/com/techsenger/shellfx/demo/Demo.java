@@ -22,7 +22,6 @@ import com.techsenger.fontjars.jetbrainsmono.JetBrainsMono;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.registrar.RegistrarManager;
 import com.techsenger.shellfx.base.registries.BundleRegistry;
-import com.techsenger.shellfx.core.DefaultShellContext;
 import com.techsenger.shellfx.core.DefaultShellParams;
 import com.techsenger.shellfx.core.DefaultShellView;
 import com.techsenger.shellfx.core.DefaultShellViewModel;
@@ -32,6 +31,7 @@ import com.techsenger.shellfx.core.area.AreaView;
 import com.techsenger.shellfx.core.config.ConfigData;
 import com.techsenger.shellfx.core.config.DefaultConfigManager;
 import com.techsenger.shellfx.core.window.AbstractWindowView;
+import com.techsenger.shellfx.storage.ui.DefaultStorageShellContext;
 import static com.techsenger.shellfx.demo.ApplicationType.BROWSER;
 import static com.techsenger.shellfx.demo.ApplicationType.IDE;
 import static com.techsenger.shellfx.demo.ApplicationType.MDI;
@@ -197,8 +197,9 @@ public class Demo extends Application {
     }
 
     private ShellView<?> createShell(ApplicationType appType) {
-        var context = new DefaultShellContext(DemoSettings.createSettings(), new DefaultConfigManager(new ConfigData()),
-                getHostServices());
+        var storageRegistry = new DefaultFileStorageRegistry();
+        var context = new DefaultStorageShellContext(DemoSettings.createSettings(),
+                new DefaultConfigManager(new ConfigData()), getHostServices(), storageRegistry);
         // the texts must be registered before any component that shows them is created
         new RegistrarManager(List.of(
                 new SharedBundleRegistrar(context.getBundleRegistry()),
@@ -245,14 +246,13 @@ public class Demo extends Application {
         }
 
         // adding menu; register() itself is a no-op for STYLES_ONLY, since no branch there matches it
-        var storageRegistry = new DefaultFileStorageRegistry();
         var registrarManager = new RegistrarManager(List.of(
                 new ShellSlotRegistrar(shellView),
                 new PlacesAreaSlotRegistrar(context.getSlotRegistry()),
                 new ChooserDialogSlotRegistrar(context.getSlotRegistry()),
-                new ShellControlRegistrar(appType, shellView, storageRegistry),
-                new PlacesAreaControlRegistrar(context, storageRegistry),
-                new ChooserDialogControlRegistrar(context.getControlRegistry(), storageRegistry)));
+                new ShellControlRegistrar(appType, shellView, context),
+                new PlacesAreaControlRegistrar(context),
+                new ChooserDialogControlRegistrar(context)));
         registrarManager.registerAll();
 
         shellView.upgradeMenuBar();

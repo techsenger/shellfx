@@ -17,7 +17,7 @@
 package com.techsenger.shellfx.core.popup;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.window.WindowParams;
 import com.techsenger.shellfx.core.window.WindowType;
 
@@ -28,8 +28,8 @@ import com.techsenger.shellfx.core.window.WindowType;
  */
 public class PopupParams extends WindowParams {
 
-    public PopupParams(@Nullable PopupConfig config, WindowType type, ShellSettings settings) {
-        super(config, type, settings);
+    public PopupParams(@Nullable PopupConfig config, ShellContextAccess contextAccess, WindowType type) {
+        super(config, contextAccess, type);
     }
 
     @Override

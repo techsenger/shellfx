@@ -52,7 +52,7 @@ public class SettingsDialogViewModel<C extends WindowComposer> extends AbstractD
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -104,10 +104,11 @@ public class SettingsDialogViewModel<C extends WindowComposer> extends AbstractD
     @Override
     protected void postInitialize() {
         super.postInitialize();
+        var settings = getSettings();
         setTitle(I18nUtils.getText(getBundleRegistry(), DemoBundle.Settings.TITLE));
         setIcon(new PlainFontIcon(0xF08BB));
         setResizable(false);
-        var appearance = getSettings().getAppearance();
+        var appearance = settings.getAppearance();
         setSelectedTheme(appearance.getTheme());
         setSelectedDensity(appearance.getDensity());
         setRightButtons(SettingsDialogButtons.CANCEL, SettingsDialogButtons.OK);
@@ -116,7 +117,7 @@ public class SettingsDialogViewModel<C extends WindowComposer> extends AbstractD
             if (buttonName == SettingsDialogButtons.OK) {
                 appearance.setTheme(selectedTheme.get());
                 appearance.setDensity(selectedDensity.get());
-                getSettings().notifyListeners();
+                settings.notifyListeners();
             }
             closeSafely();
         });

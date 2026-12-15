@@ -25,16 +25,13 @@ import javafx.geometry.Side;
  */
 public class SideBarViewModel<C extends SideBarComposer> extends AbstractAreaViewModel<C> implements SideBarPort {
 
-    private final Side side;
-
     public SideBarViewModel(SideBarParams params) {
         super(params);
-        this.side = params.getSide();
     }
 
     @Override
     public Side getSide() {
-        return side;
+        return getParams().getSide();
     }
 
     @Override

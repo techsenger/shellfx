@@ -17,9 +17,8 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.window.WindowType;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 import java.util.Objects;
 
 /**
@@ -37,14 +36,14 @@ public class FileChooserDialogParams extends ChooserDialogParams {
      * Creates the parameters.
      *
      * @param config the config of the dialog
+     * @param contextAccess the access to the context of the shell, whose registry holds the storages the user can
+     *     choose files from and that the places list
      * @param windowType the type of the window
-     * @param contextAccess the access to the context of the shell
-     * @param storageRegistry the registry of the storages the user can choose files from and that the places list
      * @param chooserType the type of the chooser
      */
-    public FileChooserDialogParams(ChooserDialogConfig config, WindowType windowType, ShellContextAccess contextAccess,
-            FileStorageRegistry storageRegistry, FileChooserType chooserType) {
-        super(config, windowType, contextAccess, storageRegistry);
+    public FileChooserDialogParams(ChooserDialogConfig config, StorageShellContextAccess contextAccess,
+            WindowType windowType, FileChooserType chooserType) {
+        super(config, contextAccess, windowType);
         this.chooserType = chooserType;
     }
 
@@ -57,6 +56,7 @@ public class FileChooserDialogParams extends ChooserDialogParams {
     }
 
     public void setFileName(@Nullable String fileName) {
+        checkNotValidated();
         this.fileName = fileName;
     }
 

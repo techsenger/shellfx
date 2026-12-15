@@ -17,12 +17,10 @@
 package com.techsenger.shellfx.demo.dialogs;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogConfig;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.window.WindowType;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
-import java.util.Objects;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 
 /**
  *
@@ -30,29 +28,12 @@ import java.util.Objects;
  */
 public class DialogsDialogParams extends DialogParams {
 
-    private final ShellContextAccess contextAccess;
-
-    private final FileStorageRegistry storageRegistry;
-
-    public DialogsDialogParams(@Nullable DialogConfig config, ShellContextAccess contextAccess,
-            FileStorageRegistry storageRegistry) {
-        super(config, WindowType.NESTED, contextAccess.getSettings());
-        this.contextAccess = contextAccess;
-        this.storageRegistry = storageRegistry;
-    }
-
-    public ShellContextAccess getContextAccess() {
-        return contextAccess;
-    }
-
-    public FileStorageRegistry getStorageRegistry() {
-        return storageRegistry;
+    public DialogsDialogParams(@Nullable DialogConfig config, StorageShellContextAccess contextAccess) {
+        super(config, contextAccess, WindowType.NESTED);
     }
 
     @Override
-    public void validate() {
-        super.validate();
-        Objects.requireNonNull(contextAccess);
-        Objects.requireNonNull(storageRegistry);
+    public StorageShellContextAccess getContextAccess() {
+        return (StorageShellContextAccess) super.getContextAccess();
     }
 }

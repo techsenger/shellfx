@@ -31,11 +31,8 @@ public abstract class AbstractPageViewModel<C extends ChildComposer> extends Abs
 
     private final ReadOnlyBooleanWrapper selected = new ReadOnlyBooleanWrapper();
 
-    private final PageItem item;
-
     public AbstractPageViewModel(PageParams params) {
         super(params);
-        this.item = params.getItem();
     }
 
     @Override
@@ -55,7 +52,7 @@ public abstract class AbstractPageViewModel<C extends ChildComposer> extends Abs
 
     @Override
     public PageItem getItem() {
-        return item;
+        return getParams().getItem();
     }
 
     @Override

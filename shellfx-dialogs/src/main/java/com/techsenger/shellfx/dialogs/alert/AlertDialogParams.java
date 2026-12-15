@@ -16,9 +16,8 @@
 
 package com.techsenger.shellfx.dialogs.alert;
 
-import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import java.util.Objects;
 
@@ -28,19 +27,11 @@ import java.util.Objects;
  */
 public class AlertDialogParams extends DialogParams {
 
-    private final BundleRegistry bundleRegistry;
-
     private final AlertDialogType dialogType;
 
-    public AlertDialogParams(WindowType type, ShellSettings settings, BundleRegistry bundleRegistry,
-            AlertDialogType dialogType) {
-        super(null, type, settings);
-        this.bundleRegistry = bundleRegistry;
+    public AlertDialogParams(ShellContextAccess contextAccess, WindowType type, AlertDialogType dialogType) {
+        super(null, contextAccess, type);
         this.dialogType = dialogType;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
     }
 
     public AlertDialogType getDialogType() {
@@ -50,7 +41,6 @@ public class AlertDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(dialogType);
     }
 }

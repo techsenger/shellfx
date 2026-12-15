@@ -57,10 +57,6 @@ import javafx.stage.Screen;
 public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> extends AbstractDialogViewModel<C>
         implements ColorChooserDialogPort {
 
-    private final Color oldColor;
-
-    private final @Unmodifiable List<ColorModel> models;
-
     private final ReadOnlyObjectWrapper<ColorModel> model = new ReadOnlyObjectWrapper<>();
 
     private final ObservableSource<ColorModel> modelSource = new SimpleObservableSource<>();
@@ -79,10 +75,8 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
 
     public ColorChooserDialogViewModel(ColorChooserDialogParams params) {
         super(params);
-        this.oldColor = params.getOldColor();
-        this.models = params.getModels();
         var initialModel = findInitialModel(params.getConfig().getModel());
-        var initialColor = ColorModelUtils.toModelColor(oldColor, initialModel);
+        var initialColor = ColorModelUtils.toModelColor(getOldColor(), initialModel);
         initialModel.setValues(initialColor.getValues());
         this.model.set(initialModel);
         this.alpha.set(initialColor.getAlpha());
@@ -95,7 +89,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
             newV.setSrgb(oldV.getSrgb());
         }));
         this.fixedChannel.addListener((ov, oldV, newV) -> update());
-        for (var colorModel : models) {
+        for (var colorModel : getModels()) {
             for (var channel : colorModel.getChannels()) {
                 channel.valueProperty().addListener((ov, oldV, newV) -> update());
             }
@@ -104,7 +98,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -130,7 +124,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     @Override
     @RequestSetter
     public void setColor(ModelColor color) {
-        models.stream().filter((colorModel) -> colorModel.getName().equals(color.getModelName())).findFirst()
+        getModels().stream().filter((colorModel) -> colorModel.getName().equals(color.getModelName())).findFirst()
                 .ifPresent((colorModel) -> change(() -> {
                     setModel(colorModel);
                     colorModel.setValues(color.getValues());
@@ -145,12 +139,12 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
 
     @Override
     public Color getOldColor() {
-        return oldColor;
+        return getParams().getOldColor();
     }
 
     @Override
     public @Unmodifiable List<ColorModel> getModels() {
-        return models;
+        return getParams().getModels();
     }
 
     @Override
@@ -354,10 +348,9 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
      * @param screen the screen whose snapshot the eyedropper shows at the start
      */
     protected void onPickReady(Screen screen) {
-        var eyedropperConfig = getParams().getConfigManager()
+        var eyedropperConfig = getParams().getContextAccess().getConfigManager()
                 .getOrCreateConfig(ColorEyedropperDialogConfig.class, ColorEyedropperDialogConfig::new);
-        var params = new ColorEyedropperDialogParams(eyedropperConfig, getWindowType(), getSettings(),
-                getBundleRegistry());
+        var params = new ColorEyedropperDialogParams(eyedropperConfig, getParams().getContextAccess(), getWindowType());
         var eyedropper = getComposer().openEyedropperDialog(params);
         eyedropper.setScreen(screen);
         eyedropper.setOnResult((name) -> finishPick(eyedropper,
@@ -402,8 +395,9 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
     @Override
     protected void observeStateForConfig() {
         super.observeStateForConfig();
-        ConfigUtils.observe(model, getConfig(), (config, colorModel) -> config.setModel(colorModel.getName()));
-        ConfigUtils.observe(fixedChannel, getConfig(), (config, index) -> {
+        var dialogConfig = getConfig();
+        ConfigUtils.observe(model, dialogConfig, (config, colorModel) -> config.setModel(colorModel.getName()));
+        ConfigUtils.observe(fixedChannel, dialogConfig, (config, index) -> {
             if (index.intValue() >= 0) {
                 config.getChannelIndexesByModel().put(getModel().getName(), index.intValue());
             }
@@ -446,6 +440,7 @@ public class ColorChooserDialogViewModel<C extends ColorChooserDialogComposer> e
      * Returns the model of the given name, or the first model if the dialog has no such model.
      */
     private ColorModel findInitialModel(ColorModelName name) {
+        var models = getModels();
         return models.stream().filter((colorModel) -> colorModel.getName().equals(name)).findFirst()
                 .orElse(models.get(0));
     }

@@ -17,8 +17,7 @@
 package com.techsenger.shellfx.devtools;
 
 import com.techsenger.connectorfx.Connector;
-import com.techsenger.shellfx.base.registries.BundleRegistry;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.layout.tabhost.TabHostParams;
 import java.util.Objects;
 
@@ -30,17 +29,17 @@ public class DevToolsTabDockParams extends TabHostParams {
 
     private final DevToolsHostType hostType;
 
-    private final ShellSettings settings;
+    private final ShellContextAccess contextAccess;
 
     private final Connector connector;
 
     private final int shellWindowUid;
 
-    public DevToolsTabDockParams(DevToolsTabDockConfig config, BundleRegistry bundleRegistry, DevToolsHostType hostType,
-            ShellSettings settings, Connector connector, int shellWindowUid) {
-        super(config, bundleRegistry);
+    public DevToolsTabDockParams(DevToolsTabDockConfig config, ShellContextAccess contextAccess,
+            DevToolsHostType hostType, Connector connector, int shellWindowUid) {
+        super(config, contextAccess.getBundleRegistry());
         this.hostType = hostType;
-        this.settings = settings;
+        this.contextAccess = contextAccess;
         this.connector = connector;
         this.shellWindowUid = shellWindowUid;
     }
@@ -49,8 +48,8 @@ public class DevToolsTabDockParams extends TabHostParams {
         return hostType;
     }
 
-    public ShellSettings getSettings() {
-        return settings;
+    public ShellContextAccess getContextAccess() {
+        return contextAccess;
     }
 
     public Connector getConnector() {
@@ -70,7 +69,7 @@ public class DevToolsTabDockParams extends TabHostParams {
     public void validate() {
         super.validate();
         Objects.requireNonNull(hostType);
-        Objects.requireNonNull(settings);
+        Objects.requireNonNull(contextAccess);
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(connector);
     }

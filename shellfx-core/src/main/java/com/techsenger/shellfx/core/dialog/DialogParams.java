@@ -17,7 +17,7 @@
 package com.techsenger.shellfx.core.dialog;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.window.FrameWindowParams;
 import com.techsenger.shellfx.core.window.WindowType;
 
@@ -31,23 +31,24 @@ public class DialogParams extends FrameWindowParams {
      * Creates the parameters of a modal dialog.
      *
      * @param config the config of the dialog, or {@code null} for none
+     * @param contextAccess the access to the context of the shell
      * @param type the type of the dialog window
-     * @param settings the settings of the shell
      */
-    public DialogParams(@Nullable DialogConfig config, WindowType type, ShellSettings settings) {
-        this(config, type, settings, true);
+    public DialogParams(@Nullable DialogConfig config, ShellContextAccess contextAccess, WindowType type) {
+        this(config, contextAccess, type, true);
     }
 
     /**
      * Creates the parameters of a dialog that is modal or not, as given.
      *
      * @param config the config of the dialog, or {@code null} for none
+     * @param contextAccess the access to the context of the shell
      * @param type the type of the dialog window
-     * @param settings the settings of the shell
      * @param modal whether the dialog blocks the window that owns it while it is visible
      */
-    public DialogParams(@Nullable DialogConfig config, WindowType type, ShellSettings settings, boolean modal) {
-        super(config, type, settings, modal);
+    public DialogParams(@Nullable DialogConfig config, ShellContextAccess contextAccess, WindowType type,
+            boolean modal) {
+        super(config, contextAccess, type, modal);
     }
 
     @Override

@@ -51,8 +51,8 @@ public class DevToolsWindowView<VM extends DevToolsWindowViewModel<?>> extends A
             var connector = new LocalConnector(shell.getWindow(), null);
             var configManager = getViewModel().getConfigManager();
             var config = configManager.getOrCreateConfig(DevToolsTabDockConfig.class, DevToolsTabDockConfig::new);
-            var params = new DevToolsTabDockParams(config, context.getBundleRegistry(), DevToolsHostType.WINDOW,
-                    context.getSettings(), connector, shell.getWindow().hashCode());
+            var params = new DevToolsTabDockParams(config, context, DevToolsHostType.WINDOW, connector,
+                    shell.getWindow().hashCode());
             return DevToolsComponentFactory.createDevToolsTabDock(shell, null, params);
         }
 

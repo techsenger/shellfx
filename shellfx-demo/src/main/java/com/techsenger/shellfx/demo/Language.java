@@ -20,85 +20,86 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * The languages the demo can be run in, in the alphabetical order of their English names, which are also their texts.
+ * The languages the demo can be run in, in the alphabetical order of their English names; the text of a language is
+ * its own name written by hand, e.g. {@code Deutsch}, so it does not depend on the locale data of the JVM.
  *
  * @author Pavel Castornii
  */
 public enum Language {
 
-    ALBANIAN("Albanian", Locale.of("sq")),
+    ALBANIAN("Shqip", Locale.of("sq")),
 
-    BELARUSIAN("Belarusian", Locale.of("be")),
+    BELARUSIAN("Беларуская", Locale.of("be")),
 
-    BULGARIAN("Bulgarian", Locale.of("bg")),
+    BULGARIAN("Български", Locale.of("bg")),
 
-    CATALAN("Catalan", Locale.of("ca")),
+    CATALAN("Català", Locale.of("ca")),
 
-    CROATIAN("Croatian", Locale.of("hr")),
+    CROATIAN("Hrvatski", Locale.of("hr")),
 
-    CZECH("Czech", Locale.of("cs")),
+    CZECH("Čeština", Locale.of("cs")),
 
-    DANISH("Danish", Locale.of("da")),
+    DANISH("Dansk", Locale.of("da")),
 
-    DUTCH("Dutch", Locale.of("nl")),
+    DUTCH("Nederlands", Locale.of("nl")),
 
     ENGLISH("English", Locale.of("en")),
 
-    ESTONIAN("Estonian", Locale.of("et")),
+    ESTONIAN("Eesti", Locale.of("et")),
 
     FILIPINO("Filipino", Locale.of("fil")),
 
-    FINNISH("Finnish", Locale.of("fi")),
+    FINNISH("Suomi", Locale.of("fi")),
 
-    FRENCH("French", Locale.of("fr")),
+    FRENCH("Français", Locale.of("fr")),
 
-    GERMAN("German", Locale.of("de")),
+    GERMAN("Deutsch", Locale.of("de")),
 
-    GREEK("Greek", Locale.of("el")),
+    GREEK("Ελληνικά", Locale.of("el")),
 
-    HUNGARIAN("Hungarian", Locale.of("hu")),
+    HUNGARIAN("Magyar", Locale.of("hu")),
 
-    INDONESIAN("Indonesian", Locale.of("id")),
+    INDONESIAN("Bahasa Indonesia", Locale.of("id")),
 
-    ITALIAN("Italian", Locale.of("it")),
+    ITALIAN("Italiano", Locale.of("it")),
 
-    KAZAKH("Kazakh", Locale.of("kk")),
+    KAZAKH("Қазақша", Locale.of("kk")),
 
-    LATVIAN("Latvian", Locale.of("lv")),
+    LATVIAN("Latviešu", Locale.of("lv")),
 
-    LITHUANIAN("Lithuanian", Locale.of("lt")),
+    LITHUANIAN("Lietuvių", Locale.of("lt")),
 
-    MALAY("Malay", Locale.of("ms")),
+    MALAY("Bahasa Melayu", Locale.of("ms")),
 
-    NORWEGIAN("Norwegian", Locale.of("nb")),
+    NORWEGIAN("Norsk", Locale.of("nb")),
 
-    POLISH("Polish", Locale.of("pl")),
+    POLISH("Polski", Locale.of("pl")),
 
-    PORTUGUESE("Portuguese", Locale.of("pt", "BR")),
+    PORTUGUESE("Português", Locale.of("pt", "BR")),
 
-    ROMANIAN("Romanian", Locale.of("ro")),
+    ROMANIAN("Română", Locale.of("ro")),
 
-    RUSSIAN("Russian", Locale.of("ru")),
+    RUSSIAN("Русский", Locale.of("ru")),
 
-    SERBIAN("Serbian", Locale.of("sr")),
+    SERBIAN("Српски", Locale.of("sr")),
 
-    SLOVAK("Slovak", Locale.of("sk")),
+    SLOVAK("Slovenčina", Locale.of("sk")),
 
-    SLOVENIAN("Slovenian", Locale.of("sl")),
+    SLOVENIAN("Slovenščina", Locale.of("sl")),
 
-    SPANISH("Spanish", Locale.of("es")),
+    SPANISH("Español", Locale.of("es")),
 
-    SWAHILI("Swahili", Locale.of("sw")),
+    SWAHILI("Kiswahili", Locale.of("sw")),
 
-    SWEDISH("Swedish", Locale.of("sv")),
+    SWEDISH("Svenska", Locale.of("sv")),
 
-    TURKISH("Turkish", Locale.of("tr")),
+    TURKISH("Türkçe", Locale.of("tr")),
 
-    UKRAINIAN("Ukrainian", Locale.of("uk")),
+    UKRAINIAN("Українська", Locale.of("uk")),
 
-    UZBEK("Uzbek", Locale.of("uz")),
+    UZBEK("Oʻzbekcha", Locale.of("uz")),
 
-    VIETNAMESE("Vietnamese", Locale.of("vi"));
+    VIETNAMESE("Tiếng Việt", Locale.of("vi"));
 
     /**
      * Returns the language of a locale, whatever its country is.
@@ -113,12 +114,12 @@ public enum Language {
                 .orElse(ENGLISH);
     }
 
-    private final String englishName;
+    private final String name;
 
     private final Locale locale;
 
-    Language(String englishName, Locale locale) {
-        this.englishName = englishName;
+    Language(String name, Locale locale) {
+        this.name = name;
         this.locale = locale;
     }
 
@@ -128,6 +129,6 @@ public enum Language {
 
     @Override
     public String toString() {
-        return englishName;
+        return name;
     }
 }

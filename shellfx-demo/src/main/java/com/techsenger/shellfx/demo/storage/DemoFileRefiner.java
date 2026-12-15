@@ -16,11 +16,10 @@
 
 package com.techsenger.shellfx.demo.storage;
 
-import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.async.DefaultFileRefiner;
+import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import java.io.IOException;
-import java.util.List;
 
 /**
  * Refines the pending files of the demo storage, but only after the user presses the button of the dialog, so the
@@ -30,8 +29,8 @@ import java.util.List;
  */
 public final class DemoFileRefiner extends DefaultFileRefiner {
 
-    public DemoFileRefiner(List<? extends FileStorage> storages) {
-        super(() -> storages);
+    public DemoFileRefiner(FileStorageRegistry storageRegistry) {
+        super(storageRegistry);
     }
 
     @Override

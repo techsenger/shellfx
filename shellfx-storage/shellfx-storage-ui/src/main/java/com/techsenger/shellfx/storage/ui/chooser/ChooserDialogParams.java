@@ -17,13 +17,12 @@
 package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogParams;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.storage.base.async.FileProvider;
 import com.techsenger.shellfx.storage.base.async.FileRefiner;
 import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 import com.techsenger.shellfx.storage.ui.place.CustomPlaceGroup;
 import java.net.URI;
 import java.util.ArrayList;
@@ -36,10 +35,6 @@ import java.util.Objects;
  * @author Pavel Castornii
  */
 public class ChooserDialogParams extends DialogParams {
-
-    private final ShellContextAccess contextAccess;
-
-    private final FileStorageRegistry storageRegistry;
 
     private @Nullable FileProvider fileProvider;
 
@@ -55,23 +50,18 @@ public class ChooserDialogParams extends DialogParams {
      * Creates the parameters.
      *
      * @param config the config of the dialog
+     * @param contextAccess the access to the context of the shell, whose registry holds the storages the user can
+     *     choose from and that the places list
      * @param windowType the type of the window
-     * @param contextAccess the access to the context of the shell
-     * @param storageRegistry the registry of the storages the user can choose from and that the places list
      */
-    public ChooserDialogParams(ChooserDialogConfig config, WindowType windowType, ShellContextAccess contextAccess,
-            FileStorageRegistry storageRegistry) {
-        super(config, windowType, contextAccess.getSettings());
-        this.contextAccess = contextAccess;
-        this.storageRegistry = storageRegistry;
+    public ChooserDialogParams(ChooserDialogConfig config, StorageShellContextAccess contextAccess,
+            WindowType windowType) {
+        super(config, contextAccess, windowType);
     }
 
-    public ShellContextAccess getContextAccess() {
-        return contextAccess;
-    }
-
-    public FileStorageRegistry getStorageRegistry() {
-        return storageRegistry;
+    @Override
+    public StorageShellContextAccess getContextAccess() {
+        return (StorageShellContextAccess) super.getContextAccess();
     }
 
     public @Nullable FileProvider getFileProvider() {
@@ -85,6 +75,7 @@ public class ChooserDialogParams extends DialogParams {
      * @param fileProvider the provider, or {@code null} for the default one over the storages
      */
     public void setFileProvider(@Nullable FileProvider fileProvider) {
+        checkNotValidated();
         this.fileProvider = fileProvider;
     }
 
@@ -99,6 +90,7 @@ public class ChooserDialogParams extends DialogParams {
      * @param fileRefiner the refiner, or {@code null} for the default one over the storages
      */
     public void setFileRefiner(@Nullable FileRefiner fileRefiner) {
+        checkNotValidated();
         this.fileRefiner = fileRefiner;
     }
 
@@ -113,6 +105,7 @@ public class ChooserDialogParams extends DialogParams {
      * @param twoPhaseSortPolicy the policy, {@code AFTER_FIRST_PHASE} by default
      */
     public void setTwoPhaseSortPolicy(TwoPhaseSortPolicy twoPhaseSortPolicy) {
+        checkNotValidated();
         this.twoPhaseSortPolicy = twoPhaseSortPolicy;
     }
 
@@ -126,6 +119,7 @@ public class ChooserDialogParams extends DialogParams {
      * @param directory the URI of the directory, or {@code null} for the home directory
      */
     public void setDirectory(@Nullable URI directory) {
+        checkNotValidated();
         this.directory = directory;
     }
 
@@ -140,7 +134,8 @@ public class ChooserDialogParams extends DialogParams {
      * @param customGroups the groups of the application
      */
     public void setCustomGroups(List<CustomPlaceGroup> customGroups) {
-        this.customGroups = customGroups;
+        checkNotValidated();
+        this.customGroups = List.copyOf(customGroups);
     }
 
     @Override
@@ -151,9 +146,7 @@ public class ChooserDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(contextAccess);
         Objects.requireNonNull(getConfig());
-        Objects.requireNonNull(storageRegistry);
         Objects.requireNonNull(twoPhaseSortPolicy);
         Objects.requireNonNull(customGroups);
     }

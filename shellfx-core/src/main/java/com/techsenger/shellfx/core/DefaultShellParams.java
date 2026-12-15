@@ -26,15 +26,8 @@ import java.util.Objects;
  */
 public class DefaultShellParams extends FrameWindowParams {
 
-    private final ShellContextAccess contextAccess;
-
     public DefaultShellParams(ShellConfig config, ShellContextAccess contextAccess) {
-        super(config, WindowType.TOP_LEVEL, contextAccess.getSettings(), false);
-        this.contextAccess = contextAccess;
-    }
-
-    public ShellContextAccess getContextAccess() {
-        return contextAccess;
+        super(config, contextAccess, WindowType.TOP_LEVEL, false);
     }
 
     @Override
@@ -46,6 +39,5 @@ public class DefaultShellParams extends FrameWindowParams {
     public void validate() {
         super.validate();
         Objects.requireNonNull(getConfig());
-        Objects.requireNonNull(contextAccess);
     }
 }

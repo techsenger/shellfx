@@ -67,13 +67,10 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
 
     private final ObservableList<EnvironmentItem> items = FXCollections.unmodifiableObservableList(modifiableItems);
 
-    private final DevToolsTabDockPort tabDock;
-
     private final Map<EnvironmentCategory, BooleanProperty> expandedByCategory;
 
     public EnvironmentTabViewModel(EnvironmentTabParams params) {
         super(params);
-        this.tabDock = params.getTabDock();
         expandedByCategory = Arrays.stream(EnvironmentCategory.values())
                 .collect(Collectors.toMap(e -> e, e -> new SimpleBooleanProperty()));
     }
@@ -132,7 +129,7 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
 
     protected FindResult refresh() {
         var composer = getComposer();
-        var e = this.tabDock.getConnector().getEnv();
+        var e = getTabDock().getConnector().getEnv();
         var items = new ArrayList<EnvironmentItem>();
         items.add(new DefaultEnvironmentItem(EnvironmentItemType.ROOT, "", null, true));
         var matcher = composer.getToolBarPort().createFindMatcher();
@@ -150,15 +147,15 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
     }
 
     protected void onItemRequested(EnvironmentItem i) {
+        var contextAccess = getContextAccess();
         if (i.getType() == EnvironmentItemType.PROPERTY) {
             WindowType windowType = WindowType.NESTED;
-            if (tabDock.getHostType() == DevToolsHostType.WINDOW) {
+            if (getTabDock().getHostType() == DevToolsHostType.WINDOW) {
                 windowType = WindowType.TOP_LEVEL;
             }
-            var params = new NameValueDialogParams(null, windowType, getContextAccess().getSettings(),
-                    getContextAccess().getBundleRegistry());
+            var params = new NameValueDialogParams(null, contextAccess, windowType);
             var dialog = getComposer().openNameValueDialog(params);
-            dialog.setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(),
+            dialog.setTitle(I18nUtils.getText(contextAccess.getBundleRegistry(),
                     DevtoolsBundle.Environment.PROPERTY_DIALOG_TITLE));
             dialog.setName(i.getName());
             dialog.setValue(i.getValue());
@@ -192,5 +189,9 @@ public class EnvironmentTabViewModel<C extends EnvironmentTabComposer> extends A
             allItems.addAll(tempList);
         }
         return tempList.size();
+    }
+
+    private DevToolsTabDockPort getTabDock() {
+        return getParams().getTabDock();
     }
 }

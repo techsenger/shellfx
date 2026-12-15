@@ -17,8 +17,8 @@
 package com.techsenger.shellfx.storage.ui.location;
 
 import com.techsenger.annotations.Nullable;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.popup.PopupParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import java.util.List;
@@ -39,14 +39,14 @@ public class FolderPopupParams extends PopupParams {
     /**
      * Creates the parameters.
      *
-     * @param settings the settings of the shell
+     * @param contextAccess the access to the context of the shell
      * @param files the files to list
      * @param file the file selected when the popup opens, or {@code null} for none
      * @param showStorageIcon whether a storage root is listed with its icon
      */
-    public FolderPopupParams(ShellSettings settings, List<StorageFile> files, @Nullable StorageFile file,
+    public FolderPopupParams(ShellContextAccess contextAccess, List<StorageFile> files, @Nullable StorageFile file,
             boolean showStorageIcon) {
-        super(null, WindowType.TOP_LEVEL, settings);
+        super(null, contextAccess, WindowType.TOP_LEVEL);
         this.files = List.copyOf(files);
         this.file = file;
         this.showStorageIcon = showStorageIcon;

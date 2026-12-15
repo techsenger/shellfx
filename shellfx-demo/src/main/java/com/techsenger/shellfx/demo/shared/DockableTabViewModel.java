@@ -30,11 +30,8 @@ import java.util.function.Consumer;
  */
 public class DockableTabViewModel<C extends TabComposer> extends AbstractTabViewModel<C> {
 
-    private final int index;
-
     public DockableTabViewModel(DockableTabParams params) {
         super(params);
-        this.index = params.getIndex();
     }
 
     @Override
@@ -56,6 +53,6 @@ public class DockableTabViewModel<C extends TabComposer> extends AbstractTabView
     protected void postInitialize() {
         super.postInitialize();
         var title = I18nUtils.getText(getContextAccess().getBundleRegistry(), DemoBundle.Shared.TAB_TITLE);
-        setTitle(String.format(title, index));
+        setTitle(String.format(title, getParams().getIndex()));
     }
 }

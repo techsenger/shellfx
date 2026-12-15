@@ -37,10 +37,11 @@ public class SettingsItemHandler extends AbstractItemHandler {
     @Override
     public void handle(ActionEvent event) {
         var shell = getComponent();
-        var settings = shell.getContext().getSettings();
-        var params = new SettingsDialogParams(new SettingsDialogConfig(), WindowType.NESTED, settings,
-                shell.getContext().getBundleRegistry());
-        var view = DemoComponentFactory.createSettingsDialog(shell.getContext().getStylesheetRegistry(), params);
+        var context = shell.getContext();
+        var config = context.getConfigManager().getOrCreateConfig(SettingsDialogConfig.class,
+                SettingsDialogConfig::new);
+        var params = new SettingsDialogParams(config, context, WindowType.NESTED);
+        var view = DemoComponentFactory.createSettingsDialog(context.getStylesheetRegistry(), params);
         shell.getComposer().addDialog(view);
         DialogPort port = view.getViewModel();
         port.setVisible(true);

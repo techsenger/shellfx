@@ -23,7 +23,6 @@ import com.techsenger.shellfx.base.i18n.TextKey;
 import com.techsenger.shellfx.base.icon.FontIcon;
 import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.registrars.AbstractControlRegistrar;
-import com.techsenger.shellfx.core.registries.ControlRegistry;
 import com.techsenger.shellfx.core.registries.SimpleControlProvider;
 import com.techsenger.shellfx.core.registries.SimpleGroupProvider;
 import com.techsenger.shellfx.dialogs.style.DialogIcons;
@@ -31,6 +30,7 @@ import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.slot.ToolBarSlot;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import com.techsenger.shellfx.storage.ui.chooser.AbstractChooserDialogView;
 import com.techsenger.shellfx.storage.ui.chooser.AbstractChooserDialogViewModel;
 import com.techsenger.shellfx.storage.ui.chooser.Mode;
@@ -197,12 +197,12 @@ public class ChooserDialogControlRegistrar extends AbstractControlRegistrar {
     /**
      * Creates the registrar.
      *
-     * @param registry the registry of the controls
-     * @param storageRegistry the registry whose bookmark storage tells whether the bookmark button is registered
+     * @param context the context of the shell, whose registry of the controls the controls are put into and whose
+     *     registry of the storages tells whether the bookmark button is registered through its bookmark storage
      */
-    public ChooserDialogControlRegistrar(ControlRegistry registry, FileStorageRegistry storageRegistry) {
-        super(registry);
-        this.storageRegistry = storageRegistry;
+    public ChooserDialogControlRegistrar(StorageShellContext context) {
+        super(context.getControlRegistry());
+        this.storageRegistry = context.getFileStorageRegistry();
     }
 
     @Override

@@ -20,7 +20,6 @@ import atlantafx.base.theme.Styles;
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.icon.FontIcon;
-import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.window.AbstractFrameWindowView;
 import com.techsenger.shellfx.core.window.WindowType;
@@ -35,6 +34,7 @@ import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.shellfx.shared.style.SharedIcons;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogPort;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogView;
@@ -147,7 +147,7 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
 
     private final ResultButton closeButton = new ResultButton(BookmarksDialogButtons.CLOSE);
 
-    private final ShellContext context;
+    private final StorageShellContext context;
 
     /**
      * Creates the dialog.
@@ -155,7 +155,7 @@ public class BookmarksDialogView<VM extends BookmarksDialogViewModel<?>> extends
      * @param viewModel the view model
      * @param context the context of the shell, whose registries the dialog and its places area use
      */
-    public BookmarksDialogView(VM viewModel, ShellContext context) {
+    public BookmarksDialogView(VM viewModel, StorageShellContext context) {
         super(viewModel, context.getStylesheetRegistry());
         this.context = context;
     }

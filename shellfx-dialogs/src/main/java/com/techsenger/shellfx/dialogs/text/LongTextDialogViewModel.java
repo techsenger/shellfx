@@ -34,7 +34,7 @@ public class LongTextDialogViewModel<C extends WindowComposer> extends AbstractT
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override

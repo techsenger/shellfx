@@ -34,11 +34,8 @@ public abstract class AbstractAreaViewModel<C extends ChildComposer> extends Abs
 
     private final ReadOnlyDoubleWrapper height = new ReadOnlyDoubleWrapper();
 
-    private final @Nullable AreaConfig config;
-
     public AbstractAreaViewModel(AreaParams params) {
         super(params);
-        this.config = params.getConfig();
     }
 
     @Override
@@ -69,7 +66,7 @@ public abstract class AbstractAreaViewModel<C extends ChildComposer> extends Abs
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        if (config != null) {
+        if (getConfig() != null) {
             loadStateFromConfig();
             observeStateForConfig();
         }
@@ -86,12 +83,12 @@ public abstract class AbstractAreaViewModel<C extends ChildComposer> extends Abs
      * listeners. Called once after {@link #loadStateFromConfig()}; overriding methods must call {@code super}.
      */
     protected void observeStateForConfig() {
-        ConfigUtils.observe(this.width, config, AreaConfig::setWidth);
-        ConfigUtils.observe(this.height, config, AreaConfig::setHeight);
+        ConfigUtils.observe(this.width, getConfig(), AreaConfig::setWidth);
+        ConfigUtils.observe(this.height, getConfig(), AreaConfig::setHeight);
     }
 
     protected @Nullable AreaConfig getConfig() {
-        return config;
+        return getParams().getConfig();
     }
 
     /**

@@ -30,11 +30,8 @@ import java.util.function.Consumer;
  */
 public class PageTabViewModel<C extends TabComposer> extends AbstractTabViewModel<C> {
 
-    private final PageMenuType menuType;
-
     public PageTabViewModel(PageTabParams params) {
         super(params);
-        this.menuType = params.getMenuType();
     }
 
     @Override
@@ -48,7 +45,7 @@ public class PageTabViewModel<C extends TabComposer> extends AbstractTabViewMode
     }
 
     public PageMenuType getMenuType() {
-        return menuType;
+        return getParams().getMenuType();
     }
 
     @Override

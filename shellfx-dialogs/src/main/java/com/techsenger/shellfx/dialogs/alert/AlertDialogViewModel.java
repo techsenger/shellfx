@@ -42,19 +42,16 @@ import javafx.beans.property.StringProperty;
 public class AlertDialogViewModel<C extends WindowComposer> extends AbstractDialogViewModel<C>
         implements AlertDialogPort {
 
-    private final AlertDialogType dialogType;
-
     private final StringProperty message = new SimpleStringProperty();
 
     private final ObjectProperty<Icon<?>> messageIcon = new SimpleObjectProperty<>();
 
     public AlertDialogViewModel(AlertDialogParams params) {
         super(params);
-        this.dialogType = params.getDialogType();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -69,7 +66,7 @@ public class AlertDialogViewModel<C extends WindowComposer> extends AbstractDial
 
     @Override
     public AlertDialogType getDialogType() {
-        return dialogType;
+        return getParams().getDialogType();
     }
 
     @Override
@@ -110,6 +107,7 @@ public class AlertDialogViewModel<C extends WindowComposer> extends AbstractDial
     @Override
     protected void postInitialize() {
         super.postInitialize();
+        var dialogType = getDialogType();
         switch (dialogType) {
             case INFO:
                 setTitle(I18nUtils.getText(getBundleRegistry(), DialogsBundle.Alert.INFO_TITLE));

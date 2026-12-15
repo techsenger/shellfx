@@ -23,7 +23,6 @@ import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
 import com.techsenger.shellfx.core.tab.AbstractTabViewModel;
-import com.techsenger.shellfx.devtools.Selector;
 import com.techsenger.shellfx.devtools.i18n.DevtoolsBundle;
 import com.techsenger.shellfx.material.UiExecutor;
 import com.techsenger.shellfx.shared.find.FindResult;
@@ -82,10 +81,6 @@ public class EventTabViewModel<C extends EventTabComposer> extends AbstractTabVi
 
     private final ObservableSource<Void> clearTextSource = new SimpleObservableSource<>();
 
-    private final Connector connector;
-
-    private final Selector selector;
-
     private final char[] timeArray = new char[12]; // HH:mm:ss.SSS
 
     private final ConcurrentLinkedQueue<LogEntry> newEntries = new ConcurrentLinkedQueue();
@@ -106,8 +101,6 @@ public class EventTabViewModel<C extends EventTabComposer> extends AbstractTabVi
 
     public EventTabViewModel(EventTabParams params) {
         super(params);
-        this.connector = params.getConnector();
-        this.selector = params.getSelector();
     }
 
     @Override
@@ -209,7 +202,7 @@ public class EventTabViewModel<C extends EventTabComposer> extends AbstractTabVi
     }
 
     protected Connector getConnector() {
-        return connector;
+        return getParams().getConnector();
     }
 
     protected void createAndStartProcessor() {
@@ -273,7 +266,7 @@ public class EventTabViewModel<C extends EventTabComposer> extends AbstractTabVi
 
     protected boolean matchesFilter(Filter filter, LogEntry entry) {
         if (filter.isSelectedNodeOnly()) {
-            var selectedNode = selector.getSelectedNode();
+            var selectedNode = getParams().getSelector().getSelectedNode();
             if (!(entry.event() instanceof ElementEvent elementEvent)
                     || !Objects.equals(elementEvent.getElement(), selectedNode)) {
                 return false;
@@ -290,11 +283,11 @@ public class EventTabViewModel<C extends EventTabComposer> extends AbstractTabVi
     }
 
     protected void subscribe() {
-        this.connector.getEventBus().subscribe(ConnectorEvent.class, eventListener);
+        getConnector().getEventBus().subscribe(ConnectorEvent.class, eventListener);
     }
 
     protected void unsubscribe() {
-        this.connector.getEventBus().unsubscribe(eventListener);
+        getConnector().getEventBus().unsubscribe(eventListener);
     }
 
     protected void clear() {

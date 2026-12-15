@@ -148,8 +148,6 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
      */
     private final Map<String, Boolean> readOnlyByProperty = new HashMap<>();
 
-    private final DevToolsTabDockPort tabDock;
-
     private final List<Element> foundNodes = new ArrayList<>();
 
     /**
@@ -188,7 +186,6 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
 
     public NodeTabViewModel(NodeTabParams params) {
         super(params);
-        this.tabDock = params.getTabDock();
         this.nodeSelection.addListener((ov, oldV, newV) -> onNodeSelected(newV));
         // when properties are cleared, the selection is null and should be ignored
         this.propertySelection.addListener((ov, oldV, newV) -> {
@@ -242,9 +239,10 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
     @Override
     protected void postInitialize() {
         super.postInitialize();
+        var selector = getTabDock().getSelector();
         setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DevtoolsBundle.Node.NODES_TITLE));
         setClosable(false);
-        tabDock.getSelector().addPreListener((oldWindowUid, newWindowUid, oldElement, newElement) -> {
+        selector.addPreListener((oldWindowUid, newWindowUid, oldElement, newElement) -> {
             if (Objects.equals(oldElement, newElement) && oldWindowUid == newWindowUid) {
                 return;
             }
@@ -253,7 +251,7 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
 
         // these events come between pre and post listeners;
         // node selected via API or select button -> AttributeListEvents -> processEvent -> filterAndAdd
-        this.tabDock.getConnector().getEventBus().subscribe(ConnectorEvent.class, event -> {
+        getTabDock().getConnector().getEventBus().subscribe(ConnectorEvent.class, event -> {
             switch (event) {
                 case AttributeListEvent ale -> {
                     if (Objects.equals(this.selectedNode, ale.element())) {
@@ -270,7 +268,7 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
             }
         });
 
-        tabDock.getSelector().addPostListener((oldWindowUid, newWindowUid, oldElement, newElement) -> {
+        selector.addPostListener((oldWindowUid, newWindowUid, oldElement, newElement) -> {
             if (oldWindowUid != newWindowUid) {
                 selectWindowSource.next(newWindowUid);
                 this.nodeIndexCreated = false;
@@ -325,14 +323,14 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
         String declaringClassName = null;
         var node = selectedNode;
         if (field != null && node != null && node.getClassInfo().module().startsWith("javafx.")) {
-            declaringClassName = this.tabDock.getConnector().getDeclaringClass(node.getClassInfo().className(), field);
+            declaringClassName = getTabDock().getConnector().getDeclaringClass(node.getClassInfo().className(), field);
         }
         WindowType windowType = WindowType.NESTED;
-        if (tabDock.getHostType() == DevToolsHostType.WINDOW) {
+        if (getTabDock().getHostType() == DevToolsHostType.WINDOW) {
             windowType = WindowType.TOP_LEVEL;
         }
-        var params = new ViewerDialogParams(new ViewerDialogConfig(), windowType, getContextAccess().getSettings(),
-                getContextAccess().getBundleRegistry(), node, item, declaringClassName, linkOpener);
+        var params = new ViewerDialogParams(getConfig().getViewerDialog(), getContextAccess(), windowType, node, item,
+                declaringClassName, linkOpener);
         var dialog = getComposer().openViewerDialog(params);
         dialog.setOnClosed(() -> focusPropertiesSource.next(null));
         dialog.setVisible(true);
@@ -340,11 +338,10 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
 
     protected void onEditProperty(EditPropertyTask<?> task) {
         WindowType windowType = WindowType.NESTED;
-        if (this.tabDock.getHostType() == DevToolsHostType.WINDOW) {
+        if (getTabDock().getHostType() == DevToolsHostType.WINDOW) {
             windowType = WindowType.TOP_LEVEL;
         }
-        var params = new EditorDialogParams(getConfig().getEditorDialog(), windowType, getContextAccess().getSettings(),
-                getContextAccess().getBundleRegistry(), task);
+        var params = new EditorDialogParams(getConfig().getEditorDialog(), getContextAccess(), windowType, task);
         var dialog = getComposer().openEditorDialog(params);
         dialog.setOnClosed(() -> {
             if (dialog.isPropertyUpdated()) {
@@ -356,7 +353,7 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
     }
 
     protected DevToolsTabDockPort getTabDock() {
-        return tabDock;
+        return getParams().getTabDock();
     }
 
     ObservableSource<Integer> getSelectWindowSource() {
@@ -428,6 +425,7 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
     }
 
     private void onNodeSelected(Element node) {
+        var selector = getTabDock().getSelector();
         if (Objects.equals(this.selectedNode, node)) { // equals!
             return;
         }
@@ -437,9 +435,9 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
         }
         this.selectedFromNodeTree = true;
         if (node.isWindowElement()) {
-            this.tabDock.getSelector().selectWindow(tabDock.getSelector().getSelectedWindowUid());
+            selector.selectWindow(selector.getSelectedWindowUid());
         } else {
-            this.tabDock.getSelector().selectNode(tabDock.getSelector().getSelectedWindowUid(), node);
+            selector.selectNode(selector.getSelectedWindowUid(), node);
         }
         this.selectedFromNodeTree = false;
     }
@@ -575,7 +573,8 @@ public class NodeTabViewModel<C extends NodeTabComposer> extends AbstractTabView
     private void refreshProperties() {
         selectedFromNodeTree = true;
         clearProperties();
-        tabDock.getConnector().reloadSelectedAttributes(tabDock.getSelector().getSelectedWindowUid(), null, null);
+        getTabDock().getConnector().reloadSelectedAttributes(getTabDock().getSelector().getSelectedWindowUid(),
+                null, null);
         selectedFromNodeTree = false;
         selectPreviousProperty();
     }

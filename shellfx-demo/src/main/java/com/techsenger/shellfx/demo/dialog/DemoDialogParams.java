@@ -17,13 +17,10 @@
 package com.techsenger.shellfx.demo.dialog;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.base.registries.BundleRegistry;
-import com.techsenger.shellfx.core.config.ConfigManager;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogConfig;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
-import java.util.Objects;
 
 /**
  * The parameters of the demo dialog.
@@ -32,29 +29,7 @@ import java.util.Objects;
  */
 public class DemoDialogParams extends DialogParams {
 
-    private final BundleRegistry bundleRegistry;
-
-    private final ConfigManager configManager;
-
-    public DemoDialogParams(@Nullable DialogConfig config, WindowType type, ShellSettings settings,
-            BundleRegistry bundleRegistry, ConfigManager configManager) {
-        super(config, type, settings);
-        this.bundleRegistry = bundleRegistry;
-        this.configManager = configManager;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
-    }
-
-    @Override
-    public void validate() {
-        super.validate();
-        Objects.requireNonNull(bundleRegistry);
-        Objects.requireNonNull(configManager);
+    public DemoDialogParams(@Nullable DialogConfig config, ShellContextAccess contextAccess, WindowType type) {
+        super(config, contextAccess, type);
     }
 }

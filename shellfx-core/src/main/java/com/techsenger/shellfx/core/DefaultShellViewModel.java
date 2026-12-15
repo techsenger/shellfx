@@ -29,11 +29,8 @@ import java.util.function.Consumer;
 public class DefaultShellViewModel<C extends ShellComposer> extends AbstractHostWindowViewModel<C>
         implements ShellViewModel<C> {
 
-    private final ShellContextAccess contextAccess;
-
     public DefaultShellViewModel(DefaultShellParams params) {
         super(params);
-        this.contextAccess = params.getContextAccess();
     }
 
     @Override
@@ -43,12 +40,12 @@ public class DefaultShellViewModel<C extends ShellComposer> extends AbstractHost
 
     @Override
     public ShellContextAccess getContextAccess() {
-        return this.contextAccess;
+        return getParams().getContextAccess();
     }
 
     @Override
     public <T extends ShellContextAccess> T getContextAccess(Class<T> contextClass) {
-        return (T) this.contextAccess;
+        return (T) getParams().getContextAccess();
     }
 
     @Override

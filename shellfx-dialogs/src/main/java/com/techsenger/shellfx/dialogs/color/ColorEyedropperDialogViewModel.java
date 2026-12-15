@@ -70,7 +70,7 @@ public class ColorEyedropperDialogViewModel<C extends WindowComposer> extends Ab
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override

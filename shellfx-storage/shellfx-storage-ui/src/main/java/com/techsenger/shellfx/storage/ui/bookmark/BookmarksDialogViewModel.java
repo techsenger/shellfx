@@ -36,7 +36,6 @@ import com.techsenger.shellfx.storage.base.LinkType;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageListener;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.chooser.ChooserDialogConfig;
 import com.techsenger.shellfx.storage.ui.chooser.ExtensionFilter;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogButtons;
@@ -171,8 +170,6 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
 
     private final BookmarkStorage storage;
 
-    private final FileStorageRegistry storageRegistry;
-
     private final ObservableList<StorageFile> modifiableGroups = FXCollections.observableArrayList();
 
     private final ObservableList<StorageFile> groups = FXCollections.unmodifiableObservableList(modifiableGroups);
@@ -228,8 +225,7 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
 
     public BookmarksDialogViewModel(BookmarksDialogParams params) {
         super(params);
-        this.storageRegistry = params.getStorageRegistry();
-        this.storage = storageRegistry.getBookmarkStorage().orElseThrow();
+        this.storage = params.getContextAccess().getFileStorageRegistry().getBookmarkStorage().orElseThrow();
     }
 
     public BundleRegistry getBundleRegistry() {
@@ -406,7 +402,7 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
             removeGroup(group);
             return;
         }
-        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
+        var params = new AlertDialogParams(getParams().getContextAccess(), getWindowType(),
                 AlertDialogType.CONFIRMATION);
         var dialog = getComposer().openAlertDialog(params);
         dialog.setMessage(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.REMOVE_GROUP_MESSAGE)
@@ -788,8 +784,7 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
         var contextAccess = getParams().getContextAccess();
         var chooserConfig = contextAccess.getConfigManager().getOrCreateConfig(ChooserDialogConfig.class,
                 ChooserDialogConfig::new);
-        var params = new FileChooserDialogParams(chooserConfig, getWindowType(), contextAccess, storageRegistry,
-                type);
+        var params = new FileChooserDialogParams(chooserConfig, contextAccess, getWindowType(), type);
         var chooser = getComposer().openFileChooser(params);
         var bookmarkFilter = new ExtensionFilter(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.FILES),
                 false, "*.xml");
@@ -813,7 +808,7 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
     }
 
     private void confirmImport(Path path) {
-        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
+        var params = new AlertDialogParams(getParams().getContextAccess(), getWindowType(),
                 AlertDialogType.CONFIRMATION);
         var dialog = getComposer().openAlertDialog(params);
         dialog.setMessage(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Bookmark.IMPORT_CONFIRMATION));
@@ -845,8 +840,7 @@ public class BookmarksDialogViewModel<C extends BookmarksDialogComposer> extends
     }
 
     private void showWarning(String text) {
-        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
-                AlertDialogType.WARNING);
+        var params = new AlertDialogParams(getParams().getContextAccess(), getWindowType(), AlertDialogType.WARNING);
         var dialog = getComposer().openAlertDialog(params);
         dialog.setMessage(text);
         dialog.setOnResult((buttonName) -> dialog.closeSafely());

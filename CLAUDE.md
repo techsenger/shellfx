@@ -291,6 +291,28 @@ expose an unmodifiable view over it to the View (`FXCollections.unmodifiableObse
 observe structural changes directly — and, if a subclass needs to mutate the collection itself, expose the
 modifiable collection to subclasses through a `protected` accessor rather than widening the public one.
 
+## Architecture: component params
+
+`XxxParams` carries the initial values of a component. A component extends the `ComponentParams` of `patternfx-mvvm`.
+
+- **Immutable after validation.** A component validates its params and marks them validated in its constructor. Values
+  are passed through the constructor; a setter is the exception, and every setter starts with `checkNotValidated()`.
+  A setter that takes a collection keeps a copy of it (`List.copyOf`).
+- **No duplicated state.** A ViewModel doesn't copy an immutable value of its params into a field. It overrides
+  `getParams()` to narrow the type and reads `getParams().getFoo()`, directly or through its own `getFoo()`. A value
+  used often may get a private accessor (`getContextAccess()`), not a field.
+- **Params stay inside the ViewModel.** Neither the View nor the Composer sees them: a View that needs `Foo` calls
+  `viewModel.getFoo()`. A component never passes its params on, each child gets its own.
+- **What may be a field.** State that the params only initialize and that changes later (a `Property`, an
+  `ObservableList`), an object the ViewModel creates itself (a default provider when the params give none), and the
+  result of a lookup that must stay the same instance (a storage a listener is removed from).
+- **Constructor order.** A subclass takes the parameters it passes to its parent first, in the order of the parent,
+  and appends its own. Among the own parameters of a level the config comes first, then the context (or the value
+  taken from it), then the rest. So the context follows the config where `WindowParams` introduces it, and comes later
+  where a subclass of `AreaParams` or `TabParams` adds it.
+- **Values of the context.** A class that needs one value of the shell context takes that value; a class that needs two
+  or more takes the whole `ShellContext`/`ShellContextAccess` (or its storage extension).
+
 ## Architecture: component config
 
 State that must survive between sessions (window size, find texts, column layout) lives in a config, not in
@@ -311,8 +333,8 @@ PatternFX — PatternFX has no persistence. Configs replaced the former `*Histor
   non-null parameter checked with `Objects.requireNonNull(getConfig())` in `validate()`; an optional one is
   `@Nullable` and callers pass `null`. A `Params` subclass with its own config type overrides `getConfig()` with a
   covariant return type (the cast in the override is accepted instead of generics), and so does its ViewModel.
-- **ViewModel.** `AbstractAreaViewModel`, `AbstractTabViewModel` and `AbstractWindowViewModel` hold the config and
-  expose it through a `protected` `getConfig()`. From `postInitialize()`, only when the config isn't `null`, they
+- **ViewModel.** `AbstractAreaViewModel`, `AbstractTabViewModel` and `AbstractWindowViewModel` expose the config of
+  their params through a `protected` `getConfig()`. From `postInitialize()`, only when the config isn't `null`, they
   call `loadStateFromConfig()` (copy config values into the ViewModel state) and then `observeStateForConfig()`
   (listeners that write every change into the config and call `notifyListeners()` right away, not at
   deinitialization). Subclasses override both hooks and call `super`. Listeners are added after loading, so

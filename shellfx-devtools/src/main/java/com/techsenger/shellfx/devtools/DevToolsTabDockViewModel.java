@@ -21,7 +21,6 @@ import com.techsenger.connectorfx.Connector;
 import com.techsenger.connectorfx.Highlight;
 import com.techsenger.shellfx.core.config.ConfigUtils;
 import com.techsenger.shellfx.core.settings.SettingsListener;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.layout.dockhost.TabDockComposer;
 import com.techsenger.shellfx.layout.dockhost.TabDockViewModel;
 import com.techsenger.shellfx.material.theme.Theme;
@@ -39,12 +38,6 @@ public class DevToolsTabDockViewModel<C extends TabDockComposer> extends TabDock
 
     private final BooleanProperty selectionSelected = new SimpleBooleanProperty();
 
-    private final ShellSettings settings;
-
-    private final Connector connector;
-
-    private final int shellWindowUid;
-
     private final Selector selector;
 
     private final SettingsListener settingsListener = this::updateHighlight;
@@ -56,10 +49,7 @@ public class DevToolsTabDockViewModel<C extends TabDockComposer> extends TabDock
     public DevToolsTabDockViewModel(DevToolsTabDockParams params) {
         super(params);
         this.hostType = params.getHostType();
-        this.settings = params.getSettings();
-        this.connector = params.getConnector();
-        this.shellWindowUid = params.getShellWindowUid();
-        this.selector = new Selector(this.connector, getDescriptor().getLogPrefix());
+        this.selector = new Selector(getConnector(), getDescriptor().getLogPrefix());
         this.selectionSelected.addListener((ov, oldV, newV) -> this.selector.setSelectionVisible(newV));
     }
 
@@ -79,7 +69,7 @@ public class DevToolsTabDockViewModel<C extends TabDockComposer> extends TabDock
 
     @Override
     public Connector getConnector() {
-        return connector;
+        return getParams().getConnector();
     }
 
     @Override
@@ -117,7 +107,7 @@ public class DevToolsTabDockViewModel<C extends TabDockComposer> extends TabDock
     }
 
     protected void onSelect() {
-        var opts = connector.getOptions();
+        var opts = getConnector().getOptions();
         if (!opts.isInspectMode()) {
             if (!isSelectionSelected()) {
                 setSelectionSelected(true);
@@ -157,19 +147,19 @@ public class DevToolsTabDockViewModel<C extends TabDockComposer> extends TabDock
         // must happen before super.postInitialize(), since it composes the child tabs, and some of them
         // synchronously query the connector/selector while initializing
         setHostType(hostType);
-        this.connector.start();
+        getConnector().start();
         updateHighlight();
-        this.settings.addListener(this.settingsListener);
+        getParams().getContextAccess().getSettings().addListener(this.settingsListener);
         // we start with shell window
-        this.selector.setSelectedWindowUid(shellWindowUid);
+        this.selector.setSelectedWindowUid(getParams().getShellWindowUid());
         super.postInitialize();
     }
 
     @Override
     protected void postDeinitialize() {
         super.postDeinitialize();
-        this.connector.stop();
-        this.settings.removeListener(this.settingsListener);
+        getConnector().stop();
+        getParams().getContextAccess().getSettings().removeListener(this.settingsListener);
     }
 
     @Override
@@ -191,12 +181,12 @@ public class DevToolsTabDockViewModel<C extends TabDockComposer> extends TabDock
     }
 
     private void updateHighlight() {
-        var theme = this.settings.getAppearance().getTheme();
+        var theme = getParams().getContextAccess().getSettings().getAppearance().getTheme();
         if (theme == this.highlightTheme) {
             return;
         }
         this.highlightTheme = theme;
         var highlight = createHighlight(theme);
-        this.connector.setHighlight(highlight);
+        getConnector().setHighlight(highlight);
     }
 }

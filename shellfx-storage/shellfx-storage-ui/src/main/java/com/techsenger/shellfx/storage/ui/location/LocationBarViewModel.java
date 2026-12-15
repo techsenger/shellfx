@@ -27,7 +27,7 @@ import com.techsenger.shellfx.storage.base.FileStorage;
 import com.techsenger.shellfx.storage.base.FormatException;
 import com.techsenger.shellfx.storage.base.OperationType;
 import com.techsenger.shellfx.storage.base.StorageFile;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Comparator;
@@ -85,10 +85,6 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
         return found.getFile(foundUri, OperationType.SECONDARY);
     }
 
-    private final FileStorageRegistry storageRegistry;
-
-    private final ShellSettings settings;
-
     private final SettingsListener settingsListener = this::applySettings;
 
     private final ReadOnlyObjectWrapper<Theme> theme = new ReadOnlyObjectWrapper<>();
@@ -120,8 +116,6 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
 
     public LocationBarViewModel(LocationBarParams params) {
         super(params);
-        this.storageRegistry = params.getStorageRegistry();
-        this.settings = params.getSettings();
     }
 
     @Override
@@ -237,14 +231,14 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        settings.addListener(settingsListener);
+        getContextAccess().getSettings().addListener(settingsListener);
         directory.addListener((ov, oldV, newV) -> leafDirectory.set(true));
     }
 
     @Override
     protected void preDeinitialize() {
         super.preDeinitialize();
-        settings.removeListener(settingsListener);
+        getContextAccess().getSettings().removeListener(settingsListener);
     }
 
     protected Theme getTheme() {
@@ -300,7 +294,7 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
         }
         Thread.startVirtualThread(() -> {
             try {
-                var file = findLocationFile(storageRegistry.getAllStorages(), location);
+                var file = findLocationFile(getContextAccess().getFileStorageRegistry().getAllStorages(), location);
                 UiExecutor.execute(() -> setDirectory(file));
             } catch (FormatException | IOException ex) {
                 logger.error("{} Failed to navigate to entered location {}", getDescriptor().getLogPrefix(),
@@ -340,7 +334,8 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
         if (segment.isRoot()) {
             requestedPopupAnchor = segment;
             Thread.startVirtualThread(() -> {
-                var roots = storageRegistry.getAllStorages().stream().map(storage -> storage.getRoot()).toList();
+                var roots = getContextAccess().getFileStorageRegistry().getAllStorages().stream()
+                        .map(storage -> storage.getRoot()).toList();
                 UiExecutor.execute(() -> {
                     if (!Objects.equals(this.requestedPopupAnchor, segment)) {
                         return;
@@ -399,14 +394,14 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     }
 
     ShellSettings getSettings() {
-        return settings;
+        return getContextAccess().getSettings();
     }
 
     /**
      * Opens the popup with the files. A file the user picks in it becomes the directory, even if it is a storage root.
      */
     private void openFolderPopup(List<StorageFile> files, @Nullable StorageFile initialFile) {
-        var params = new FolderPopupParams(settings, files, initialFile, isShowStorageIcon());
+        var params = new FolderPopupParams(getContextAccess(), files, initialFile, isShowStorageIcon());
         var port = getComposer().openFolderPopup(params);
         if (port != null) {
             port.setOnSubmit(file -> {
@@ -426,6 +421,10 @@ public class LocationBarViewModel<C extends LocationBarComposer> extends Abstrac
     }
 
     private void applySettings() {
-        theme.set(settings.getAppearance().getTheme());
+        theme.set(getContextAccess().getSettings().getAppearance().getTheme());
+    }
+
+    private StorageShellContextAccess getContextAccess() {
+        return getParams().getContextAccess();
     }
 }

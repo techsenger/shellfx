@@ -16,10 +16,8 @@
 
 package com.techsenger.shellfx.storage.ui.place;
 
-import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AreaParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 
 /**
  *
@@ -27,29 +25,20 @@ import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
  */
 public class PlacesAreaParams extends AreaParams {
 
-    private final FileStorageRegistry storageRegistry;
+    private final StorageShellContextAccess contextAccess;
 
-    private final ShellSettings settings;
-
-    private final BundleRegistry bundleRegistry;
-
-    public PlacesAreaParams(FileStorageRegistry storageRegistry, ShellSettings settings,
-            BundleRegistry bundleRegistry) {
+    /**
+     * Creates params.
+     *
+     * @param contextAccess the access to the context of the shell, whose settings the area follows, whose texts
+     *     it shows and whose registry of the storages it lists
+     */
+    public PlacesAreaParams(StorageShellContextAccess contextAccess) {
         super(null);
-        this.storageRegistry = storageRegistry;
-        this.settings = settings;
-        this.bundleRegistry = bundleRegistry;
+        this.contextAccess = contextAccess;
     }
 
-    public FileStorageRegistry getStorageRegistry() {
-        return storageRegistry;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
-    }
-
-    public ShellSettings getSettings() {
-        return settings;
+    public StorageShellContextAccess getContextAccess() {
+        return contextAccess;
     }
 }

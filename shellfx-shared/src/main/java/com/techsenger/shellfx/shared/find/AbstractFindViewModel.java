@@ -89,8 +89,6 @@ public abstract class AbstractFindViewModel<C extends ChildComposer, R extends F
 
     private final BooleanProperty matchCaseDisabled = new SimpleBooleanProperty();
 
-    private final FindTrigger findTrigger;
-
     private final @Nullable Debouncer debouncer;
 
     private final @Nullable Debouncer findTextDebouncer;
@@ -121,10 +119,9 @@ public abstract class AbstractFindViewModel<C extends ChildComposer, R extends F
 
     public AbstractFindViewModel(FindParams params) {
         super(params);
-        this.findTrigger = params.getFindTrigger();
-        this.debouncer = findTrigger == FindTrigger.ON_TYPE ? new Debouncer(getDebounceMillis()) : null;
-        this.findTextDebouncer = findTrigger == FindTrigger.ON_TYPE
-                ? new Debouncer(getFindTextDebounceMillis()) : null;
+        var trigger = getFindTrigger();
+        this.debouncer = trigger == FindTrigger.ON_TYPE ? new Debouncer(getDebounceMillis()) : null;
+        this.findTextDebouncer = trigger == FindTrigger.ON_TYPE ? new Debouncer(getFindTextDebounceMillis()) : null;
     }
 
     @Override
@@ -143,7 +140,7 @@ public abstract class AbstractFindViewModel<C extends ChildComposer, R extends F
     }
 
     public FindTrigger getFindTrigger() {
-        return findTrigger;
+        return getParams().getFindTrigger();
     }
 
     @Override
@@ -597,7 +594,7 @@ public abstract class AbstractFindViewModel<C extends ChildComposer, R extends F
             return;
         }
         setClearVisible(isShowClear());
-        if (findTrigger == FindTrigger.ON_TYPE) {
+        if (getFindTrigger() == FindTrigger.ON_TYPE) {
             if (text.length() >= getMinSearchLength()) {
                 debouncer.schedule(this::runFind);
             } else {

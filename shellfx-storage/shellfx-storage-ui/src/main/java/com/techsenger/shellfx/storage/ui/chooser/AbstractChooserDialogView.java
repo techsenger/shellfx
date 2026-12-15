@@ -18,7 +18,6 @@ package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
-import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogResizeEvent;
 import com.techsenger.shellfx.core.dialog.DialogView;
@@ -49,6 +48,7 @@ import com.techsenger.shellfx.storage.ui.FileColumnBuilder;
 import com.techsenger.shellfx.storage.ui.FileColumns;
 import com.techsenger.shellfx.storage.ui.FileStringConverter;
 import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import com.techsenger.shellfx.storage.ui.bookmark.AddBookmarkDialogView;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogPort;
@@ -314,7 +314,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
 
     private final ResultButton mainButton = new ResultButton(getViewModel().getMainButtonName(), "");
 
-    private final ShellContext context;
+    private final StorageShellContext context;
 
     private final ControlBuilder controlBuilder;
 
@@ -330,7 +330,7 @@ public abstract class AbstractChooserDialogView<VM extends AbstractChooserDialog
      * @param fileIconResolver the resolver of the icons of the files
      * @param fileStyleResolver the resolver of the styles of the files
      */
-    public AbstractChooserDialogView(VM viewModel, ShellContext context, FileIconResolver fileIconResolver,
+    public AbstractChooserDialogView(VM viewModel, StorageShellContext context, FileIconResolver fileIconResolver,
             FileStyleResolver fileStyleResolver) {
         super(viewModel, context.getStylesheetRegistry());
         this.context = context;

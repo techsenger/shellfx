@@ -16,9 +16,8 @@
 
 package com.techsenger.shellfx.demo.settings;
 
-import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import java.util.Objects;
 
@@ -28,16 +27,8 @@ import java.util.Objects;
  */
 public class SettingsDialogParams extends DialogParams {
 
-    private final BundleRegistry bundleRegistry;
-
-    public SettingsDialogParams(SettingsDialogConfig config, WindowType type, ShellSettings setting,
-            BundleRegistry bundleRegistry) {
-        super(config, type, setting);
-        this.bundleRegistry = bundleRegistry;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
+    public SettingsDialogParams(SettingsDialogConfig config, ShellContextAccess contextAccess, WindowType type) {
+        super(config, contextAccess, type);
     }
 
     @Override
@@ -48,7 +39,6 @@ public class SettingsDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
     }
 }

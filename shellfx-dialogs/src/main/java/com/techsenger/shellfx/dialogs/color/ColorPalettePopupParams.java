@@ -16,10 +16,8 @@
 
 package com.techsenger.shellfx.dialogs.color;
 
-import com.techsenger.shellfx.base.registries.BundleRegistry;
-import com.techsenger.shellfx.core.config.ConfigManager;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.popup.PopupParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.material.color.PaletteColor;
 import java.util.List;
@@ -32,35 +30,20 @@ import java.util.Objects;
  */
 public class ColorPalettePopupParams extends PopupParams {
 
-    private final BundleRegistry bundleRegistry;
-
-    private final ConfigManager configManager;
-
     private final List<PaletteColor> defaultColors;
 
     /**
      * Creates the parameters.
      *
      * @param config the config of the popup, which keeps the colors of the user
+     * @param contextAccess the access to the context of the shell
      * @param type the type of the window; the dialog that chooses a color gets the same one
-     * @param settings the settings of the shell
-     * @param configManager the config manager, which keeps the config of the dialog that chooses a color
      * @param defaultColors the default colors, which the user cannot change
      */
-    public ColorPalettePopupParams(ColorPalettePopupConfig config, WindowType type, ShellSettings settings,
-            BundleRegistry bundleRegistry, ConfigManager configManager, List<PaletteColor> defaultColors) {
-        super(config, type, settings);
-        this.bundleRegistry = Objects.requireNonNull(bundleRegistry);
-        this.configManager = Objects.requireNonNull(configManager);
+    public ColorPalettePopupParams(ColorPalettePopupConfig config, ShellContextAccess contextAccess, WindowType type,
+            List<PaletteColor> defaultColors) {
+        super(config, contextAccess, type);
         this.defaultColors = List.copyOf(defaultColors);
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
     }
 
     public List<PaletteColor> getDefaultColors() {
@@ -76,6 +59,5 @@ public class ColorPalettePopupParams extends PopupParams {
     public void validate() {
         super.validate();
         Objects.requireNonNull(getConfig());
-        Objects.requireNonNull(configManager);
     }
 }

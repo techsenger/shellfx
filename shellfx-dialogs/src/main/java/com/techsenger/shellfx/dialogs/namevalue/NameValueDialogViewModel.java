@@ -47,7 +47,7 @@ public class NameValueDialogViewModel<C extends WindowComposer> extends Abstract
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override

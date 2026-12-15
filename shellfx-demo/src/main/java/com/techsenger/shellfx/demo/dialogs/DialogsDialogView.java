@@ -19,7 +19,6 @@ package com.techsenger.shellfx.demo.dialogs;
 import atlantafx.base.theme.Styles;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.i18n.TextKey;
-import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.AbstractDialogView;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.core.dialog.DialogView;
@@ -51,6 +50,7 @@ import com.techsenger.shellfx.dialogs.text.TextsDialogParams;
 import com.techsenger.shellfx.dialogs.text.TextsDialogPort;
 import com.techsenger.shellfx.material.button.ResultButton;
 import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogParams;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkDialogPort;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarksDialogParams;
@@ -216,9 +216,9 @@ public class DialogsDialogView<VM extends DialogsDialogViewModel<?>> extends Abs
     private final ComboBox<WindowType> windowTypeComboBox =
             new ComboBox(FXCollections.observableArrayList(WindowType.values()));
 
-    private final ShellContext context;
+    private final StorageShellContext context;
 
-    public DialogsDialogView(VM viewModel, ShellContext context) {
+    public DialogsDialogView(VM viewModel, StorageShellContext context) {
         super(viewModel, context.getStylesheetRegistry());
         this.context = context;
     }

@@ -16,8 +16,7 @@
 
 package com.techsenger.shellfx.devtools;
 
-import com.techsenger.shellfx.core.config.ConfigManager;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.window.FrameWindowParams;
 import com.techsenger.shellfx.core.window.WindowType;
 import java.util.Objects;
@@ -28,15 +27,8 @@ import java.util.Objects;
  */
 public class DevToolsWindowParams extends FrameWindowParams {
 
-    private final ConfigManager configManager;
-
-    public DevToolsWindowParams(DevToolsWindowConfig config, ShellSettings setting, ConfigManager configManager) {
-        super(config, WindowType.TOP_LEVEL, setting, false);
-        this.configManager = configManager;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
+    public DevToolsWindowParams(DevToolsWindowConfig config, ShellContextAccess contextAccess) {
+        super(config, contextAccess, WindowType.TOP_LEVEL, false);
     }
 
     @Override
@@ -48,6 +40,5 @@ public class DevToolsWindowParams extends FrameWindowParams {
     public void validate() {
         super.validate();
         Objects.requireNonNull(getConfig());
-        Objects.requireNonNull(configManager);
     }
 }

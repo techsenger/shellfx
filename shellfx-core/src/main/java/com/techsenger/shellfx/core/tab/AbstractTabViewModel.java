@@ -52,11 +52,8 @@ public abstract class AbstractTabViewModel<C extends TabComposer> extends Abstra
 
     private final ReadOnlyBooleanWrapper selected = new ReadOnlyBooleanWrapper();
 
-    private final @Nullable TabConfig config;
-
     public AbstractTabViewModel(TabParams params) {
         super(params);
-        this.config = params.getConfig();
     }
 
     @Override
@@ -190,7 +187,7 @@ public abstract class AbstractTabViewModel<C extends TabComposer> extends Abstra
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        if (config != null) {
+        if (getConfig() != null) {
             loadStateFromConfig();
             observeStateForConfig();
         }
@@ -209,7 +206,7 @@ public abstract class AbstractTabViewModel<C extends TabComposer> extends Abstra
     protected void observeStateForConfig() { }
 
     protected @Nullable TabConfig getConfig() {
-        return config;
+        return getParams().getConfig();
     }
 
     protected void onCloseRequest() {

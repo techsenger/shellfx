@@ -40,6 +40,8 @@ public class NodeTabConfig extends TabConfig {
 
     private EditorDialogConfig editorDialog = new EditorDialogConfig();
 
+    private ViewerDialogConfig viewerDialog = new ViewerDialogConfig();
+
     public NodeTabConfig() {
         for (var category : AttributeCategory.values()) {
             categoryExpansion.put(category, Boolean.FALSE);
@@ -76,5 +78,17 @@ public class NodeTabConfig extends TabConfig {
 
     public void setEditorDialog(EditorDialogConfig editorDialog) {
         this.editorDialog = editorDialog;
+    }
+
+    public ViewerDialogConfig getViewerDialog() {
+        // a config saved before this field was added is read without it
+        if (viewerDialog == null) {
+            viewerDialog = new ViewerDialogConfig();
+        }
+        return viewerDialog;
+    }
+
+    public void setViewerDialog(ViewerDialogConfig viewerDialog) {
+        this.viewerDialog = viewerDialog;
     }
 }

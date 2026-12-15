@@ -59,10 +59,10 @@ import com.techsenger.shellfx.storage.base.async.FileRefiner;
 import com.techsenger.shellfx.storage.base.async.TwoPhaseSortPolicy;
 import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.StorageErrors;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkSupport;
 import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.location.LocationBarParams;
-import com.techsenger.shellfx.storage.ui.place.CustomPlaceGroup;
 import com.techsenger.shellfx.storage.ui.place.PlacesAreaParams;
 import com.techsenger.toolkit.fx.value.ObservableSource;
 import com.techsenger.toolkit.fx.value.SimpleObservableSource;
@@ -110,13 +110,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     private static final Logger logger = LoggerFactory.getLogger(AbstractChooserDialogViewModel.class);
-
-    private final FileStorageRegistry storageRegistry;
-
-    /**
-     * The groups of places of the application, in the order they are shown.
-     */
-    private final List<CustomPlaceGroup> customGroups;
 
     private final SettingsListener settingsListener = this::applySettings;
 
@@ -197,8 +190,6 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     private final FileRefiner fileRefiner;
 
-    private final TwoPhaseSortPolicy twoPhaseSortPolicy;
-
     private long loadToken;
 
     private final List<AsyncTask> tasks = new ArrayList<>();
@@ -231,19 +222,17 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     public AbstractChooserDialogViewModel(ChooserDialogParams params) {
         super(params);
-        this.storageRegistry = params.getStorageRegistry();
+        var storageRegistry = getContextAccess().getFileStorageRegistry();
         var paramsProvider = params.getFileProvider();
         this.fileProvider = paramsProvider != null ? paramsProvider : createDefaultFileProvider(storageRegistry);
-        this.twoPhaseSortPolicy = params.getTwoPhaseSortPolicy();
         var paramsRefiner = params.getFileRefiner();
         this.fileRefiner = paramsRefiner != null ? paramsRefiner : createDefaultFileRefiner(storageRegistry);
-        this.customGroups = List.copyOf(params.getCustomGroups());
         fileComparator.addListener((obs, oldV, newV) -> this.sortComparator = Comparators.directoryFirst(newV));
         selectedFileIndex.addListener((obs, oldV, newV) -> this.file.set(computeFile()));
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getContextAccess().getBundleRegistry();
+        return getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -436,13 +425,15 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        this.decoratedTheme = getSettings().getAppearance().getTheme();
-        getSettings().addListener(this.settingsListener);
+        var settings = getSettings();
+        this.decoratedTheme = settings.getAppearance().getTheme();
+        settings.addListener(this.settingsListener);
         showChildren();
         var navigated = false;
         var initialDir = getParams().getDirectory();
         if (initialDir != null) {
-            var initialStorage = FileStorageUtils.findByUri(storageRegistry.getAllStorages(), initialDir);
+            var initialStorage = FileStorageUtils.findByUri(
+                    getContextAccess().getFileStorageRegistry().getAllStorages(), initialDir);
             if (initialStorage.isPresent()) {
                 navigateTo(initialStorage.get(), initialDir, null, this::pushHistory);
                 navigated = true;
@@ -472,7 +463,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     protected void postDeinitialize() {
         super.postDeinitialize();
         getSettings().removeListener(this.settingsListener);
-        storageRegistry.getBookmarkStorage().ifPresent(s -> s.removeListener(bookmarkListener));
+        getContextAccess().getFileStorageRegistry().getBookmarkStorage()
+                .ifPresent(s -> s.removeListener(bookmarkListener));
         // the results of the loading that is still running are not wanted any more
         loadToken++;
         cancelTasks();
@@ -571,7 +563,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      * Tells whether the registry has a bookmark storage, so that the current directory can be bookmarked.
      */
     boolean isBookmarkAvailable() {
-        return storageRegistry.getBookmarkStorage().isPresent();
+        return getContextAccess().getFileStorageRegistry().getBookmarkStorage().isPresent();
     }
 
     /**
@@ -674,8 +666,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      * @param text the text of the warning
      */
     protected void showWarning(String text) {
-        var params = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
-                AlertDialogType.WARNING);
+        var params = new AlertDialogParams(getContextAccess(), getWindowType(), AlertDialogType.WARNING);
         var dialog = getComposer().openAlertDialog(params);
         dialog.setMessage(text);
         dialog.setVisible(true);
@@ -752,20 +743,20 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      * chooses in either of them the current one.
      */
     private void showChildren() {
-        var settings = getSettings();
+        var contextAccess = getContextAccess();
         var composer = getComposer();
-        this.bookmarkSupport = new BookmarkSupport(composer, storageRegistry, getParams().getContextAccess(),
-                getWindowType());
-        composer.showLocationBar(new LocationBarParams(settings, storageRegistry));
+        this.bookmarkSupport = new BookmarkSupport(composer, contextAccess, getWindowType());
+        composer.showLocationBar(new LocationBarParams(contextAccess));
         var locationBar = composer.getLocationBarPort();
         locationBar.setShowStorageIcon(false);
         locationBar.directoryProperty().addListener((ov, oldV, newV) -> onDirectoryRequested(newV));
-        composer.showPlacesArea(new PlacesAreaParams(storageRegistry, settings, getBundleRegistry()));
+        composer.showPlacesArea(new PlacesAreaParams(contextAccess));
         var placesArea = composer.getPlacesAreaPort();
         placesArea.directoryProperty().addListener((ov, oldV, newV) -> onDirectoryRequested(newV));
-        placesArea.getCustomGroups().addAll(customGroups);
+        placesArea.getCustomGroups().addAll(getParams().getCustomGroups());
         if (isBookmarkAvailable()) {
-            storageRegistry.getBookmarkStorage().ifPresent(s -> s.addListener(bookmarkListener));
+            contextAccess.getFileStorageRegistry().getBookmarkStorage()
+                    .ifPresent(s -> s.addListener(bookmarkListener));
             directory.addListener((ov, oldV, newV) -> updateBookmarkState());
             updateBookmarkState();
         }
@@ -838,7 +829,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         if (storage.refersToStorage(uri)) {
             return storage;
         }
-        return FileStorageUtils.findByUri(storageRegistry.getAllStorages(), uri)
+        return FileStorageUtils.findByUri(getContextAccess().getFileStorageRegistry().getAllStorages(), uri)
                 .filter(found -> found != storage)
                 .orElse(storage);
     }
@@ -876,7 +867,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     private void listDefaultDirectory(long token) {
-        var home = FileStorageUtils.getHome(storageRegistry.getAllStorages());
+        var home = FileStorageUtils.getHome(getContextAccess().getFileStorageRegistry().getAllStorages());
         if (home.isPresent()) {
             listDirectory(home.get(), null, token, failure -> listMainDirectory(token), this::pushHistory);
         } else {
@@ -885,7 +876,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     private void listMainDirectory(long token) {
-        var main = FileStorageUtils.getMain(storageRegistry.getAllStorages());
+        var main = FileStorageUtils.getMain(getContextAccess().getFileStorageRegistry().getAllStorages());
         tasks.add(fileProvider.provideRootAsync(main,
                 root -> {
                     UiExecutor.execute(() -> {
@@ -946,6 +937,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
     }
 
     private void showFiles(List<StorageFile> storageFiles, @Nullable StorageFile selectedFile) {
+        var policy = getParams().getTwoPhaseSortPolicy();
         var shownFiles = new ArrayList<StorageFile>();
         for (var f : storageFiles) {
             if (isShown(f)) {
@@ -954,8 +946,8 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         }
         // a directory with nothing to refine is final after the first phase, so it is sorted whatever the policy is
         var refinable = shownFiles.stream().anyMatch(f -> f.getState() == FileState.PENDING);
-        if (!refinable || twoPhaseSortPolicy == TwoPhaseSortPolicy.AFTER_FIRST_PHASE
-                || twoPhaseSortPolicy == TwoPhaseSortPolicy.AFTER_EACH_PHASE) {
+        if (!refinable || policy == TwoPhaseSortPolicy.AFTER_FIRST_PHASE
+                || policy == TwoPhaseSortPolicy.AFTER_EACH_PHASE) {
             shownFiles.sort(this.sortComparator);
         }
         setFiles(shownFiles);
@@ -991,8 +983,9 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
      * the table moves its selection together with the file, and then the view scrolls to the selected file.
      */
     private void sortRefinedFiles() {
-        if (twoPhaseSortPolicy != TwoPhaseSortPolicy.AFTER_SECOND_PHASE
-                && twoPhaseSortPolicy != TwoPhaseSortPolicy.AFTER_EACH_PHASE) {
+        var policy = getParams().getTwoPhaseSortPolicy();
+        if (policy != TwoPhaseSortPolicy.AFTER_SECOND_PHASE
+                && policy != TwoPhaseSortPolicy.AFTER_EACH_PHASE) {
             return;
         }
         modifiableFiles.sort(this.sortComparator);
@@ -1080,7 +1073,7 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
         if (uri == null) {
             return;
         }
-        var storage = FileStorageUtils.findByUri(storageRegistry.getAllStorages(), uri);
+        var storage = FileStorageUtils.findByUri(getContextAccess().getFileStorageRegistry().getAllStorages(), uri);
         if (storage.isEmpty()) {
             showWarning(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.STORAGE_NOT_AVAILABLE)
                     .formatted(describe(uri)));
@@ -1091,5 +1084,9 @@ public abstract class AbstractChooserDialogViewModel<C extends ChooserDialogComp
 
     private void pushHistory(StorageFile dir) {
         history.push(dir.getUri());
+    }
+
+    private StorageShellContextAccess getContextAccess() {
+        return getParams().getContextAccess();
     }
 }

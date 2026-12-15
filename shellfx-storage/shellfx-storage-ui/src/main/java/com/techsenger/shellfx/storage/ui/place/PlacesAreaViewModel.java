@@ -23,7 +23,6 @@ import com.techsenger.shellfx.base.icon.FontIcon;
 import com.techsenger.shellfx.base.registry.ItemRegistryListener;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
 import com.techsenger.shellfx.core.settings.SettingsListener;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.material.UiExecutor;
 import com.techsenger.shellfx.material.theme.Theme;
 import com.techsenger.shellfx.storage.base.FileOperations;
@@ -34,7 +33,7 @@ import com.techsenger.shellfx.storage.base.PersonalDirectory;
 import com.techsenger.shellfx.storage.base.PersonalDirectoryType;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.StorageListener;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.StorageIcons;
 import java.io.IOException;
@@ -67,10 +66,6 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     private record IndexedPlace(PlaceGroup group, Place place) { }
 
     private static final Logger logger = LoggerFactory.getLogger(PlacesAreaViewModel.class);
-
-    private final ShellSettings settings;
-
-    private final FileStorageRegistry storageRegistry;
 
     private final ObjectProperty<@Nullable StorageFile> directory = new SimpleObjectProperty<>();
 
@@ -133,13 +128,11 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
 
     public PlacesAreaViewModel(PlacesAreaParams params) {
         super(params);
-        var registry = params.getBundleRegistry();
+        var registry = getContextAccess().getBundleRegistry();
         this.personalGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.PERSONAL));
         this.bookmarkGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.BOOKMARKS));
         this.storageGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.STORAGES));
-        this.settings = params.getSettings();
-        this.storageRegistry = params.getStorageRegistry();
-        this.bookmarkStorage = params.getStorageRegistry().getBookmarkStorage().orElse(null);
+        this.bookmarkStorage = getContextAccess().getFileStorageRegistry().getBookmarkStorage().orElse(null);
     }
 
     @Override
@@ -242,8 +235,8 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
         }
         indexPlaces();
         updatePlace();
-        storageRegistry.addListener(storageListener);
-        settings.addListener(settingsListener);
+        getContextAccess().getFileStorageRegistry().addListener(storageListener);
+        getContextAccess().getSettings().addListener(settingsListener);
         refreshStoragePlaces();
         directory.addListener((ov, oldV, newV) -> updatePlace());
         Thread.startVirtualThread(() -> {
@@ -255,8 +248,8 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     @Override
     protected void preDeinitialize() {
         super.preDeinitialize();
-        storageRegistry.removeListener(storageListener);
-        settings.removeListener(settingsListener);
+        getContextAccess().getFileStorageRegistry().removeListener(storageListener);
+        getContextAccess().getSettings().removeListener(settingsListener);
         customGroups.removeListener(customGroupsListener);
         if (bookmarkStorage != null) {
             bookmarkStorage.removeListener(bookmarkListener);
@@ -334,9 +327,10 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     }
 
     private void refreshStoragePlaces() {
+        var registry = getContextAccess().getFileStorageRegistry();
         var places = new ArrayList<Place>();
-        var storages = new ArrayList<>(storageRegistry.getSystemStorages());
-        storages.addAll(storageRegistry.getCustomStorages());
+        var storages = new ArrayList<>(registry.getSystemStorages());
+        storages.addAll(registry.getCustomStorages());
         for (var storage : storages) {
             places.add(new Place(null, storage.getName(), storage.getRoot()));
         }
@@ -360,8 +354,8 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
         for (var personalDirectory : PersonalDirectories.getAll()) {
             addPersonalPlace(places, personalDirectory);
         }
-        storageRegistry.getRecentStorage().ifPresent(storage -> {
-            var name = I18nUtils.getText(getParams().getBundleRegistry(), StorageUiBundle.Place.RECENT);
+        getContextAccess().getFileStorageRegistry().getRecentStorage().ifPresent(storage -> {
+            var name = I18nUtils.getText(getContextAccess().getBundleRegistry(), StorageUiBundle.Place.RECENT);
             var place = new Place(storage.getIconProvider().getBaseIcon(), name, storage.getRoot());
             places.add(place);
         });
@@ -370,7 +364,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
 
     private void addPersonalPlace(List<Place> places, PersonalDirectory personalDirectory) {
         var uri = personalDirectory.uri();
-        var storage = storageRegistry.getStorage(uri).orElse(null);
+        var storage = getContextAccess().getFileStorageRegistry().getStorage(uri).orElse(null);
         if (storage == null) {
             logger.debug("{} No storage claims personal directory '{}' ({})", getDescriptor().getLogPrefix(),
                     personalDirectory.type(), uri);
@@ -396,7 +390,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
             case PICTURES -> StorageUiBundle.Place.PICTURES;
             case VIDEOS -> StorageUiBundle.Place.VIDEOS;
         };
-        return I18nUtils.getText(getParams().getBundleRegistry(), key);
+        return I18nUtils.getText(getContextAccess().getBundleRegistry(), key);
     }
 
     /**
@@ -427,6 +421,10 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     }
 
     private void applySettings() {
-        theme.set(settings.getAppearance().getTheme());
+        theme.set(getContextAccess().getSettings().getAppearance().getTheme());
+    }
+
+    private StorageShellContextAccess getContextAccess() {
+        return getParams().getContextAccess();
     }
 }

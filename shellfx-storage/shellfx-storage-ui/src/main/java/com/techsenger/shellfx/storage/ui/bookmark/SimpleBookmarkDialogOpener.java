@@ -16,12 +16,12 @@
 
 package com.techsenger.shellfx.storage.ui.bookmark;
 
-import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.dialogs.DialogsComponentFactory;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogPort;
 import com.techsenger.shellfx.storage.ui.StorageComponentFactory;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import java.util.function.Consumer;
 
 /**
@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  */
 public class SimpleBookmarkDialogOpener implements BookmarkDialogOpener {
 
-    private final ShellContext context;
+    private final StorageShellContext context;
 
     private final Consumer<DialogView<?>> dialogAdder;
 
@@ -42,7 +42,7 @@ public class SimpleBookmarkDialogOpener implements BookmarkDialogOpener {
      * @param context the context of the shell, whose registries the dialogs use
      * @param dialogAdder adds a dialog that is created and initialized, such as to a window container
      */
-    public SimpleBookmarkDialogOpener(ShellContext context, Consumer<DialogView<?>> dialogAdder) {
+    public SimpleBookmarkDialogOpener(StorageShellContext context, Consumer<DialogView<?>> dialogAdder) {
         this.context = context;
         this.dialogAdder = dialogAdder;
     }

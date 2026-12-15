@@ -38,17 +38,14 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
 
     private final StringProperty propertyName = new SimpleStringProperty();
 
-    private final EditPropertyTask<?> task;
-
     private boolean valueUpdated;
 
     public AbstractEditorDialogViewModel(EditorDialogParams params) {
         super(params);
-        this.task = params.getTask();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -92,7 +89,7 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
         setButtonDefault(EditorDialogButtons.OK, true);
         setTitle(I18nUtils.getText(getBundleRegistry(), DevtoolsBundle.Node.PROPERTY_EDITOR_TITLE));
         setIcon(DevToolsIcons.EDIT);
-        setPropertyName(task.getAttribute().name());
+        setPropertyName(getTask().getAttribute().name());
     }
 
     @Override
@@ -101,7 +98,7 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
     }
 
     protected EditPropertyTask<?> getTask() {
-        return task;
+        return getParams().getTask();
     }
 
     protected void setValueUpdated(boolean valueUpdated) {
@@ -115,8 +112,7 @@ public abstract class AbstractEditorDialogViewModel<C extends EditorDialogCompos
     }
 
     void openErrorDialog() {
-        var alertParams = new AlertDialogParams(getWindowType(), getSettings(), getBundleRegistry(),
-                AlertDialogType.ERROR);
+        var alertParams = new AlertDialogParams(getParams().getContextAccess(), getWindowType(), AlertDialogType.ERROR);
         var alertDialog = getComposer().openAlertDialog(alertParams);
         alertDialog.setMessage(I18nUtils.getText(getBundleRegistry(), DevtoolsBundle.Node.APPLY_FAILED));
         alertDialog.setOnClosed(() -> requestFocus());

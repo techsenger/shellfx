@@ -19,9 +19,7 @@ package com.techsenger.shellfx.demo.area;
 import com.techsenger.annotations.Unmodifiable;
 import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.area.AbstractAreaViewModel;
-import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.popup.OverlayScope;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.demo.dialog.DemoDailogResultButtons;
 import com.techsenger.shellfx.demo.dialog.DemoDialogParams;
@@ -56,19 +54,10 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
     private final SetChangeListener<DockUserPermission> dockUserPermissionsListener =
             c -> updateDockUserPermissions();
 
-    private final ShellSettings settings;
-
-    private final BundleRegistry bundleRegistry;
-
-    private final ConfigManager configManager;
-
     private ObservableSet<DockUserPermission> dockUserPermissions;
 
     public DemoAreaViewModel(DemoAreaParams params) {
         super(params);
-        this.settings = params.getSettings();
-        this.bundleRegistry = params.getBundleRegistry();
-        this.configManager = params.getConfigManager();
     }
 
     @Override
@@ -122,7 +111,7 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
     }
 
     public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -155,7 +144,7 @@ public class DemoAreaViewModel<C extends DemoAreaComposer> extends AbstractAreaV
     }
 
     protected void onDialogOpen(OverlayScope scope) {
-        var params = new DemoDialogParams(null, WindowType.NESTED, settings, bundleRegistry, configManager);
+        var params = new DemoDialogParams(null, getParams().getContextAccess(), WindowType.NESTED);
         var dialog = getComposer().openDemoDialog(scope, params);
         dialog.setResizable(true);
         dialog.setOnResult((name) -> {

@@ -34,24 +34,12 @@ import java.util.function.Consumer;
  */
 public class ViewerDialogViewModel<C extends WindowComposer> extends AbstractDialogViewModel<C> {
 
-    private final Element node;
-
-    private final PropertyItem item;
-
-    private final String declaringClassName;
-
-    private final Consumer<String> linkOpener;
-
     public ViewerDialogViewModel(ViewerDialogParams params) {
         super(params);
-        this.node = params.getNode();
-        this.item = params.getItem();
-        this.declaringClassName = params.getDeclaringClassName();
-        this.linkOpener = params.getLinkOpener();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -65,28 +53,28 @@ public class ViewerDialogViewModel<C extends WindowComposer> extends AbstractDia
     }
 
     public Element getNode() {
-        return node;
+        return getParams().getNode();
     }
 
     public PropertyItem getItem() {
-        return item;
+        return getParams().getItem();
     }
 
     public String getName() {
-        return item.getAttribute().name();
+        return getItem().getAttribute().name();
     }
 
     public String getValue() {
-        return item.getValueData().text();
+        return getItem().getValueData().text();
     }
 
     public String getCss() {
-        var css = item.getAttribute().cssProperty();
+        var css = getItem().getAttribute().cssProperty();
         return css != null ? css : "-";
     }
 
     public String getState() {
-        return item.getAttribute().valueState().name();
+        return getItem().getAttribute().valueState().name();
     }
 
     public String getNameUrl() {
@@ -117,10 +105,12 @@ public class ViewerDialogViewModel<C extends WindowComposer> extends AbstractDia
     }
 
     protected void onFollowLink(String url) {
-        this.linkOpener.accept(url);
+        getParams().getLinkOpener().accept(url);
     }
 
     protected String resolveNameUrl() {
+        var item = getItem();
+        var declaringClassName = getParams().getDeclaringClassName();
         if (declaringClassName == null) {
             return UrlUtils.getFieldJavadocUrl(item);
         }
@@ -128,9 +118,9 @@ public class ViewerDialogViewModel<C extends WindowComposer> extends AbstractDia
     }
 
     protected String resolveCssPropertyUrl() {
-        if (declaringClassName == null || item.getAttribute().cssProperty() == null) {
+        if (getParams().getDeclaringClassName() == null || getItem().getAttribute().cssProperty() == null) {
             return null;
         }
-        return UrlUtils.getCssPropertyJavadocUrl(node.getSimpleClassName());
+        return UrlUtils.getCssPropertyJavadocUrl(getNode().getSimpleClassName());
     }
 }

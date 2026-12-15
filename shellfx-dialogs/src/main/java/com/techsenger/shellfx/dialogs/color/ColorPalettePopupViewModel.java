@@ -43,8 +43,6 @@ import javafx.scene.paint.Color;
 public class ColorPalettePopupViewModel<C extends ColorPalettePopupComposer> extends AbstractPopupViewModel<C>
         implements ColorPalettePopupPort {
 
-    private final List<PaletteColor> defaultColors;
-
     private final ObservableList<PaletteColor> modifiableUserColors = FXCollections.observableArrayList();
 
     private final ObservableList<PaletteColor> userColors =
@@ -58,11 +56,10 @@ public class ColorPalettePopupViewModel<C extends ColorPalettePopupComposer> ext
 
     public ColorPalettePopupViewModel(ColorPalettePopupParams params) {
         super(params);
-        this.defaultColors = params.getDefaultColors();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -77,7 +74,7 @@ public class ColorPalettePopupViewModel<C extends ColorPalettePopupComposer> ext
 
     @Override
     public @Unmodifiable List<PaletteColor> getDefaultColors() {
-        return defaultColors;
+        return getParams().getDefaultColors();
     }
 
     @Override
@@ -162,9 +159,10 @@ public class ColorPalettePopupViewModel<C extends ColorPalettePopupComposer> ext
     @Override
     protected void observeStateForConfig() {
         super.observeStateForConfig();
+        var config = getConfig();
         modifiableUserColors.addListener((Observable observable) -> {
-            getConfig().setUserColors(new ArrayList<>(modifiableUserColors));
-            getConfig().notifyListeners();
+            config.setUserColors(new ArrayList<>(modifiableUserColors));
+            config.notifyListeners();
         });
     }
 
@@ -190,10 +188,10 @@ public class ColorPalettePopupViewModel<C extends ColorPalettePopupComposer> ext
             boolean restore) {
         var models = ColorModels.createDefault();
         var color = initialColor == null ? Color.WHITE : initialColor.toColor();
-        var configManager = getParams().getConfigManager();
-        var config = configManager.getOrCreateConfig(ColorChooserDialogConfig.class, ColorChooserDialogConfig::new);
-        var params = new ColorChooserDialogParams(config, getWindowType(), getSettings(), getBundleRegistry(),
-                configManager, models, color);
+        var contextAccess = getParams().getContextAccess();
+        var config = contextAccess.getConfigManager().getOrCreateConfig(ColorChooserDialogConfig.class,
+                ColorChooserDialogConfig::new);
+        var params = new ColorChooserDialogParams(config, contextAccess, getWindowType(), models, color);
         var dialog = getComposer().openColorChooserDialog(params);
         suspended = true;
         setVisible(false);

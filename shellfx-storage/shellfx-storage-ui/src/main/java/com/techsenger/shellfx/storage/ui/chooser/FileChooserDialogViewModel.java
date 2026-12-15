@@ -48,8 +48,6 @@ import javafx.collections.ObservableList;
 public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
         extends AbstractChooserDialogViewModel<C> implements FileChooserDialogPort {
 
-    private final FileChooserType chooserType;
-
     private final StringProperty fileName = new SimpleStringProperty();
 
     private final ReadOnlyObjectWrapper<@Nullable ExtensionFilter> extensionFilter = new ReadOnlyObjectWrapper<>();
@@ -63,7 +61,6 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
 
     public FileChooserDialogViewModel(FileChooserDialogParams params) {
         super(params);
-        this.chooserType = params.getChooserType();
         this.fileName.set(params.getFileName());
         // only a selected file gives its name: a directory, or no selection, keeps the name the user has
         fileProperty().addListener((obs, oldV, newV) -> {
@@ -76,7 +73,7 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
 
     @Override
     public FileChooserType getChooserType() {
-        return chooserType;
+        return getParams().getChooserType();
     }
 
     @Override
@@ -128,7 +125,7 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
 
     @Override
     protected void postInitialize() {
-        switch (chooserType) {
+        switch (getChooserType()) {
             case OPEN -> {
                 setTitle(I18nUtils.getText(getBundleRegistry(), StorageUiBundle.Chooser.OPEN_TITLE));
                 setIcon(DialogIcons.OPEN);
@@ -178,7 +175,7 @@ public class FileChooserDialogViewModel<C extends ChooserDialogComposer>
             }
         }
         //there is no file with such name
-        if (this.chooserType != FileChooserType.SAVE_AS) {
+        if (getChooserType() != FileChooserType.SAVE_AS) {
             showWarning(I18nUtils.getText(getBundleRegistry(),
                     StorageUiBundle.Chooser.FILE_NOT_FOUND).formatted(name));
             return null;

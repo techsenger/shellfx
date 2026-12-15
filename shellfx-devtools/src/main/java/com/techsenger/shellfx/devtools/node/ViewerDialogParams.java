@@ -17,9 +17,8 @@
 package com.techsenger.shellfx.devtools.node;
 
 import com.techsenger.connectorfx.scenegraph.Element;
-import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -30,8 +29,6 @@ import java.util.function.Consumer;
  */
 public class ViewerDialogParams extends DialogParams {
 
-    private final BundleRegistry bundleRegistry;
-
     private final Element node;
 
     private final PropertyItem item;
@@ -40,19 +37,13 @@ public class ViewerDialogParams extends DialogParams {
 
     private final Consumer<String> linkOpener;
 
-    public ViewerDialogParams(ViewerDialogConfig config, WindowType windowType, ShellSettings settings,
-            BundleRegistry bundleRegistry, Element node, PropertyItem item, String declaringClassName,
-            Consumer<String> linkOpener) {
-        super(config, windowType, settings);
-        this.bundleRegistry = bundleRegistry;
+    public ViewerDialogParams(ViewerDialogConfig config, ShellContextAccess contextAccess, WindowType windowType,
+            Element node, PropertyItem item, String declaringClassName, Consumer<String> linkOpener) {
+        super(config, contextAccess, windowType);
         this.node = node;
         this.item = item;
         this.declaringClassName = declaringClassName;
         this.linkOpener = linkOpener;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
     }
 
     public Element getNode() {
@@ -79,7 +70,6 @@ public class ViewerDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(node);
         Objects.requireNonNull(item);

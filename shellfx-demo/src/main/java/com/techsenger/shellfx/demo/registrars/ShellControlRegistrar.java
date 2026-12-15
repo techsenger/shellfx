@@ -34,7 +34,7 @@ import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.demo.page.PageMenuType;
 import com.techsenger.shellfx.demo.slots.ShellSlots;
 import com.techsenger.shellfx.material.menu.DynamicMenu;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -75,11 +75,11 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
 
     private final ShellView<?> shell;
 
-    private final FileStorageRegistry storageRegistry;
+    private final StorageShellContext context;
 
-    public ShellControlRegistrar(ApplicationType appType, ShellView<?> shell, FileStorageRegistry storageRegistry) {
+    public ShellControlRegistrar(ApplicationType appType, ShellView<?> shell, StorageShellContext context) {
         super(shell.getContext().getControlRegistry());
-        this.storageRegistry = storageRegistry;
+        this.context = context;
 
         this.appType = appType;
         this.shell = shell;
@@ -166,7 +166,7 @@ public class ShellControlRegistrar extends AbstractControlRegistrar {
             @Override
             public void initialize(ShellView<?> v) {
                 super.initialize(v);
-                getControl().setOnAction(new DialogsItemHandler(shell, storageRegistry));
+                getControl().setOnAction(new DialogsItemHandler(shell, context));
             }
         });
     }

@@ -20,7 +20,7 @@ import com.techsenger.shellfx.core.ShellView;
 import com.techsenger.shellfx.core.dialog.DialogPort;
 import com.techsenger.shellfx.demo.DemoComponentFactory;
 import com.techsenger.shellfx.demo.dialogs.DialogsDialogParams;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import javafx.event.ActionEvent;
 
 /**
@@ -29,18 +29,17 @@ import javafx.event.ActionEvent;
  */
 public class DialogsItemHandler extends AbstractItemHandler {
 
-    private final FileStorageRegistry storageRegistry;
+    private final StorageShellContext context;
 
-    public DialogsItemHandler(ShellView<?> component, FileStorageRegistry storageRegistry) {
+    public DialogsItemHandler(ShellView<?> component, StorageShellContext context) {
         super(component);
-        this.storageRegistry = storageRegistry;
+        this.context = context;
     }
 
     @Override
     public void handle(ActionEvent event) {
         var shell = getComponent();
-        var context = shell.getContext();
-        var dialogParams = new DialogsDialogParams(null, context, storageRegistry);
+        var dialogParams = new DialogsDialogParams(null, context);
         var dialogView = DemoComponentFactory.createDialogsDialog(context, dialogParams);
         shell.getComposer().addDialog(dialogView);
         DialogPort port = dialogView.getViewModel();

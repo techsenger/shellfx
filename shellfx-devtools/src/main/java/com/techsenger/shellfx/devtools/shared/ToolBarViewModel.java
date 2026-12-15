@@ -35,15 +35,12 @@ public class ToolBarViewModel<C extends ChildComposer> extends AbstractFindViewM
 
     private final StringProperty findPrompt = new SimpleStringProperty();
 
-    private final ToolBarAwarePort toolBarAware;
-
     public ToolBarViewModel(ToolBarParams params) {
         super(params);
         this.findPrompt.set(params.getFindPrompt());
-        this.toolBarAware = params.getToolBarAware();
         matchCaseSelectedProperty().addListener((obs, oldV, newV) -> {
             setNotFound(false);
-            this.toolBarAware.onMatchCase(newV);
+            getToolBarAware().onMatchCase(newV);
             runFind();
         });
     }
@@ -84,20 +81,20 @@ public class ToolBarViewModel<C extends ChildComposer> extends AbstractFindViewM
 
     @Override
     protected CompletableFuture<FindResult> onFind() {
-        return this.toolBarAware.onFind();
+        return getToolBarAware().onFind();
     }
 
     @Override
     protected void onFindCleared() {
-        this.toolBarAware.onFindCleared();
+        getToolBarAware().onFindCleared();
     }
 
     protected void onRefresh() {
-        this.toolBarAware.onRefresh();
+        getToolBarAware().onRefresh();
         runFind();
     }
 
     protected ToolBarAwarePort getToolBarAware() {
-        return toolBarAware;
+        return getParams().getToolBarAware();
     }
 }

@@ -17,12 +17,10 @@
 package com.techsenger.shellfx.demo.popup;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.popup.PopupConfig;
 import com.techsenger.shellfx.core.popup.PopupParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
-import java.util.Objects;
 
 /**
  *
@@ -30,21 +28,7 @@ import java.util.Objects;
  */
 public class DemoPopupParams extends PopupParams {
 
-    private final BundleRegistry bundleRegistry;
-
-    public DemoPopupParams(@Nullable PopupConfig config, WindowType type, ShellSettings settings,
-            BundleRegistry bundleRegistry) {
-        super(config, type, settings);
-        this.bundleRegistry = bundleRegistry;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
-    }
-
-    @Override
-    public void validate() {
-        super.validate();
-        Objects.requireNonNull(bundleRegistry);
+    public DemoPopupParams(@Nullable PopupConfig config, ShellContextAccess contextAccess, WindowType type) {
+        super(config, contextAccess, type);
     }
 }

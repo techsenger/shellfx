@@ -31,15 +31,12 @@ import java.util.function.Consumer;
  */
 public class PageDialogViewModel<C extends WindowComposer> extends AbstractDialogViewModel<C> {
 
-    private final PageMenuType menuType;
-
     public PageDialogViewModel(PageDialogParams params) {
         super(params);
-        this.menuType = params.getMenuType();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -53,7 +50,7 @@ public class PageDialogViewModel<C extends WindowComposer> extends AbstractDialo
     }
 
     public PageMenuType getMenuType() {
-        return menuType;
+        return getParams().getMenuType();
     }
 
     @Override

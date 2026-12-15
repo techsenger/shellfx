@@ -80,6 +80,7 @@ import com.techsenger.shellfx.layout.tabhost.TabHostView;
 import com.techsenger.shellfx.layout.tabhost.TabHostViewModel;
 import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.shellfx.material.tabpane.SlantedTabPanePro;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import com.techsenger.shellfx.storage.ui.chooser.FileChooserDialogParams;
 import com.techsenger.tabpanepro.core.skin.DragAndDropContext;
 import javafx.geometry.Insets;
@@ -287,7 +288,7 @@ public final class DemoComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static DialogsDialogView<?> createDialogsDialog(ShellContext context, DialogsDialogParams params) {
+    public static DialogsDialogView<?> createDialogsDialog(StorageShellContext context, DialogsDialogParams params) {
         var viewModel = new DialogsDialogViewModel<>(params);
         var view = new DialogsDialogView<>(viewModel, context);
         view.initialize();
@@ -302,7 +303,7 @@ public final class DemoComponentFactory {
      * @param params the params of the dialog
      * @return the initialized view
      */
-    public static DemoFileChooserDialogView createDemoFileChooserDialog(ShellContext context,
+    public static DemoFileChooserDialogView createDemoFileChooserDialog(StorageShellContext context,
             DemoFileStorage demoStorage, FileChooserDialogParams params) {
         var viewModel = new DemoFileChooserDialogViewModel(params, demoStorage);
         var view = new DemoFileChooserDialogView(viewModel, context);

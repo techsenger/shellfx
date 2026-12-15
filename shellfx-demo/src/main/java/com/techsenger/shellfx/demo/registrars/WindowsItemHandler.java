@@ -42,10 +42,10 @@ public class WindowsItemHandler extends AbstractItemHandler {
     public void handle(ActionEvent event) {
         DemoWindowView<?> view = null;
         for (var i = 0; i < 6; i++) {
-            var settings = getComponent().getContext().getSettings();
-            var params = new FrameWindowParams(null, WindowType.NESTED, settings, false);
-            var stylesheetRegistry = getComponent().getContext().getStylesheetRegistry();
-            var bundleRegistry = getComponent().getContext().getBundleRegistry();
+            var context = getComponent().getContext();
+            var params = new FrameWindowParams(null, context, WindowType.NESTED, false);
+            var stylesheetRegistry = context.getStylesheetRegistry();
+            var bundleRegistry = context.getBundleRegistry();
             view = DemoComponentFactory.createDemoWindow(stylesheetRegistry, bundleRegistry, i, params);
             FrameWindowPort port = view.getViewModel();
             port.setTitle(String.format(I18nUtils.getText(bundleRegistry, DemoBundle.Registrars.WINDOW_TITLE), i));

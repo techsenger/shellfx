@@ -17,7 +17,7 @@
 package com.techsenger.shellfx.core.window;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.core.ShellContextAccess;
 
 /**
  * The parameters of a window with a title bar: its type, modality, settings and the config that stores its state.
@@ -28,8 +28,9 @@ public class FrameWindowParams extends WindowParams {
 
     private final boolean modal;
 
-    public FrameWindowParams(@Nullable WindowConfig config, WindowType type, ShellSettings settings, boolean modal) {
-        super(config, type, settings);
+    public FrameWindowParams(@Nullable WindowConfig config, ShellContextAccess contextAccess, WindowType type,
+            boolean modal) {
+        super(config, contextAccess, type);
         this.modal = modal;
     }
 

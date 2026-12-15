@@ -17,8 +17,8 @@
 package com.techsenger.shellfx.core.window;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.patternfx.core.ComponentParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.patternfx.mvvm.ComponentParams;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import java.util.Objects;
 
 /**
@@ -28,35 +28,33 @@ import java.util.Objects;
  */
 public class WindowParams extends ComponentParams {
 
-    private final WindowType windowType;
-
-    private final ShellSettings settings;
-
     private final @Nullable WindowConfig config;
 
-    public WindowParams(@Nullable WindowConfig config, WindowType type, ShellSettings settings) {
+    private final ShellContextAccess contextAccess;
+
+    private final WindowType windowType;
+
+    public WindowParams(@Nullable WindowConfig config, ShellContextAccess contextAccess, WindowType type) {
         this.config = config;
+        this.contextAccess = contextAccess;
         this.windowType = type;
-        this.settings = settings;
-    }
-
-    public WindowType getWindowType() {
-        return windowType;
-    }
-
-    public ShellSettings getSettings() {
-        return settings;
     }
 
     public @Nullable WindowConfig getConfig() {
         return config;
     }
 
+    public ShellContextAccess getContextAccess() {
+        return contextAccess;
+    }
+
+    public WindowType getWindowType() {
+        return windowType;
+    }
+
     @Override
     public void validate() {
         super.validate();
-        if (this.windowType == WindowType.TOP_LEVEL) {
-            Objects.requireNonNull(settings);
-        }
+        Objects.requireNonNull(this.contextAccess);
     }
 }

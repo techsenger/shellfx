@@ -18,7 +18,6 @@ package com.techsenger.shellfx.storage.ui.bookmark;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
-import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogButtons;
 import com.techsenger.shellfx.dialogs.alert.AlertDialogParams;
@@ -30,8 +29,8 @@ import com.techsenger.shellfx.storage.base.PersonalDirectories;
 import com.techsenger.shellfx.storage.base.StorageCategory;
 import com.techsenger.shellfx.storage.base.StorageFile;
 import com.techsenger.shellfx.storage.base.UriUtils;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
 import com.techsenger.shellfx.storage.ui.StorageErrors;
+import com.techsenger.shellfx.storage.ui.StorageShellContextAccess;
 import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import java.io.IOException;
 import java.net.URI;
@@ -67,9 +66,7 @@ public class BookmarkSupport {
 
     private final BookmarkDialogOpener opener;
 
-    private final FileStorageRegistry storageRegistry;
-
-    private final ShellContextAccess contextAccess;
+    private final StorageShellContextAccess contextAccess;
 
     private final WindowType windowType;
 
@@ -77,14 +74,13 @@ public class BookmarkSupport {
      * Creates the support.
      *
      * @param opener the opener of the dialogs
-     * @param storageRegistry the registry whose bookmark storage keeps the bookmarks
-     * @param contextAccess the access to the context of the shell
+     * @param contextAccess the access to the context of the shell, whose registry has the bookmark storage that keeps
+     *     the bookmarks
      * @param windowType the type of the windows of the dialogs
      */
-    public BookmarkSupport(BookmarkDialogOpener opener, FileStorageRegistry storageRegistry,
-            ShellContextAccess contextAccess, WindowType windowType) {
+    public BookmarkSupport(BookmarkDialogOpener opener, StorageShellContextAccess contextAccess,
+            WindowType windowType) {
         this.opener = opener;
-        this.storageRegistry = storageRegistry;
         this.contextAccess = contextAccess;
         this.windowType = windowType;
     }
@@ -96,7 +92,7 @@ public class BookmarkSupport {
      * @return {@code true} if the directory is bookmarked
      */
     public boolean isBookmarked(StorageFile dir) {
-        var storage = storageRegistry.getBookmarkStorage().orElse(null);
+        var storage = contextAccess.getFileStorageRegistry().getBookmarkStorage().orElse(null);
         return storage != null && !storage.getLinks(dir.getUri()).isEmpty();
     }
 
@@ -107,12 +103,12 @@ public class BookmarkSupport {
      * @param dir the directory
      */
     public void toggle(StorageFile dir) {
-        var storage = storageRegistry.getBookmarkStorage().orElse(null);
+        var storage = contextAccess.getFileStorageRegistry().getBookmarkStorage().orElse(null);
         if (storage == null || !isBookmarkable(dir)) {
             return;
         }
         if (!storage.getLinks(dir.getUri()).isEmpty()) {
-            showEditBookmarkDialog(storage, dir);
+            showEditBookmarkDialog(dir);
         } else if (hasGroups(storage)) {
             showAddBookmarkDialog(storage, dir);
         } else {
@@ -128,12 +124,12 @@ public class BookmarkSupport {
      * @param onClosed the action called once the dialog is closed
      */
     public void showBookmarksDialog(@Nullable StorageFile group, Runnable onClosed) {
-        if (storageRegistry.getBookmarkStorage().isEmpty()) {
+        if (contextAccess.getFileStorageRegistry().getBookmarkStorage().isEmpty()) {
             return;
         }
         var config = contextAccess.getConfigManager().getOrCreateConfig(BookmarksDialogConfig.class,
                 BookmarksDialogConfig::new);
-        var params = new BookmarksDialogParams(config, windowType, contextAccess, storageRegistry);
+        var params = new BookmarksDialogParams(config, contextAccess, windowType);
         var dialog = opener.openBookmarksDialog(params);
         if (group != null) {
             dialog.setGroup(group);
@@ -159,8 +155,8 @@ public class BookmarkSupport {
      * the bookmarks; once a group exists there, the bookmark of the directory is added as was asked.
      */
     private void confirmGroupCreation(BookmarkStorage storage, StorageFile dir) {
-        var dialog = opener.openAlertDialog(new AlertDialogParams(windowType, contextAccess.getSettings(),
-                contextAccess.getBundleRegistry(), AlertDialogType.CONFIRMATION));
+        var dialog = opener.openAlertDialog(
+                new AlertDialogParams(contextAccess, windowType, AlertDialogType.CONFIRMATION));
         dialog.setMessage(I18nUtils.getText(contextAccess.getBundleRegistry(), StorageUiBundle.Bookmark.NO_GROUPS));
         dialog.setOnResult(buttonName -> {
             dialog.closeSafely();
@@ -179,7 +175,7 @@ public class BookmarkSupport {
      * Opens the dialog that adds a bookmark of the directory, which is created on Add.
      */
     private void showAddBookmarkDialog(BookmarkStorage storage, StorageFile dir) {
-        var dialog = opener.openAddBookmarkDialog(createBookmarkDialogParams(storage, dir));
+        var dialog = opener.openAddBookmarkDialog(createBookmarkDialogParams(dir));
         dialog.setOnResult(buttonName -> {
             if (buttonName == AddBookmarkDialogButtons.ADD) {
                 var group = dialog.getGroup();
@@ -204,22 +200,20 @@ public class BookmarkSupport {
     /**
      * Opens the dialog that edits the bookmarks of the directory, which it changes itself.
      */
-    private void showEditBookmarkDialog(BookmarkStorage storage, StorageFile dir) {
-        var dialog = opener.openEditBookmarkDialog(createBookmarkDialogParams(storage, dir));
+    private void showEditBookmarkDialog(StorageFile dir) {
+        var dialog = opener.openEditBookmarkDialog(createBookmarkDialogParams(dir));
         dialog.setOnResult(buttonName -> dialog.closeSafely());
         dialog.setVisible(true);
     }
 
-    private BookmarkDialogParams createBookmarkDialogParams(BookmarkStorage storage, StorageFile dir) {
+    private BookmarkDialogParams createBookmarkDialogParams(StorageFile dir) {
         var config = contextAccess.getConfigManager().getOrCreateConfig(BookmarkDialogConfig.class,
                 BookmarkDialogConfig::new);
-        return new BookmarkDialogParams(config, windowType, contextAccess.getSettings(),
-                contextAccess.getBundleRegistry(), storage, dir);
+        return new BookmarkDialogParams(config, contextAccess, windowType, dir);
     }
 
     private void showWarning(String text) {
-        var dialog = opener.openAlertDialog(new AlertDialogParams(windowType, contextAccess.getSettings(),
-                contextAccess.getBundleRegistry(), AlertDialogType.WARNING));
+        var dialog = opener.openAlertDialog(new AlertDialogParams(contextAccess, windowType, AlertDialogType.WARNING));
         dialog.setMessage(text);
         dialog.setVisible(true);
     }

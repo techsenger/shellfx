@@ -17,11 +17,9 @@
 package com.techsenger.shellfx.demo.area;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.area.AreaConfig;
 import com.techsenger.shellfx.core.area.AreaParams;
-import com.techsenger.shellfx.core.config.ConfigManager;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 
 /**
  *
@@ -29,29 +27,14 @@ import com.techsenger.shellfx.core.settings.ShellSettings;
  */
 public class DemoAreaParams extends AreaParams {
 
-    private final ShellSettings settings;
+    private final ShellContextAccess contextAccess;
 
-    private final ConfigManager configManager;
-
-    private final BundleRegistry bundleRegistry;
-
-    public DemoAreaParams(@Nullable AreaConfig config, ShellSettings settings, BundleRegistry bundleRegistry,
-            ConfigManager configManager) {
+    public DemoAreaParams(@Nullable AreaConfig config, ShellContextAccess contextAccess) {
         super(config);
-        this.bundleRegistry = bundleRegistry;
-        this.settings = settings;
-        this.configManager = configManager;
+        this.contextAccess = contextAccess;
     }
 
-    public ShellSettings getSettings() {
-        return settings;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
-    }
-
-    public ConfigManager getConfigManager() {
-        return configManager;
+    public ShellContextAccess getContextAccess() {
+        return contextAccess;
     }
 }

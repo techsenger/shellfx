@@ -16,9 +16,8 @@
 
 package com.techsenger.shellfx.devtools.node;
 
-import com.techsenger.shellfx.base.registries.BundleRegistry;
+import com.techsenger.shellfx.core.ShellContextAccess;
 import com.techsenger.shellfx.core.dialog.DialogParams;
-import com.techsenger.shellfx.core.settings.ShellSettings;
 import com.techsenger.shellfx.core.window.WindowType;
 import java.util.Objects;
 
@@ -28,19 +27,12 @@ import java.util.Objects;
  */
 public class EditorDialogParams extends DialogParams {
 
-    private final BundleRegistry bundleRegistry;
-
     private EditPropertyTask<?> task;
 
-    public EditorDialogParams(EditorDialogConfig config, WindowType windowType, ShellSettings settings,
-            BundleRegistry bundleRegistry, EditPropertyTask<?> task) {
-        super(config, windowType, settings);
-        this.bundleRegistry = bundleRegistry;
+    public EditorDialogParams(EditorDialogConfig config, ShellContextAccess contextAccess, WindowType windowType,
+            EditPropertyTask<?> task) {
+        super(config, contextAccess, windowType);
         this.task = task;
-    }
-
-    public BundleRegistry getBundleRegistry() {
-        return bundleRegistry;
     }
 
     public EditPropertyTask<?> getTask() {
@@ -55,7 +47,6 @@ public class EditorDialogParams extends DialogParams {
     @Override
     public void validate() {
         super.validate();
-        Objects.requireNonNull(bundleRegistry);
         Objects.requireNonNull(getConfig());
         Objects.requireNonNull(task);
     }

@@ -80,8 +80,7 @@ public class BrowserMainTabView<VM extends BrowserMainTabViewModel<?>> extends A
 
         protected DemoAreaView<?> createDemoArea() {
             var context = getShell().getContext();
-            var params = new DemoAreaParams(null, context.getSettings(), context.getBundleRegistry(),
-                    context.getConfigManager());
+            var params = new DemoAreaParams(null, context);
             return DemoComponentFactory.createDemoArea(getShell(), view, dockHost.getViewModel(), params);
         }
 

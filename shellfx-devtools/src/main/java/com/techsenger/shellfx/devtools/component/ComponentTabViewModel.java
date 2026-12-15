@@ -319,10 +319,6 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
 
     private final ObservableSource<InspectorRefreshData> refreshInspectorSource = new SimpleObservableSource<>();
 
-    private final ComponentService service;
-
-    private final DevToolsTabDockPort tabDock;
-
     private List<FindMatch> componentMatches = Collections.emptyList();
 
     private int currentMatchIndex = -1;
@@ -341,8 +337,6 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
 
     public ComponentTabViewModel(ComponentTabParams params) {
         super(params);
-        this.service = params.getService();
-        this.tabDock = params.getTabDock();
     }
 
     @Override
@@ -388,9 +382,9 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
         super.postInitialize();
         setTitle(I18nUtils.getText(getContextAccess().getBundleRegistry(), DevtoolsBundle.Component.TITLE));
         setClosable(false);
-        this.tabDock.getSelector().addPostListener((oldUid, newUid, oldNode, newNode) -> {
+        getTabDock().getSelector().addPostListener((oldUid, newUid, oldNode, newNode) -> {
             if (oldUid != newUid) {
-                var component = service.getComponent(newUid);
+                var component = getParams().getService().getComponent(newUid);
                 if (component != null) {
                     rootComponent.set(component);
                 }
@@ -412,7 +406,7 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
             Element componentNode) {
         this.selectedComponent = component;
         if (componentNode != null && this.selectNode) {
-            this.tabDock.getSelector().selectNode(tabDock.getSelector().getSelectedWindowUid(), componentNode);
+            getTabDock().getSelector().selectNode(getTabDock().getSelector().getSelectedWindowUid(), componentNode);
         }
         this.selectNode = true;
         this.componentFxViewClass = fxViewClass;
@@ -422,15 +416,16 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
     }
 
     protected void onInspectorItemRequested(InspectorItem parent, InspectorItem item) {
+        var contextAccess = getContextAccess();
         if (item.category() != null) {
             return;
         }
         WindowType type = WindowType.NESTED;
-        if (tabDock.getHostType() == DevToolsHostType.WINDOW) {
+        if (getTabDock().getHostType() == DevToolsHostType.WINDOW) {
             type = WindowType.TOP_LEVEL;
         }
-        var registry = getContextAccess().getBundleRegistry();
-        var params = new NameValueDialogParams(null, type, getContextAccess().getSettings(), registry);
+        var registry = contextAccess.getBundleRegistry();
+        var params = new NameValueDialogParams(null, contextAccess, type);
         NameValueDialogPort dialog;
         if (parent.category() == InspectorCategory.PROPERTY) {
             dialog = getComposer().addNameValueDialog(I18nUtils.getText(registry, DevtoolsBundle.PROPERTY),
@@ -458,7 +453,7 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
     }
 
     protected void refreshComponents() {
-        var root = this.service.getShellComponent();
+        var root = getParams().getService().getShellComponent();
         this.rootComponent.set(root);
         clearFoundComponents();
         findComponents();
@@ -541,5 +536,9 @@ public class ComponentTabViewModel<C extends ComponentTabComposer> extends Abstr
             refreshInspectorSource.next(new InspectorRefreshData(Collections.emptyList(), expandedByCategory));
             return null;
         }
+    }
+
+    private DevToolsTabDockPort getTabDock() {
+        return getParams().getTabDock();
     }
 }

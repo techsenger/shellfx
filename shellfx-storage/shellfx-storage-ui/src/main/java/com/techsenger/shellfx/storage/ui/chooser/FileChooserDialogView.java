@@ -18,7 +18,7 @@ package com.techsenger.shellfx.storage.ui.chooser;
 
 import com.techsenger.annotations.Nullable;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
-import com.techsenger.shellfx.core.ShellContext;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileIconResolver;
 import com.techsenger.shellfx.storage.ui.style.DefaultFileStyleResolver;
@@ -52,12 +52,12 @@ public class FileChooserDialogView<VM extends FileChooserDialogViewModel<?>> ext
      * @param viewModel the view model
      * @param context the context of the shell, whose registries the dialog and its places area use
      */
-    public FileChooserDialogView(VM viewModel, ShellContext context) {
+    public FileChooserDialogView(VM viewModel, StorageShellContext context) {
         this(viewModel, context, new DefaultFileIconResolver(),
                 new DefaultFileStyleResolver<FileStyleScheme>(FileStyleDefaults::getScheme));
     }
 
-    public FileChooserDialogView(VM viewModel, ShellContext context, FileIconResolver fileIconResolver,
+    public FileChooserDialogView(VM viewModel, StorageShellContext context, FileIconResolver fileIconResolver,
             FileStyleResolver fileStyleResolver) {
         super(viewModel, context, fileIconResolver, fileStyleResolver);
     }

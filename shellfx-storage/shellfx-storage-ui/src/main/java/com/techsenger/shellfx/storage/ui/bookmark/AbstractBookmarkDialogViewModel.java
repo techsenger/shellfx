@@ -57,8 +57,6 @@ public abstract class AbstractBookmarkDialogViewModel<C extends WindowComposer> 
 
     private final BookmarkStorage storage;
 
-    private final StorageFile directory;
-
     private final ObservableList<StorageFile> modifiableGroups = FXCollections.observableArrayList();
 
     private final ObservableList<StorageFile> groups = FXCollections.unmodifiableObservableList(modifiableGroups);
@@ -79,14 +77,13 @@ public abstract class AbstractBookmarkDialogViewModel<C extends WindowComposer> 
 
     public AbstractBookmarkDialogViewModel(BookmarkDialogParams params) {
         super(params);
-        this.storage = params.getStorage();
-        this.directory = params.getDirectory();
-        this.uri.set(directory.getUri().toString());
+        this.storage = params.getContextAccess().getFileStorageRegistry().getBookmarkStorage().orElseThrow();
+        this.uri.set(getDirectory().getUri().toString());
         refreshGroups();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -182,7 +179,7 @@ public abstract class AbstractBookmarkDialogViewModel<C extends WindowComposer> 
     }
 
     protected StorageFile getDirectory() {
-        return directory;
+        return getParams().getDirectory();
     }
 
     /**

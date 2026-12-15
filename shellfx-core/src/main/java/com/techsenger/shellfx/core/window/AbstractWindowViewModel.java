@@ -49,8 +49,6 @@ import javafx.scene.text.Font;
 public abstract class AbstractWindowViewModel<C extends WindowComposer> extends AbstractChildViewModel<C>
         implements WindowViewModel<C> {
 
-    private final WindowType windowType;
-
     private final BooleanProperty alwaysOnTop = new SimpleBooleanProperty();
 
     private final ReadOnlyDoubleWrapper width = new ReadOnlyDoubleWrapper();
@@ -77,10 +75,6 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
 
     private final ReadOnlyObjectWrapper<Font> monospaceFont = new ReadOnlyObjectWrapper<>();
 
-    private final ShellSettings settings;
-
-    private final @Nullable WindowConfig config;
-
     private final SettingsListener settingsListener = this::applySettings;
 
     private Runnable onCloseRequest = () -> closeSafely();
@@ -103,9 +97,6 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
 
     public AbstractWindowViewModel(WindowParams params) {
         super(params);
-        this.windowType = params.getWindowType();
-        this.settings = params.getSettings();
-        this.config = params.getConfig();
     }
 
     @Override
@@ -115,7 +106,7 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
 
     @Override
     public WindowType getWindowType() {
-        return this.windowType;
+        return getParams().getWindowType();
     }
 
     @Override
@@ -341,16 +332,16 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
     @Override
     protected void preInitialize() {
         super.preInitialize();
-        if (this.windowType == WindowType.TOP_LEVEL) {
+        if (getWindowType() == WindowType.TOP_LEVEL) {
             applySettings();
-            this.settings.addListener(this.settingsListener);
+            getSettings().addListener(this.settingsListener);
         }
     }
 
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        if (config != null) {
+        if (getConfig() != null) {
             loadStateFromConfig();
             observeStateForConfig();
         }
@@ -359,8 +350,8 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
     @Override
     protected void postDeinitialize() {
         super.postDeinitialize();
-        if (this.windowType == WindowType.TOP_LEVEL) {
-            this.settings.removeListener(this.settingsListener);
+        if (getWindowType() == WindowType.TOP_LEVEL) {
+            getSettings().removeListener(this.settingsListener);
         }
     }
 
@@ -369,6 +360,7 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
      * {@code postInitialize()} before {@link #observeStateForConfig()}; overriding methods must call {@code super}.
      */
     protected void loadStateFromConfig() {
+        var config = getConfig();
         if (config.getHeight() >= 0) {
             setHeight(config.getHeight());
         }
@@ -382,16 +374,17 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
      * listeners. Called once after {@link #loadStateFromConfig()}; overriding methods must call {@code super}.
      */
     protected void observeStateForConfig() {
+        var config = getConfig();
         ConfigUtils.observe(this.width, config, WindowConfig::setWidth);
         ConfigUtils.observe(this.height, config, WindowConfig::setHeight);
     }
 
     protected @Nullable WindowConfig getConfig() {
-        return config;
+        return getParams().getConfig();
     }
 
     protected ShellSettings getSettings() {
-        return settings;
+        return getParams().getContextAccess().getSettings();
     }
 
     protected Density getDensity() {
@@ -479,9 +472,10 @@ public abstract class AbstractWindowViewModel<C extends WindowComposer> extends 
     }
 
     private void applySettings() {
-        setDensity(this.settings.getAppearance().getDensity());
-        setRegularFont(this.settings.getAppearance().getRegularFont());
-        setMonospaceFont(this.settings.getAppearance().getMonospaceFont());
-        setTheme(this.settings.getAppearance().getTheme());
+        var appearance = getSettings().getAppearance();
+        setDensity(appearance.getDensity());
+        setRegularFont(appearance.getRegularFont());
+        setMonospaceFont(appearance.getMonospaceFont());
+        setTheme(appearance.getTheme());
     }
 }

@@ -20,7 +20,6 @@ import com.techsenger.annotations.Nullable;
 import com.techsenger.patternfx.mvvm.ChildView;
 import com.techsenger.patternfx.mvvm.ParentView;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
-import com.techsenger.shellfx.core.ShellContext;
 import com.techsenger.shellfx.core.dialog.DialogView;
 import com.techsenger.shellfx.core.registrars.AbstractControlRegistrar;
 import com.techsenger.shellfx.core.registries.SimpleControlProvider;
@@ -30,7 +29,7 @@ import com.techsenger.shellfx.core.window.WindowType;
 import com.techsenger.shellfx.core.window.WindowView;
 import com.techsenger.shellfx.material.icon.FontIconView;
 import com.techsenger.shellfx.material.menu.DynamicContextMenu;
-import com.techsenger.shellfx.storage.base.registries.FileStorageRegistry;
+import com.techsenger.shellfx.storage.ui.StorageShellContext;
 import com.techsenger.shellfx.storage.ui.bookmark.BookmarkSupport;
 import com.techsenger.shellfx.storage.ui.bookmark.SimpleBookmarkDialogOpener;
 import com.techsenger.shellfx.storage.ui.i18n.StorageUiBundle;
@@ -87,20 +86,16 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
         throw new IllegalStateException("The places area is not in a window");
     }
 
-    private final ShellContext context;
-
-    private final FileStorageRegistry storageRegistry;
+    private final StorageShellContext context;
 
     /**
      * Creates the registrar.
      *
      * @param context the context of the shell, whose registries the controls and the dialogs use
-     * @param storageRegistry the registry whose bookmark storage keeps the bookmarks
      */
-    public PlacesAreaControlRegistrar(ShellContext context, FileStorageRegistry storageRegistry) {
+    public PlacesAreaControlRegistrar(StorageShellContext context) {
         super(context.getControlRegistry());
         this.context = context;
-        this.storageRegistry = storageRegistry;
     }
 
     @Override
@@ -162,6 +157,6 @@ public class PlacesAreaControlRegistrar extends AbstractControlRegistrar {
     private BookmarkSupport createSupport(PlacesAreaView view) {
         var host = findDialogHost(view);
         var opener = new SimpleBookmarkDialogOpener(context, host::addDialog);
-        return new BookmarkSupport(opener, storageRegistry, context, host.windowType());
+        return new BookmarkSupport(opener, context, host.windowType());
     }
 }

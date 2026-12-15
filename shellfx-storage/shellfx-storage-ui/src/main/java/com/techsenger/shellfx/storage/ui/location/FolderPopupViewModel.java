@@ -51,12 +51,9 @@ public class FolderPopupViewModel<C extends PopupComposer> extends AbstractPopup
 
     private @Nullable Consumer<StorageFile> onSubmit;
 
-    private final boolean showStorageIcon;
-
     public FolderPopupViewModel(FolderPopupParams params) {
         super(params);
         this.modifiableFiles.setAll(params.getFiles());
-        this.showStorageIcon = params.isShowStorageIcon();
     }
 
     @Override
@@ -110,7 +107,7 @@ public class FolderPopupViewModel<C extends PopupComposer> extends AbstractPopup
     }
 
     protected boolean isShowStorageIcon() {
-        return showStorageIcon;
+        return getParams().isShowStorageIcon();
     }
 
     /**

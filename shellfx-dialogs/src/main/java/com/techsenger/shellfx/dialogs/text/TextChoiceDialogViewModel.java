@@ -47,7 +47,7 @@ public class TextChoiceDialogViewModel<C extends WindowComposer> extends Abstrac
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override

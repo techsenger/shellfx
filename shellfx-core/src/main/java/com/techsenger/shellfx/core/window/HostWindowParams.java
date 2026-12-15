@@ -17,7 +17,7 @@
 package com.techsenger.shellfx.core.window;
 
 import com.techsenger.annotations.Nullable;
-import com.techsenger.shellfx.core.settings.ShellSettings;
+import com.techsenger.shellfx.core.ShellContextAccess;
 
 /**
  *
@@ -25,8 +25,8 @@ import com.techsenger.shellfx.core.settings.ShellSettings;
  */
 public class HostWindowParams extends FrameWindowParams {
 
-    public HostWindowParams(@Nullable HostWindowConfig config, ShellSettings setting, boolean modal) {
-        super(config, WindowType.TOP_LEVEL, setting, modal);
+    public HostWindowParams(@Nullable HostWindowConfig config, ShellContextAccess contextAccess, boolean modal) {
+        super(config, contextAccess, WindowType.TOP_LEVEL, modal);
     }
 
     @Override

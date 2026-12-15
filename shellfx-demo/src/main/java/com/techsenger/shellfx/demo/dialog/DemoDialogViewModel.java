@@ -21,7 +21,6 @@ import com.techsenger.shellfx.base.i18n.I18nUtils;
 import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.close.CloseCheckResult;
 import com.techsenger.shellfx.core.close.ClosePreparationResult;
-import com.techsenger.shellfx.core.config.ConfigManager;
 import com.techsenger.shellfx.core.dialog.AbstractDialogViewModel;
 import com.techsenger.shellfx.demo.i18n.DemoBundle;
 import com.techsenger.shellfx.dialogs.color.ColorPalettePopupConfig;
@@ -40,8 +39,6 @@ import javafx.beans.property.SimpleObjectProperty;
  */
 public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractDialogViewModel<C> {
 
-    private final ConfigManager configManager;
-
     private final List<PaletteColor> defaultColors = ColorPalettes.createDefaultColors();
 
     private final ObjectProperty<@Nullable PaletteColor> color = new SimpleObjectProperty<>(defaultColors.get(0));
@@ -50,11 +47,10 @@ public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractD
 
     public DemoDialogViewModel(DemoDialogParams params) {
         super(params);
-        this.configManager = params.getConfigManager();
     }
 
     public BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
+        return getParams().getContextAccess().getBundleRegistry();
     }
 
     @Override
@@ -85,9 +81,10 @@ public class DemoDialogViewModel<C extends DemoDialogComposer> extends AbstractD
             shown.closeSafely();
             return;
         }
-        var config = configManager.getOrCreateConfig(ColorPalettePopupConfig.class, ColorPalettePopupConfig::new);
-        var params = new ColorPalettePopupParams(config, getWindowType(), getSettings(), getBundleRegistry(),
-                configManager, defaultColors);
+        var config = getParams().getContextAccess().getConfigManager().getOrCreateConfig(ColorPalettePopupConfig.class,
+                ColorPalettePopupConfig::new);
+        var params = new ColorPalettePopupParams(config, getParams().getContextAccess(), getWindowType(),
+                defaultColors);
         var port = getComposer().openColorPalettePopup(params);
         port.setColor(color.get());
         port.setOnSubmit(color::set);

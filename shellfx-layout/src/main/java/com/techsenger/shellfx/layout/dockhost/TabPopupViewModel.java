@@ -37,10 +37,6 @@ public class TabPopupViewModel<C extends TabPopupComposer> extends AbstractAreaV
 
     private final ObservableSource<Double> heightSource = new SimpleObservableSource<>();
 
-    private final Side side;
-
-    private final DockHostPort dockHost;
-
     private boolean closing;
 
     private final ChangeListener<Number> centerWidthListener =
@@ -51,13 +47,11 @@ public class TabPopupViewModel<C extends TabPopupComposer> extends AbstractAreaV
 
     public TabPopupViewModel(TabPopupParams params) {
         super(params);
-        this.side = params.getSide();
-        this.dockHost = params.getDockHost();
     }
 
     @Override
     public Side getSide() {
-        return side;
+        return getParams().getSide();
     }
 
     @Override
@@ -86,15 +80,15 @@ public class TabPopupViewModel<C extends TabPopupComposer> extends AbstractAreaV
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        dockHost.centerWidthProperty().addListener(centerWidthListener);
-        dockHost.centerHeightProperty().addListener(centerHeightListener);
+        getParams().getDockHost().centerWidthProperty().addListener(centerWidthListener);
+        getParams().getDockHost().centerHeightProperty().addListener(centerHeightListener);
     }
 
     @Override
     protected void postDeinitialize() {
         super.postDeinitialize();
-        dockHost.centerWidthProperty().removeListener(centerWidthListener);
-        dockHost.centerHeightProperty().removeListener(centerHeightListener);
+        getParams().getDockHost().centerWidthProperty().removeListener(centerWidthListener);
+        getParams().getDockHost().centerHeightProperty().removeListener(centerHeightListener);
     }
 
     @RequestSetter
@@ -124,18 +118,21 @@ public class TabPopupViewModel<C extends TabPopupComposer> extends AbstractAreaV
     }
 
     private double validateWidth(double width) {
+        var side = getSide();
+        var centerWidth = getParams().getDockHost().getCenterWidth();
         if (side == RIGHT || side == LEFT) {
-            return Math.min(dockHost.getCenterWidth(), width);
+            return Math.min(centerWidth, width);
         } else {
-            return dockHost.getCenterWidth();
+            return centerWidth;
         }
     }
 
     private double validateHeight(double height) {
-        if (side == BOTTOM) {
-            return Math.min(dockHost.getCenterHeight(), height);
+        var centerHeight = getParams().getDockHost().getCenterHeight();
+        if (getSide() == BOTTOM) {
+            return Math.min(centerHeight, height);
         } else {
-            return dockHost.getCenterHeight();
+            return centerHeight;
         }
     }
 }
