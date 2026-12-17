@@ -20,6 +20,7 @@ import atlantafx.base.theme.Styles;
 import com.techsenger.fontjars.inter.Inter;
 import com.techsenger.fontjars.jetbrainsmono.JetBrainsMono;
 import com.techsenger.shellfx.base.i18n.I18nUtils;
+import com.techsenger.shellfx.base.i18n.Language;
 import com.techsenger.shellfx.base.registrar.RegistrarManager;
 import com.techsenger.shellfx.base.registries.BundleRegistry;
 import com.techsenger.shellfx.core.DefaultShellParams;
@@ -117,7 +118,7 @@ public class Demo extends Application {
     private final Label languageLabel = new Label();
 
     private final ComboBox<Language> languageComboBox =
-            new ComboBox<>(FXCollections.observableArrayList(Language.values()));
+            new ComboBox<>(FXCollections.observableArrayList(Language.sort(List.of(Language.values()))));
 
     private final VBox root = new VBox(appLabel, appListView, languageLabel, languageComboBox);
 
