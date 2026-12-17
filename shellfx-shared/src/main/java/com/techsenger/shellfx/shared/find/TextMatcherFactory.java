@@ -35,10 +35,10 @@ public final class TextMatcherFactory {
 
     /**
      * Returns a {@link Matcher} for {@code text}, quoted so it matches literally rather than as a regular
-     * expression, case-insensitive unless {@code matchCase} is {@code true}.
+     * expression, case-insensitive, Unicode-aware, unless {@code matchCase} is {@code true}.
      */
     public static Matcher create(String text, boolean matchCase) {
-        int flags = matchCase ? 0 : Pattern.CASE_INSENSITIVE;
+        int flags = matchCase ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
         return Pattern.compile(Pattern.quote(text), flags).matcher("");
     }
 
