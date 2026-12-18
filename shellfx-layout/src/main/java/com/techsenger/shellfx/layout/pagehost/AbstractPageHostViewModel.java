@@ -148,6 +148,15 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
         return (BasePageHostConfig) super.getConfig();
     }
 
+    protected BundleRegistry getBundleRegistry() {
+        return getParams().getBundleRegistry();
+    }
+
+    @Override
+    protected BasePageHostParams getParams() {
+        return (BasePageHostParams) super.getParams();
+    }
+
     /**
      * Framework contract: written directly by the View to report the actual divider position, intended
      * exclusively for {@code AbstractPageHostFxView}. Direct invocation by user code results in undefined
@@ -184,15 +193,6 @@ public abstract class AbstractPageHostViewModel<C extends BasePageHostComposer> 
 
     void setFindMode(boolean findMode) {
         this.findMode.set(findMode);
-    }
-
-    protected BundleRegistry getBundleRegistry() {
-        return getParams().getBundleRegistry();
-    }
-
-    @Override
-    protected BasePageHostParams getParams() {
-        return (BasePageHostParams) super.getParams();
     }
 
     abstract void navigateHistory(int newIndex);

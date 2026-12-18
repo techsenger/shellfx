@@ -38,11 +38,6 @@ public class DemoPopupViewModel<C extends PopupComposer> extends AbstractPopupVi
     }
 
     @Override
-    protected DemoPopupParams getParams() {
-        return (DemoPopupParams) super.getParams();
-    }
-
-    @Override
     public CloseCheckResult isReadyToClose() {
         return CloseCheckResult.READY;
     }
@@ -50,5 +45,10 @@ public class DemoPopupViewModel<C extends PopupComposer> extends AbstractPopupVi
     @Override
     public void prepareToClose(Consumer<ClosePreparationResult> resultCallback) {
         throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    protected DemoPopupParams getParams() {
+        return (DemoPopupParams) super.getParams();
     }
 }
