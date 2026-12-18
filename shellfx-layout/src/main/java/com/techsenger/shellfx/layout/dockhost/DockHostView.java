@@ -2189,6 +2189,8 @@ public class DockHostView<VM extends DockHostViewModel<?>> extends AbstractAreaV
         }
         var sideBar = dockHost.getComposer().resolveBarWrapper(side).get();
         dock.getComposer().detachTabs();
+        // the side bar becomes the only parent of the minimized dock, so the removal goes first
+        composer.getModifiableChildren().remove(dock);
         sideBar.getComposer().addTabDock(dock);
         if (logger.isDebugEnabled()) {
             logger.debug("{} Minimized {}; receivers: {}, operation: {}", dockHost.getDescriptor().getLogPrefix(),
@@ -2987,6 +2989,8 @@ public class DockHostView<VM extends DockHostViewModel<?>> extends AbstractAreaV
             var side = tabDock.getViewModel().getMinimizedPosition().getSide();
             // the bar finds its tabs by the detached tabs of the dock, so this goes before the dock is restored
             resolveBarWrapper(side).get().getComposer().removeTabDock(tabDock);
+            // the dock is a child of the layout again, the side bar was its parent while it was minimized
+            getModifiableChildren().add(tabDock);
             // the transformer captures the new size of the center in its layout pass, so the bar is hidden first
             hideBarIfUnused(side);
             view.transformer.restoreTabDock(ContainerUtils.getContainer(tabDock));
