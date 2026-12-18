@@ -52,9 +52,9 @@ public interface PlacesAreaPort extends AreaPort {
     ReadOnlyObjectProperty<@Nullable PlaceGroup> groupProperty();
 
     /**
-     * Returns the group of the personal directories of the user, which this area fills itself.
+     * Returns the general group, the personal directories of the user, which this area fills itself.
      */
-    DefaultPlaceGroup getPersonalGroup();
+    DefaultPlaceGroup getGeneralGroup();
 
     /**
      * Returns the group of the storages of the registry, which this area fills itself.

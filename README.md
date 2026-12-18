@@ -1489,7 +1489,7 @@ it to learn where the user went through the bar.
 `PlacesArea` (package `storage.ui.place`) is an area that lists places, the directories the user goes to often, in
 groups. Selecting a place navigates to its directory, and the place that matches the current directory is selected.
 
-* `Personal` — the personal directories of the user (home, documents, downloads and so on), found by the area itself,
+* `General` — the personal directories of the user (home, documents, downloads and so on), found by the area itself,
   followed by the recent storage if the registry has one.
 * `Storages` — the roots of the system and custom storages of the `FileStorageRegistry`; the group follows the
   registry as storages are registered and unregistered.

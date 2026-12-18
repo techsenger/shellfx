@@ -71,7 +71,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
 
     private final ReadOnlyObjectWrapper<@Nullable PlaceGroup> group = new ReadOnlyObjectWrapper<>();
 
-    private final DefaultPlaceGroup personalGroup;
+    private final DefaultPlaceGroup generalGroup;
 
     private final DefaultPlaceGroup bookmarkGroup;
 
@@ -129,7 +129,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     public PlacesAreaViewModel(PlacesAreaParams params) {
         super(params);
         var registry = getContextAccess().getBundleRegistry();
-        this.personalGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.PERSONAL));
+        this.generalGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.GENERAL));
         this.bookmarkGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.BOOKMARKS));
         this.storageGroup = new DefaultPlaceGroup(I18nUtils.getText(registry, StorageUiBundle.Place.STORAGES));
         this.bookmarkStorage = getContextAccess().getFileStorageRegistry().getBookmarkStorage().orElse(null);
@@ -161,8 +161,8 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     }
 
     @Override
-    public DefaultPlaceGroup getPersonalGroup() {
-        return personalGroup;
+    public DefaultPlaceGroup getGeneralGroup() {
+        return generalGroup;
     }
 
     @Override
@@ -224,7 +224,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
     @Override
     protected void postInitialize() {
         super.postInitialize();
-        personalGroup.getPlaces().addListener(placesListener);
+        generalGroup.getPlaces().addListener(placesListener);
         bookmarkGroup.getPlaces().addListener(placesListener);
         storageGroup.getPlaces().addListener(placesListener);
         customGroups.forEach(g -> g.getPlaces().addListener(placesListener));
@@ -240,8 +240,8 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
         refreshStoragePlaces();
         directory.addListener((ov, oldV, newV) -> updatePlace());
         Thread.startVirtualThread(() -> {
-            var places = buildPersonalPlaces();
-            UiExecutor.execute(() -> personalGroup.getModifiablePlaces().setAll(places));
+            var places = buildGeneralPlaces();
+            UiExecutor.execute(() -> generalGroup.getModifiablePlaces().setAll(places));
         });
     }
 
@@ -254,7 +254,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
         if (bookmarkStorage != null) {
             bookmarkStorage.removeListener(bookmarkListener);
         }
-        personalGroup.getPlaces().removeListener(placesListener);
+        generalGroup.getPlaces().removeListener(placesListener);
         bookmarkGroup.getPlaces().removeListener(placesListener);
         storageGroup.getPlaces().removeListener(placesListener);
         customGroups.forEach(g -> g.getPlaces().removeListener(placesListener));
@@ -274,7 +274,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
      */
     List<DefaultPlaceGroup> getDefaultGroups() {
         var groups = new ArrayList<DefaultPlaceGroup>();
-        groups.add(personalGroup);
+        groups.add(generalGroup);
         groups.add(storageGroup);
         if (bookmarkStorage != null) {
             groups.add(bookmarkGroup);
@@ -349,10 +349,10 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
         }
     }
 
-    private List<Place> buildPersonalPlaces() {
+    private List<Place> buildGeneralPlaces() {
         var places = new ArrayList<Place>();
         for (var personalDirectory : PersonalDirectories.getAll()) {
-            addPersonalPlace(places, personalDirectory);
+            addGeneralPlace(places, personalDirectory);
         }
         getContextAccess().getFileStorageRegistry().getRecentStorage().ifPresent(storage -> {
             var name = I18nUtils.getText(getContextAccess().getBundleRegistry(), StorageUiBundle.Place.RECENT);
@@ -362,7 +362,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
         return places;
     }
 
-    private void addPersonalPlace(List<Place> places, PersonalDirectory personalDirectory) {
+    private void addGeneralPlace(List<Place> places, PersonalDirectory personalDirectory) {
         var uri = personalDirectory.uri();
         var storage = getContextAccess().getFileStorageRegistry().getStorage(uri).orElse(null);
         if (storage == null) {
@@ -372,15 +372,15 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
         }
         try {
             var file = storage.getFile(uri, OperationType.SECONDARY);
-            places.add(new Place(iconForPersonalPlace(personalDirectory.type()),
-                    labelForPersonalPlace(personalDirectory.type()), file));
+            places.add(new Place(iconForGeneralPlace(personalDirectory.type()),
+                    labelForGeneralPlace(personalDirectory.type()), file));
         } catch (IOException ex) {
             logger.debug("{} Couldn't resolve personal directory '{}' ({})", getDescriptor().getLogPrefix(),
                     personalDirectory.type(), uri, ex);
         }
     }
 
-    private String labelForPersonalPlace(PersonalDirectoryType type) {
+    private String labelForGeneralPlace(PersonalDirectoryType type) {
         var key = switch (type) {
             case HOME -> StorageUiBundle.Place.HOME;
             case DESKTOP -> StorageUiBundle.Place.DESKTOP;
@@ -397,7 +397,7 @@ public class PlacesAreaViewModel<C extends ChildComposer> extends AbstractAreaVi
      * Returns the icon of a personal directory in this list: a plain symbol of the place rather than a folder, since
      * every row here is a place, unlike in a listing of folders and files, where the entry's own icon is used.
      */
-    private FontIcon<?> iconForPersonalPlace(PersonalDirectoryType type) {
+    private FontIcon<?> iconForGeneralPlace(PersonalDirectoryType type) {
         return switch (type) {
             case HOME -> StorageIcons.HOME_PLACE;
             case DESKTOP -> StorageIcons.DESKTOP_PLACE;

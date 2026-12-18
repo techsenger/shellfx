@@ -154,7 +154,7 @@ public final class StorageUiBundle implements TextBundle {
      */
     public static final class Place {
 
-        public static final TextKey PERSONAL = new TextKey(StorageUiBundle.class, "place.personal");
+        public static final TextKey GENERAL = new TextKey(StorageUiBundle.class, "place.general");
 
         public static final TextKey BOOKMARKS = new TextKey(StorageUiBundle.class, "place.bookmarks");
 
