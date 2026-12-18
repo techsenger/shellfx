@@ -1,25 +1,37 @@
 # Techsenger ShellFX
 
-Techsenger ShellFX is a platform for building JavaFX applications, where an application is structured
-as a tree of MVVM components, each of which has its own lifecycle, config, etc. The platform provides abstract
-classes for creating the main types of components: window, tab, area, page, dialog, and popup.
+Techsenger ShellFX is a platform for building medium-sized and large JavaFX applications based on a unified architecture
+of MVVM components. Each window is structured as a tree of components, each with its own lifecycle. ShellFX provides
+abstract classes for the main component types: windows, tabs, areas, pages, dialogs, and popups. Together, they form a
+consistent foundation for building complex application interfaces.
 
-It also includes ready-to-use implementations of containers (including a docking layout) and dialogs (including a
-universal file chooser). In addition, the platform provides powerful devtools that allow you to inspect both the MVVM
-component tree and the underlying JavaFX scene graph. These tools make it easy to understand how the platform works
-and are invaluable during development.
-
-ShellFX is built around two core subsystems: the dynamic main menu and the workspace. The main menu is assembled
-at runtime and automatically adapts to the currently focused component. The workspace is everything below the main
-menu in the `Shell` — it provides the structural foundation of the application and defines how components are
-arranged and interact visually. The platform supports different types of workspace models.
-
-`ShellFX` is built according to the KISS principle. We aimed to keep it as simple as possible — with no magic and
+ShellFX is built according to the KISS principle. We aimed to keep it as simple as possible — with no magic and
 no overly complex solutions. For example, the platform is based on a slightly extended classic MVVM pattern and provides
-components for the core parts of an application, such as windows, tabs, dialogs, and others. The main idea was to
-allow developers to start working with the platform within a single day, and we believe this goal has been achieved.
+components for the core parts of an application. The main idea was to allow developers to start working with the
+platform within a single day, and we believe this goal has been achieved.
 
-ShellFX is built on top of the [PatternFX](https://github.com/techsenger/patternfx) framework.
+Key features:
+
+* A unified architecture across the entire platform, based on an extended classic MVVM pattern, with built-in component
+  lifecycle management and persistent configuration.
+* A comprehensive set of ready-to-use components, including 10 dialogs covering common application needs, from alerts
+  and text input to file selection and advanced color picking.
+* Flexible workspace models and layouts, ranging from browser-like tabbed workspaces to IDE-style docking layouts.
+* Support for inline dialogs and popups with window-level and tab-level scopes.
+* Designed for dynamic environments, with mechanisms that allow plugins to add and remove functionality at runtime.
+* Built-in DevTools for inspecting both the component tree and the underlying JavaFX scene graph.
+* Consistent visual appearance across the application, with all windows and dialogs following the same theme rather
+  than relying on native operating system dialogs.
+* Extensive customization capabilities, including inheritance, overriding and replacing default implementations, as
+  well as custom CSS stylesheets and icons.
+* Seven built-in themes (four dark and three light), with automatic window styling and access to all colors in the
+  theme palettes.
+* Multilingual support, with localization resources (.properties files) available in 37 languages.
+* Well suited for medium-sized and large JavaFX applications with complex UI structures and evolving requirements.
+
+ShellFX is built on top of the [PatternFX](https://github.com/techsenger/patternfx) framework. For an example of an
+application built with ShellFX, see [GreyWolf](https://github.com/techsenger/greywolf), an integrated file management
+environment.
 
 ## Table of Contents
 * [Demo](#demo)
@@ -28,7 +40,6 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
     * [Pages](#demo-pages)
     * [Dialogs](#demo-dialogs)
     * [DevTools](#demo-devtools)
-* [Features](#features)
 * [When to Use?](#when-to-use)
 * [Modules](#modules)
 * [Component Elements](#component-elements)
@@ -133,23 +144,6 @@ ShellFX is built on top of the [PatternFX](https://github.com/techsenger/pattern
 <p><img width="1200" height="785" alt="ShellFX DevTools Nodes" src="https://github.com/user-attachments/assets/4c4e105c-9138-4318-afba-8003835e7b6c" /></p>
 
 <p><img width="1200" height="785" alt="ShellFX DevTools Events" src="https://github.com/user-attachments/assets/613aed3a-96e3-4c2a-afa5-63e5db1aeee8" /></p>
-
-## Features <a name="features"></a>
-
-Key features of ShellFX include:
-
-* Dynamically configurable menu.
-* Support for different types of workspace.
-* Abstract classes to simplify component development.
-* A set of ready-made components that can be used out of the box.
-* Support for different layouts, including a docking layout.
-* Set of devtools for inspecting the application at both the component layer and the JavaFX scene graph layer.
-* Ability to preserve component config.
-* Support for inline popups and dialogs with two scopes — window and tab.
-* Window styling that matches the theme.
-* Support for 7 themes (4 dark and 3 light).
-* API for working with all colors in the palettes of all themes
-* Styling with CSS.
 
 ## When to Use <a name="when-to-use"></a>
 
