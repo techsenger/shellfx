@@ -17,7 +17,9 @@
 package com.techsenger.shellfx.layout.dockhost;
 
 import atlantafx.base.theme.Styles;
+import com.techsenger.annotations.Nullable;
 import com.techsenger.annotations.Unmodifiable;
+import com.techsenger.shellfx.base.icon.Icon;
 import com.techsenger.shellfx.core.area.AbstractAreaView;
 import com.techsenger.shellfx.core.tab.TabView;
 import com.techsenger.shellfx.layout.LayoutComponentFactory;
@@ -28,7 +30,9 @@ import com.techsenger.shellfx.material.style.StyleClasses;
 import com.techsenger.tabpanepro.core.TabPanePro;
 import com.techsenger.tabpanepro.core.skin.TabHeaderAreaPolicy;
 import com.techsenger.tabpanepro.core.skin.TabPaneProSkin;
+import com.techsenger.toolkit.fx.value.ValueUtils;
 import java.util.List;
+import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import static javafx.geometry.Side.BOTTOM;
@@ -68,21 +72,29 @@ public class SideBarView<VM extends SideBarViewModel<?>> extends AbstractAreaVie
 
         private final IconViewBox iconViewBox = new IconViewBox();
 
+        private final ChangeListener<Icon<?>> iconListener;
+
         MinimizedTab(TabView<?> originalTab) {
             this.originalTab = originalTab;
             originalTab.getNode().getProperties().put(MINIMIZED_TAB_KEY, this);
             textProperty().bind(originalTab.getViewModel().titleProperty());
-            this.iconViewBox.iconProperty().bind(originalTab.getViewModel().iconProperty());
-            setGraphic(this.iconViewBox);
+            this.iconListener = (ov, oldV, newV) -> updateIcon(newV);
+            ValueUtils.callAndAddListener(originalTab.getViewModel().iconProperty(), this.iconListener);
         }
 
         public TabView<?> getOriginalTab() {
             return originalTab;
         }
 
+        private void updateIcon(@Nullable Icon<?> icon) {
+            this.iconViewBox.setIcon(icon);
+            // an empty icon box would still add the gap between the graphic and the text
+            setGraphic(icon == null ? null : this.iconViewBox);
+        }
+
         public void deinit() {
             textProperty().unbind();
-            this.iconViewBox.iconProperty().unbind();
+            getOriginalTab().getViewModel().iconProperty().removeListener(this.iconListener);
             getOriginalTab().getNode().getProperties().remove(MINIMIZED_TAB_KEY);
         }
     }

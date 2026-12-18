@@ -104,3 +104,9 @@
     -fx-padding: 0 0.4em 0.3em 0.4em;
     -fx-background-color: transparent;
 }
+
+/* The space on both sides of the restore button is the same on the bottom bar. Include the size class to be more
+   specific than the density rules of the bottom tabs. */
+.tab-pane-pro.side-bar.size-s:bottom > .tab-header-area > .headers-region > .tab.restore > .tab-container > .tab-label {
+    -fx-padding: 0 0.4em 2px 0.4em;
+}
