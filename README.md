@@ -122,16 +122,18 @@ environment.
 ## Demo <a name="demo"></a>
 
 ### Workspaces <a name="demo-workspaces"></a>
+
 <p><img width="1200" height="800" alt="ShellFX Browser Workspace" src="https://github.com/user-attachments/assets/bae6fc1f-43df-40f2-9e27-e3dd27c2152d" /></p>
 <p><img width="1200" height="800" alt="ShellFX IDE Workspace" src="https://github.com/user-attachments/assets/de6118d9-d3ea-4048-b534-d0fa5d3538fd" /></p>
 
 ### Windows <a name="demo-windows"></a>
+
 <p><img width="1200" height="800" alt="ShellFX Windows" src="https://github.com/user-attachments/assets/64a0deb8-aa5d-40f1-b43a-d8d3d9976b30" /></p>
 <p><img width="1200" height="800" alt="ShellFX Windows Tile Grid" src="https://github.com/user-attachments/assets/f6cd9049-5c2f-4528-bf39-c3c15e0acdfc" /></p>
 
 ### Pages <a name="demo-pages"></a>
 
-<img width="1200" height="784" alt="ShellFX Pages" src="https://github.com/user-attachments/assets/8811707e-1e9b-415a-b0e7-124b889e240f" />
+<img width="1200" height="800" alt="ShellFX Pages" src="https://github.com/user-attachments/assets/5dd36828-55e0-4e59-8342-00b16a289a7b" />
 
 ### Dialogs <a name="demo-dialogs"></a>
 
@@ -140,9 +142,7 @@ environment.
 ### DevTools <a name="demo-devtools"></a>
 
 <p><img width="1200" height="785" alt="ShellFX DevTools Components" src="https://github.com/user-attachments/assets/d4c3c1be-02ff-4080-8d95-bbbb13abb38a" /></p>
-
 <p><img width="1200" height="785" alt="ShellFX DevTools Nodes" src="https://github.com/user-attachments/assets/4c4e105c-9138-4318-afba-8003835e7b6c" /></p>
-
 <p><img width="1200" height="785" alt="ShellFX DevTools Events" src="https://github.com/user-attachments/assets/613aed3a-96e3-4c2a-afa5-63e5db1aeee8" /></p>
 
 ## When to Use <a name="when-to-use"></a>
