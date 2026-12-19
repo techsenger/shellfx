@@ -137,7 +137,8 @@ environment.
 
 ### Dialogs <a name="demo-dialogs"></a>
 
-<img width="1200" height="785" alt="ShellFX Dialogs" src="https://github.com/user-attachments/assets/fb619502-44ad-4f23-a767-3d129368da9c" />
+<p><img width="1200" height="800" alt="ShellFX Dialogs" src="https://github.com/user-attachments/assets/d47a9b0a-e4f1-4ff9-8f89-0f1aaf4aedf6" /></p>
+<p><img width="1200" height="800" alt="ShellFX Dialogs" src="https://github.com/user-attachments/assets/b01979db-4cae-428a-aedf-328a662467b1" /></p>
 
 ### DevTools <a name="demo-devtools"></a>
 
