@@ -126,8 +126,8 @@ environment.
 <p><img width="1200" height="800" alt="ShellFX IDE Workspace" src="https://github.com/user-attachments/assets/de6118d9-d3ea-4048-b534-d0fa5d3538fd" /></p>
 
 ### Windows <a name="demo-windows"></a>
-<p><img width="1200" height="800" alt="ShellFX Windows" src="https://github.com/user-attachments/assets/f14da3cf-895f-4c58-a7dd-cab87371b893" /></p>
-<p><img width="1200" height="800" alt="ShellFX Windows Tile Grid" src="https://github.com/user-attachments/assets/d85615cb-66ec-4027-ab71-9717584982ed" /></p>
+<p><img width="1200" height="800" alt="ShellFX Windows" src="https://github.com/user-attachments/assets/64a0deb8-aa5d-40f1-b43a-d8d3d9976b30" /></p>
+<p><img width="1200" height="800" alt="ShellFX Windows Tile Grid" src="https://github.com/user-attachments/assets/f6cd9049-5c2f-4528-bf39-c3c15e0acdfc" /></p>
 
 ### Pages <a name="demo-pages"></a>
 
