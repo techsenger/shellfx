@@ -141,9 +141,9 @@ environment.
 
 ### DevTools <a name="demo-devtools"></a>
 
-<p><img width="1200" height="785" alt="ShellFX DevTools Components" src="https://github.com/user-attachments/assets/d4c3c1be-02ff-4080-8d95-bbbb13abb38a" /></p>
-<p><img width="1200" height="785" alt="ShellFX DevTools Nodes" src="https://github.com/user-attachments/assets/4c4e105c-9138-4318-afba-8003835e7b6c" /></p>
-<p><img width="1200" height="785" alt="ShellFX DevTools Events" src="https://github.com/user-attachments/assets/613aed3a-96e3-4c2a-afa5-63e5db1aeee8" /></p>
+<p><img width="1200" height="800" alt="ShellFX DevTools Components" src="https://github.com/user-attachments/assets/afe79445-ea3b-41cc-9006-45fd6a9ca3d1" /></p>
+<p><img width="1200" height="800" alt="ShellFX DevTools Nodes" src="https://github.com/user-attachments/assets/7d5e3111-c3dc-4fee-9591-502ed6de17ac" /></p>
+<p><img width="1200" height="800" alt="ShellFX DevTools Events" src="https://github.com/user-attachments/assets/febc3e4b-0243-4a92-94e9-ec38339cf12f" /></p>
 
 ## When to Use <a name="when-to-use"></a>
 
